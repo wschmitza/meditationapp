@@ -26,14 +26,17 @@
   (Text `#C4B5FD`) / Salbei `#34D399`.
 - Serif für Display (New York / ui-serif), Systemschrift sonst. Alle Textkontraste ≥ 4,5:1.
 
-## Nächster Schritt: macOS-App
-Der Nutzer möchte eine macOS-App und hat Xcode. Zur Wahl standen:
-1. Native SwiftUI-App (Empfehlung): gleiche Oberfläche und Farben, Klänge per AVAudioEngine
-   (Synthese aus `renderBowl`/`renderOcean` nach Swift portieren), Einstellungen per `@AppStorage`,
-   Display wach halten (IOPMAssertion), optional Menüleisten-Symbol.
-2. Tauri-Hülle um die bestehende Web-App.
-Vor dem Start mit dem Nutzer klären, welcher Weg. Den Mac-Code in einen eigenen Ordner `macos/` legen,
-die PWA unverändert lassen.
+## macOS-App (`macos/`)
+Entschieden: native SwiftUI-App (nicht Tauri). Die PWA bleibt unverändert.
+- `macos/Stille.xcodeproj` (Xcode 16+ Format, synchronisierter Ordner `macos/Stille/`), macOS 14+,
+  Swift 5, Sandbox, lokale Signierung (`CODE_SIGN_IDENTITY = "-"`), Bundle-ID `io.github.wschmitza.stille`.
+- Klänge: `Synth.swift` ist ein 1:1-Port von `renderBowl`/`renderOcean`; `SoundEngine.swift` mischt alle
+  Klänge in einem `AVAudioSourceNode` nach eigener Sample-Uhr (Sitzung wird beim Start vorgeplant).
+- Einstellungen per `@AppStorage` (Schlüssel in `Bowls.swift`), Settings-Fenster (⌘,) statt Sheet,
+  Darstellung über `NSApp.appearance`, Restzeit als `MenuBarExtra`, Display wach per IOPMAssertion.
+- Tastatur: Leertaste Start/Stopp, ← → Dauer.
+- Bauen: `xcodebuild -project macos/Stille.xcodeproj -scheme Stille build`. Ohne Xcode (nur
+  Command Line Tools) fehlt das Makro-Plugin für `@State`; dann gegen ein älteres SDK mit `swiftc` prüfen.
 
 ## Arbeitsweise mit dem Nutzer
 - Antworten auf Deutsch, strukturiert, direkt; Quellen am Ende verlinken.
