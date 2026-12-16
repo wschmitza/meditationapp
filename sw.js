@@ -1,5 +1,5 @@
 // Offline-Cache für die App-Hülle. Version erhöhen, wenn sich Dateien ändern.
-const CACHE = "stille-v1";
+const CACHE = "stille-v2";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon.svg",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
 

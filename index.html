@@ -12,6 +12,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Stille">
+<script>
+  try { const t = (JSON.parse(localStorage.getItem("stille.settings.v1") || "{}")).theme;
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -66,7 +70,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #0F172A;               /* Pro Max "Sleep Tracker": Background */
     --bg-cell: #192134;          /* Pro Max "Sleep Tracker": Card */
     --label: #F1F5F9;            /* gedämpftes Weiß (dark-mode.md) */
@@ -92,12 +96,40 @@
     --glass-border: rgba(255, 255, 255, 0.10);
   }
 }
+:root[data-theme="dark"] {
+    --bg: #0F172A;               /* Pro Max "Sleep Tracker": Background */
+    --bg-cell: #192134;          /* Pro Max "Sleep Tracker": Card */
+    --label: #F1F5F9;            /* gedämpftes Weiß (dark-mode.md) */
+    --label-2: #94A3B8;          /* Pro Max "Sleep Tracker": Muted Foreground */
+    --separator: rgba(255, 255, 255, 0.10);
+    --fill-2: rgba(167, 139, 250, 0.16);
+    --accent: #A78BFA;           /* Lavendel, hellere Tonstufe */
+    --accent-text: #C4B5FD;
+    --sage: #34D399;
+    --sage-text: #6EE7B7;
+    --track: rgba(167, 139, 250, 0.16);
+
+    --aurora-1: rgba(124, 58, 237, 0.22);
+    --aurora-2: rgba(5, 150, 105, 0.12);
+    --aurora-3: rgba(67, 56, 202, 0.20);
+
+    --bowl-hi: #1F2942;
+    --bowl-lo: #141B2E;
+    --bowl-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    --bowl-edge: rgba(167, 139, 250, 0.22);
+
+    --glass-bg: rgba(25, 33, 52, 0.6);
+    --glass-border: rgba(255, 255, 255, 0.10);
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 
 @media (prefers-contrast: more) {
   :root { --label-2: #334155; --bowl-edge: rgba(124, 58, 237, 0.6); --separator: rgba(15, 23, 42, 0.4); }
+  :root[data-theme="dark"] { --label-2: #CBD5E1; --bowl-edge: rgba(196, 181, 253, 0.7); --separator: rgba(255, 255, 255, 0.4); }
 }
 @media (prefers-contrast: more) and (prefers-color-scheme: dark) {
-  :root { --label-2: #CBD5E1; --bowl-edge: rgba(196, 181, 253, 0.7); --separator: rgba(255, 255, 255, 0.4); }
+  :root:not([data-theme="light"]) { --label-2: #CBD5E1; --bowl-edge: rgba(196, 181, 253, 0.7); --separator: rgba(255, 255, 255, 0.4); }
 }
 
 /* ---------- Base ---------- */
@@ -436,6 +468,33 @@ input[type="range"]::-moz-range-thumb {
 .flow li + li { border-top: 0.5px solid var(--separator); }
 .flow .t { min-width: 5.5em; color: var(--label-2); font-variant-numeric: tabular-nums; }
 
+/* Segmented Control (Darstellung) */
+.segmented {
+  display: flex; width: 100%;
+  padding: 2px; gap: 2px;
+  border-radius: 10px;
+  background: var(--track);
+}
+.segmented button {
+  position: relative;
+  flex: 1;
+  min-height: 36px;
+  border: 0; border-radius: 8px;
+  background: none;
+  color: var(--label);
+  font-size: var(--text-subhead);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.segmented button::before { content: ""; position: absolute; inset: -4px -1px; } /* Trefferfläche 44 px */
+.segmented button[aria-checked="true"] {
+  background: var(--bg-cell);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 3px 8px rgba(0, 0, 0, 0.06);
+}
+.segmented-wrap { padding: 8px; }
+
 /* ---------- Bewegung reduzieren ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
@@ -512,6 +571,16 @@ input[type="range"]::-moz-range-thumb {
     <button class="done-btn" id="closeSettings" type="button">Fertig</button>
   </div>
   <div class="sheet-body">
+    <h3 class="section-header" id="themeHeader">Darstellung</h3>
+    <div class="list segmented-wrap">
+      <div class="segmented" role="radiogroup" aria-labelledby="themeHeader" id="themeSeg">
+        <button type="button" role="radio" data-theme="system">System</button>
+        <button type="button" role="radio" data-theme="light">Hell</button>
+        <button type="button" role="radio" data-theme="dark">Dunkel</button>
+      </div>
+    </div>
+    <p class="section-footer">„System“ folgt der Einstellung deines Geräts.</p>
+
     <h3 class="section-header" id="bowlHeader">Klangschale</h3>
     <ul class="list" role="radiogroup" aria-labelledby="bowlHeader" id="bowlList"></ul>
     <p class="section-footer">Tippe auf eine Schale, um sie auszuwählen und anzuhören.</p>
@@ -789,7 +858,7 @@ const ARRIVE = 60;
 const store = {
   key: "stille.settings.v1",
   load() {
-    const d = { minutes: 20, bowl: "tibet", gongVol: 80, oceanVol: 60 };
+    const d = { minutes: 20, bowl: "tibet", gongVol: 80, oceanVol: 60, theme: "system" };
     try { return Object.assign(d, JSON.parse(localStorage.getItem(this.key) || "{}")); } catch (e) { return d; }
   },
   save(s) { try { localStorage.setItem(this.key, JSON.stringify(s)); } catch (e) {} },
@@ -982,6 +1051,28 @@ function bindSlider(id, key, onRelease) {
 }
 bindSlider("volGong", "gongVol", (v) => Sound.previewBowl(settings.bowl, v));
 bindSlider("volOcean", "oceanVol", (v) => Sound.previewOcean(v));
+
+/* ---------- Darstellung ---------- */
+const darkMQ = matchMedia("(prefers-color-scheme: dark)");
+function applyTheme() {
+  const t = settings.theme, root = document.documentElement;
+  if (t === "light" || t === "dark") root.dataset.theme = t; else delete root.dataset.theme;
+  const dark = t === "dark" || (t !== "light" && darkMQ.matches);
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute("content", dark ? "#0F172A" : "#FAF5FF"));
+  $("themeSeg").querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", String(b.dataset.theme === t)));
+}
+$("themeSeg").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  settings.theme = b.dataset.theme; store.save(settings); applyTheme();
+});
+$("themeSeg").addEventListener("keydown", (e) => {
+  if (!["ArrowRight", "ArrowLeft"].includes(e.key)) return;
+  const bs = [...$("themeSeg").querySelectorAll("button")], i = bs.indexOf(document.activeElement); if (i < 0) return;
+  e.preventDefault(); const n = bs[(i + (e.key === "ArrowRight" ? 1 : bs.length - 1)) % bs.length]; n.focus(); n.click();
+});
+darkMQ.addEventListener("change", applyTheme);
+if (!["system", "light", "dark"].includes(settings.theme)) settings.theme = "system";
+applyTheme();
 
 function openSettings() { buildBowlList(); dlg.showModal(); }
 function closeSettings() {

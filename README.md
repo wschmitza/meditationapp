@@ -29,4 +29,4 @@ Wird das iPhone manuell gesperrt, kann iOS Web-Apps die Audiowiedergabe anhalten
 - UX/Komponenten nach Apples Human Interface Guidelines (Skill: dickwu/apple-design-skill)
 - Farben, Stil und Typo-Richtung nach „UI/UX Pro Max“ (nextlevelbuilder/ui-ux-pro-max-skill),
   Kategorie *Meditation & Mindfulness* (hell) bzw. *Sleep Tracker* (dunkel)
-- Hell- und Dunkelmodus folgen der Systemeinstellung
+- Hell- und Dunkelmodus: folgt standardmäßig dem System, in den Einstellungen umschaltbar (System · Hell · Dunkel)
