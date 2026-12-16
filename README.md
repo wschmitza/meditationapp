@@ -1,0 +1,32 @@
+# Stille – Meditations-Timer (PWA)
+
+Ein einfacher Meditations-Timer mit einem großen Start/Stopp-Button.
+
+## Ablauf
+1. **Ankommen** – eine Minute Stille.
+2. **Gong** – die Meditation beginnt.
+3. **Ausklang** – in der letzten Minute schwillt langsam Meeresrauschen an.
+4. **Gong** am Ende, danach klingt das Rauschen in rund 20 Sekunden aus.
+
+## Einstellungen
+- Meditationsdauer (3–90 Min.) direkt auf dem Hauptscreen
+- Fünf Klangschalen: Tibetische Schale, Himalaya-Schale, Große Zen-Schale, Kristallschale, Japanische Rin
+- Getrennte Lautstärke für Gong und Meeresrauschen
+
+Alle Klänge werden per Web Audio im Gerät erzeugt (additive Synthese mit inharmonischen
+Teiltönen und Schwebung; gefiltertes Rauschen mit Wellenhüllkurven). Es gibt keine
+Audiodateien; die App funktioniert nach dem ersten Laden offline.
+
+## Installation auf dem iPhone
+1. GitHub Pages aktivieren: *Settings → Pages → Branch `main` / root*.
+2. Die Seite `https://wschmitza.github.io/meditationapp/` in Safari öffnen.
+3. Teilen → „Zum Home-Bildschirm“.
+
+Hinweis: Während einer Sitzung hält die App den Bildschirm wach (Screen Wake Lock).
+Wird das iPhone manuell gesperrt, kann iOS Web-Apps die Audiowiedergabe anhalten.
+
+## Design
+- UX/Komponenten nach Apples Human Interface Guidelines (Skill: dickwu/apple-design-skill)
+- Farben, Stil und Typo-Richtung nach „UI/UX Pro Max“ (nextlevelbuilder/ui-ux-pro-max-skill),
+  Kategorie *Meditation & Mindfulness* (hell) bzw. *Sleep Tracker* (dunkel)
+- Hell- und Dunkelmodus folgen der Systemeinstellung
