@@ -80,7 +80,8 @@ Entschieden: native SwiftUI-App (nicht Tauri). Die PWA bleibt unverändert.
 
 ## Stand der letzten Sitzung (17.12.2026) – mögliche nächste Schritte
 - Nutzer hat geführte Meditationen, Einschlafmeditation und Musik gewünscht und (bis auf die Musik,
-  die zuletzt eingebaut wurde) auf dem iPhone abgenommen. Rückmeldung zur Musik/kürzerem Gong steht aus.
+  die zuletzt eingebaut wurde) auf dem iPhone abgenommen. Musik und kürzerer Gong am 17.12.2026 positiv
+  zurückgemeldet; Nutzer testet ausführlich und meldet Änderungswünsche in diesem Chat.
 - ElevenLabs: Starter-Abo, Schlüssel als Netzwerk-Secret für api.elevenlabs.io in der Cloud-Umgebung
   „Standard“ (Header xi-api-key). Max. 2 gleichzeitige Anfragen. Verbrauch zuletzt ca. 13.000 von 40.000
   (Musik ~750 Credits/Min., Zähler bucht Musik verzögert). Stimm-IDs stehen in `tools/build_guided.py`.
