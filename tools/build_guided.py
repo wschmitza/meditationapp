@@ -31,12 +31,12 @@ GAP, HEAD = 1.0, 0.5           # Stille zwischen/vor den Fragmenten in der Sprit
 TARGET_RMS = 10 ** (-20 / 20)  # gleiche Sprechlautstärke für alle Fragmente
 
 
-def tts(voice_id, text, prev, nxt):
+def tts(voice_id, text, prev, nxt, settings=SETTINGS):
     d = cache / voice_id
     d.mkdir(parents=True, exist_ok=True)
-    f = d / (hashlib.sha1(json.dumps([text, prev, nxt, SETTINGS]).encode()).hexdigest()[:16] + ".mp3")
+    f = d / (hashlib.sha1(json.dumps([text, prev, nxt, settings]).encode()).hexdigest()[:16] + ".mp3")
     if not f.exists():
-        body = {"text": text, "model_id": "eleven_multilingual_v2", "language_code": "de", "voice_settings": SETTINGS}
+        body = {"text": text, "model_id": "eleven_multilingual_v2", "language_code": "de", "voice_settings": settings}
         if prev: body["previous_text"] = prev
         if nxt: body["next_text"] = nxt
         req = urllib.request.Request(
@@ -86,14 +86,15 @@ for sp in scripts:
     mid = sp.stem.replace("meditation-", "")
     secs = [[p.strip() for p in a["text"].split("|") if p.strip()] for a in s["abschnitte"]]
     texts = [t for sec in secs for t in sec]
-    med = {"id": mid, "title": s["titel"],
+    vs = dict(SETTINGS, speed=s.get("tempo", SETTINGS["speed"]))
+    med = {"id": mid, "title": s["titel"], **({"sleep": True} if s.get("schlaf") else {}),
            "sections": [{"n": len(sec), "pause": a["pause"], **({"closing": True} if a.get("ausklang") else {})}
                         for sec, a in zip(secs, s["abschnitte"])],
            "sprites": {}}
     for vid, el_id, name, _ in VOICES:
         parts, marks, pos = [np.zeros(int(SR * HEAD))], [], int(SR * HEAD)
         for k, t in enumerate(texts):
-            a = tts(el_id, t, texts[k - 1] if k else None, texts[k + 1] if k + 1 < len(texts) else None)
+            a = tts(el_id, t, texts[k - 1] if k else None, texts[k + 1] if k + 1 < len(texts) else None, vs)
             marks.append([round(pos / SR, 3), round(len(a) / SR, 3)])
             parts += [a, np.zeros(int(SR * GAP))]
             pos += len(a) + int(SR * GAP)

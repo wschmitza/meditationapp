@@ -103,3 +103,55 @@ if __name__ == "__main__":
     import sys
     print("DANDELION=" + dandelion())
     print("FERN=" + fern())
+
+
+def lavender():
+    """Lavendelzweig mit schmaler Mondsichel – für die Einschlafmeditation."""
+    out = []
+    # Mondsichel oben rechts
+    mx, my, r1 = 214, 30, 13
+    c2x, c2y, r2 = mx - 6.5, my - 3.5, 11.5
+    outer = [(mx + r1 * math.cos(a), my + r1 * math.sin(a)) for a in [i * math.pi / 180 for i in range(-180, 180, 3)]]
+    outer = [q for q in outer if math.hypot(q[0] - c2x, q[1] - c2y) > r2]
+    # zusammenhängend ordnen (Bogen rechts), von oben nach unten
+    outer.sort(key=lambda q: math.atan2(q[1] - my, q[0] - mx))
+    inner = [(c2x + r2 * math.cos(a), c2y + r2 * math.sin(a)) for a in [i * math.pi / 180 for i in range(-180, 180, 3)]]
+    inner = [q for q in inner if math.hypot(q[0] - mx, q[1] - my) < r1]
+    inner.sort(key=lambda q: -math.atan2(q[1] - c2y, q[0] - c2x))
+    pts = outer + inner
+    out.append('<path class="m-fill-moon" d="M' + "L".join(f"{f(x)} {f(y)}" for x, y in pts) + 'Z"/>')
+    for x, y, rr in [(186, 18, 1.1), (238, 54, 0.9), (196, 52, 0.7)]:
+        out.append(f'<circle class="m-dot" cx="{x}" cy="{y}" r="{rr}" opacity="0.7"/>')
+
+    def stem(x0, y0, x1, y1, bend, florets, lean):
+        # quadratische Kurve als Stängel
+        cx, cy = (x0 + x1) / 2 + bend, (y0 + y1) / 2
+        out.append(f'<path class="m-line" d="M{x0} {y0}Q{f(cx)} {f(cy)} {x1} {y1}" stroke-width="1.2"/>')
+        def pt(t):
+            u = 1 - t
+            x = u*u*x0 + 2*u*t*cx + t*t*x1; y = u*u*y0 + 2*u*t*cy + t*t*y1
+            dx = 2*u*(cx-x0) + 2*t*(x1-cx); dy = 2*u*(cy-y0) + 2*t*(y1-cy)
+            return x, y, math.atan2(dy, dx)
+        g = ['<g class="m-leaf">']
+        for i in range(florets):
+            t = 0.52 + 0.48 * i / (florets - 1)
+            x, y, a = pt(t)
+            size = 5.2 - 2.6 * i / (florets - 1)
+            for sgn in (1, -1):
+                b = a + sgn * math.radians(lean)
+                ex, ey = x + size * math.cos(b), y + size * math.sin(b)
+                g.append(f'<ellipse cx="{f((x+ex)/2)}" cy="{f((y+ey)/2)}" rx="{f(size*0.62)}" ry="{f(size*0.34)}" '
+                         f'transform="rotate({f(math.degrees(b))} {f((x+ex)/2)} {f((y+ey)/2)})"/>')
+        x, y, a = pt(1.0)
+        g.append(f'<ellipse cx="{f(x + 1.6*math.cos(a))}" cy="{f(y + 1.6*math.sin(a))}" rx="2.4" ry="1.5" '
+                 f'transform="rotate({f(math.degrees(a))} {f(x + 1.6*math.cos(a))} {f(y + 1.6*math.sin(a))})"/>')
+        g.append("</g>")
+        out.extend(g)
+
+    stem(118, 112, 150, 14, -8, 9, 38)
+    stem(112, 112, 112, 30, -16, 8, 40)
+    stem(124, 112, 176, 40, 4, 7, 36)
+    # zwei schmale Blätter am Grund
+    out.append('<path class="m-fill" d="M117 100C104 90 94 88 84 80C96 94 106 98 117 100Z"/>')
+    out.append('<path class="m-fill" d="M121 98C134 90 142 90 152 84C142 96 132 98 121 98Z"/>')
+    return "".join(out)

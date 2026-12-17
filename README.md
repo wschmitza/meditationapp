@@ -13,6 +13,8 @@ Ein einfacher Meditations-Timer mit einem großen Start/Stopp-Button.
 zeigt die Auswahl dann als kleine Leiste; das × führt zurück zum stillen Timer.
 - **Ankommen im Atem** (ca. 11–12 Min.): Atem beobachten, zählen, freundlich zurückkehren
 - **Reise durch den Körper** (ca. 11–13 Min.): Bodyscan von den Füßen bis zum Scheitel
+- **Sanft in den Schlaf** (ca. 15 Min.): Einschlafmeditation ohne Schlussgong; der Bildschirm
+  wird nach 20 Sekunden fast schwarz (Tippen hellt kurz auf), das Meeresrauschen verebbt am Ende
 - Vier Stimmen: Elias, Thomas, Lana, Kathy – mit Hörprobe
 - Ablauf: Gong → Anleitung mit langen Stille-Pausen → Meeresrauschen zum Schluss → Gong
 - Die Stimmen sind **KI-generiert** (ElevenLabs). Jede Meditation wird beim ersten Start

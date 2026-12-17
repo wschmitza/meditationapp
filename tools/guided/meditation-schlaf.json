@@ -1,0 +1,30 @@
+{
+  "titel": "Sanft in den Schlaf",
+  "dauer_ziel_min": 15,
+  "schlaf": true,
+  "tempo": 0.86,
+  "hinweis": "Einschlafmeditation: kein Schlussgong, keine Aufforderung zum Aufwachen; die Pausen werden zum Ende hin länger. ' | ' = kurze Atempause (1,8 s). 'ausklang': ab hier beginnt das Meeresrauschen leise.",
+  "abschnitte": [
+    { "text": "Guten Abend. | Der Tag liegt hinter dir. | Jetzt ist Zeit, zur Ruhe zu kommen.", "pause": 5 },
+    { "text": "Leg dich bequem hin. Auf den Rücken oder auf die Seite, ganz wie es sich für dich gut anfühlt. | Zieh die Decke zurecht.", "pause": 8 },
+    { "text": "Lass deine Augen zufallen. | Du musst jetzt nichts mehr tun. | Nichts mehr erreichen. | Nichts mehr planen.", "pause": 10 },
+    { "text": "Atme einmal tief ein. | Und lass den Atem langsam und lang wieder hinausströmen.", "pause": 8 },
+    { "text": "Noch einmal. Tief ein. | Und lang aus. | Mit jedem Ausatmen wird dein Körper ein wenig schwerer.", "pause": 10 },
+    { "text": "Nun lass den Atem fließen, wie er möchte. | Langsam. | Gleichmäßig. | Ganz von allein.", "pause": 20 },
+    { "text": "Spüre, wie die Matratze dich trägt. | Du musst dich nicht halten. | Das Bett hält dich.", "pause": 20 },
+    { "text": "Lass deine Stirn weich werden. | Deine Augen ruhen schwer in ihren Höhlen. | Dein Kiefer darf sich lösen.", "pause": 20 },
+    { "text": "Deine Schultern sinken tiefer in die Unterlage. | Deine Arme werden schwer. | Und warm. | Bis in die Fingerspitzen.", "pause": 25 },
+    { "text": "Dein Brustkorb hebt sich und senkt sich. | Ganz ruhig. | Wie die Wellen eines stillen Sees.", "pause": 25 },
+    { "text": "Dein Bauch wird weich. | Dein Rücken lässt los. | Dein Becken sinkt schwer nach unten.", "pause": 25 },
+    { "text": "Deine Beine werden schwer. | Ganz schwer. | Bis hinunter zu den Füßen.", "pause": 30 },
+    { "text": "Dein ganzer Körper ist jetzt schwer und warm. | Getragen. | Geborgen.", "pause": 35 },
+    { "text": "Wenn Gedanken an den Tag auftauchen, dann lass sie ziehen. | Wie Wolken am Abendhimmel. | Du musst ihnen nicht folgen. | Morgen ist auch noch ein Tag.", "pause": 40 },
+    { "text": "Stell dir vor, du liegst an einem warmen Sommerabend am Ufer eines Sees. | Die Luft ist mild. | Das Wasser liegt ganz still.", "pause": 25 },
+    { "text": "Die Sonne ist schon untergegangen. | Der Himmel färbt sich langsam dunkelblau. | Und die ersten Sterne erscheinen.", "pause": 35 },
+    { "text": "Ganz leise hörst du das Wasser ans Ufer plätschern. | Ruhig. | Gleichmäßig. | Wie dein Atem.", "pause": 45 },
+    { "text": "Mit jedem Atemzug sinkst du tiefer in die Ruhe. | Tiefer. | Und tiefer.", "pause": 50 },
+    { "text": "Zähle nun langsam deine Atemzüge rückwärts, von zehn bis eins. | Und wenn du dich verzählst, ist das ganz in Ordnung. | Lass das Zählen einfach los.", "pause": 70, "ausklang": true },
+    { "text": "Alles ist gut. | Du bist sicher. | Du darfst jetzt loslassen.", "pause": 60 },
+    { "text": "Und wenn der Schlaf kommt, | dann lass ihn kommen. | Gute Nacht.", "pause": 75 }
+  ]
+}

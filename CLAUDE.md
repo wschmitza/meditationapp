@@ -9,8 +9,8 @@
 - Großer runder Start/Stopp-Button („Beginnen“ / „Tippen zum Beenden“), Fortschrittsring.
 - Ablauf: 1 Min. „Ankommen“ → Gong → Meditation (3–90 Min., Stepper auf dem Hauptscreen)
   → letzte Minute schwillt Meeresrauschen an (kubische Kurve) → Gong → Rauschen klingt in ca. 20 s aus.
-- Geführte Meditationen (Blatt-Knopf links in der Toolbar, Sheet `#guided`): 2 Meditationen
-  („Ankommen im Atem“ = Pusteblume, „Reise durch den Körper“ = Farn; Linien-Motive aus `tools/motifs.py`,
+- Geführte Meditationen (Blatt-Knopf links in der Toolbar, Sheet `#guided`): 3 Meditationen
+  („Ankommen im Atem“ = Pusteblume, „Reise durch den Körper“ = Farn, „Sanft in den Schlaf“ = Lavendel + Mondsichel; Linien-Motive aus `tools/motifs.py`,
   als `MOTIF` in index.html) × 4 ElevenLabs-Stimmen (Elias, Thomas, Lana, Kathy). Auswahl in
   `settings.guided` (null = Timer) und `settings.voice`; Hauptscreen zeigt dann statt Stepper eine Leiste
   (`#guidedPill`, × = zurück zum Timer). Stimme hat eigenen Lautstärkeregler (`voiceVol`).
@@ -22,6 +22,9 @@
   über Updates). Neu erzeugen: `tools/build_guided.py` mit Skripten in `tools/guided/`
   (ElevenLabs Multilingual v2, Tempo 0,9, Stabilität 0,6; Schlüssel liegt als Netzwerk-Secret in der
   Cloud-Umgebung). Nutzer hat ElevenLabs-Starter (40.000 Credits/Monat). KI-Kennzeichnung im Sheet.
+  Einschlafmeditation (`"schlaf": true` im Skript → `sleep` im Manifest, Tempo 0,86): kein Schlussgong,
+  Rauschen bleibt leise (45 %) und verebbt; `Veil` legt nach 20 s ein fast schwarzes Overlay über alles
+  (Tippen hellt 8 s auf), bleibt nach dem Ende dunkel bis zur Auto-Sperre.
 - Verlauf (Knopf links neben den Einstellungen, eigenes Sheet): bewusst schlicht, ohne Serien oder Abzeichen.
   `localStorage` „stille.history.v1“: `{id, start, planned, meditated (s nach dem 1. Gong), completed, note}`.
   Gespeichert wird bei Abschluss oder beim Stoppen, wenn ≥ 30 s nach dem ersten Gong meditiert wurde.
