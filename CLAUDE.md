@@ -36,6 +36,10 @@
 - Gong: Nachklang gekürzt (`BOWL_DECAY` 0,55, Länge 0,6 × `dur`, 3 s Ausblendung) und Grundeinstellung
   55 % statt 80 % (einmalige Umstellung alter Werte von 80 über `settings.gongV2`). Die macOS-App
   (`macos/Synth.swift`) hat diese Änderungen noch NICHT.
+- iOS-Ton: Jeder Sitzungsstart legt einen frischen AudioContext an (`Sound.ensure(true)`), aktiviert die
+  Audiositzung neu (`wakeSession()`: `audioSession.type`, stilles `<audio>`-WAV) und prüft nach 1,5 s, ob die
+  Audio-Uhr läuft (`Sound.check`), sonst Hinweis „noch einmal tippen“. Grund: nach Apple Music / längerer
+  Pause blieb die App stumm, bis sie geschlossen wurde.
 - Verlauf (Knopf links neben den Einstellungen, eigenes Sheet): bewusst schlicht, ohne Serien oder Abzeichen.
   `localStorage` „stille.history.v1“: `{id, start, planned, meditated (s nach dem 1. Gong), completed, note}`.
   Gespeichert wird bei Abschluss oder beim Stoppen, wenn ≥ 30 s nach dem ersten Gong meditiert wurde.

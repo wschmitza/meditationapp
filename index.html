@@ -1023,18 +1023,18 @@ const Sound = {
   ctx: null, bowlBufs: new Map(), oceanBuf: null, preview: null,
 
   stale: false,
-  ensure() {
-    // iOS: Nach Hintergrund oder Unterbrechung durch andere Apps (Musik, Anrufe) bleibt ein
-    // AudioContext oft stumm, obwohl er „running“ meldet. Außerhalb einer Sitzung wird er
-    // deshalb beim nächsten Fingertipp frisch angelegt.
+  // fresh: für einen Sitzungsstart immer einen neuen AudioContext anlegen. iOS lässt einen
+  // länger ungenutzten oder durch andere Apps (Musik, Anrufe) unterbrochenen Kontext oft
+  // stumm, obwohl er „running“ meldet. Puffer (Gong, Meer, Stimmen, Musik) bleiben erhalten.
+  ensure(fresh) {
     const dead = this.ctx && (this.ctx.state === "closed" || this.ctx.state === "interrupted");
-    if (this.ctx && !this.session && (this.stale || dead)) {
+    if (this.ctx && !this.session && (fresh || this.stale || dead)) {
       const old = this.ctx; this.ctx = null; this.preview = null; this.previewToken = null;
-      try { old.close(); } catch (e) {}
+      setTimeout(() => { try { old.close(); } catch (e) {} }, 1500); // Ausblenden zu Ende laufen lassen
     }
     this.stale = false;
+    this.wakeSession();
     if (!this.ctx) {
-      try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
       const AC = window.AudioContext || window.webkitAudioContext;
       const ctx = new AC({ latencyHint: "playback" });
       if (this.rate && this.rate !== ctx.sampleRate) { this.bowlBufs.clear(); this.oceanBuf = null; }
@@ -1043,7 +1043,41 @@ const Sound = {
       this.ctx = ctx;
     }
     if (this.ctx.state !== "running") this.ctx.resume().catch(() => {});
+    // winziger stiller Puffer: gibt die Ausgabe im Fingertipp frei
+    try {
+      const src = this.ctx.createBufferSource(); src.buffer = this.ctx.createBuffer(1, 1, this.ctx.sampleRate);
+      src.connect(this.ctx.destination); src.start(0);
+    } catch (e) {}
     return this.ctx;
+  },
+  // iOS-Audiositzung (wieder) aktivieren: Wiedergabe-Kategorie setzen und ein stilles
+  // <audio>-Element abspielen – das holt die Sitzung zuverlässig zurück, auch nach langer Pause.
+  wakeSession() {
+    try {
+      const as = navigator.audioSession;
+      if (as) { if (as.state && as.state !== "active") as.type = "auto"; as.type = "playback"; }
+    } catch (e) {}
+    try {
+      if (!this.keeper) {
+        const n = 4410, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+        const w = (o, str) => { for (let i = 0; i < str.length; i++) v.setUint8(o + i, str.charCodeAt(i)); };
+        w(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); w(8, "WAVEfmt "); v.setUint32(16, 16, true);
+        v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 44100, true);
+        v.setUint32(28, 88200, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+        w(36, "data"); v.setUint32(40, n * 2, true);
+        const el = document.createElement("audio");
+        el.src = URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+        el.setAttribute("playsinline", ""); el.preload = "auto"; el.volume = 0;
+        this.keeper = el;
+      }
+      this.keeper.currentTime = 0;
+      const p = this.keeper.play(); if (p && p.catch) p.catch(() => {});
+    } catch (e) {}
+  },
+  // Selbstprüfung kurz nach dem Start: läuft die Audio-Uhr wirklich?
+  check(ms) {
+    const ctx = this.ctx, t0 = ctx.currentTime;
+    return new Promise((res) => setTimeout(() => res(ctx === this.ctx && ctx.state === "running" && ctx.currentTime > t0 + 0.05), ms));
   },
   bowl(id) {
     if (!this.bowlBufs.has(id)) this.bowlBufs.set(id, renderBowl(this.ctx, BOWLS.find(b => b.id === id) || BOWLS[0]));
@@ -1444,7 +1478,7 @@ function loop() { update(); rafId = requestAnimationFrame(loop); }
 let starting = false;
 async function start() {
   if (starting) return;
-  Sound.ensure();          // noch im Fingertipp: iOS gibt den Ton frei
+  Sound.ensure(true);      // noch im Fingertipp: frischer Audiokontext, iOS gibt den Ton frei
   requestWakeLock();
   const med = settings.guided && medById(settings.guided);
   let times, planned, title = null;
@@ -1490,6 +1524,13 @@ async function start() {
   setTimeout(() => { if (session && !session.gong1Seen) hint.textContent = ""; }, 8000);
   loop();
   tickId = setInterval(update, 500); // falls rAF gedrosselt wird
+  const mine = session;
+  Sound.check(1500).then((ok) => {
+    if (ok || session !== mine) return;
+    // Audio-Uhr steht: Sitzung zurücksetzen, nächster Fingertipp legt alles neu an
+    Sound.cancel(); Sound.stale = true; endSession(false); renderIdle();
+    hint.textContent = "Der Ton ließ sich nicht starten. Bitte noch einmal tippen.";
+  });
 }
 
 function stop() {
