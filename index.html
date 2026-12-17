@@ -1028,7 +1028,8 @@ const Sound = {
   // stumm, obwohl er „running“ meldet. Puffer (Gong, Meer, Stimmen, Musik) bleiben erhalten.
   ensure(fresh) {
     const dead = this.ctx && (this.ctx.state === "closed" || this.ctx.state === "interrupted");
-    if (this.ctx && !this.session && (fresh || this.stale || dead)) {
+    const young = this.ctx && !this.stale && !dead && performance.now() - this.born < 1000;
+    if (this.ctx && !this.session && !young && (fresh || this.stale || dead)) {
       const old = this.ctx; this.ctx = null; this.preview = null; this.previewToken = null;
       setTimeout(() => { try { old.close(); } catch (e) {} }, 1500); // Ausblenden zu Ende laufen lassen
     }
@@ -1040,9 +1041,10 @@ const Sound = {
       if (this.rate && this.rate !== ctx.sampleRate) { this.bowlBufs.clear(); this.oceanBuf = null; }
       this.rate = ctx.sampleRate;
       ctx.onstatechange = () => { if (ctx === this.ctx && ctx.state === "interrupted" && !this.session) this.stale = true; };
-      this.ctx = ctx;
+      this.ctx = ctx; this.born = performance.now();
     }
     if (this.ctx.state !== "running") this.ctx.resume().catch(() => {});
+    this.keepAlive();
     // winziger stiller Puffer: gibt die Ausgabe im Fingertipp frei
     try {
       const src = this.ctx.createBufferSource(); src.buffer = this.ctx.createBuffer(1, 1, this.ctx.sampleRate);
@@ -1073,6 +1075,24 @@ const Sound = {
       this.keeper.currentTime = 0;
       const p = this.keeper.play(); if (p && p.catch) p.catch(() => {});
     } catch (e) {}
+  },
+  // iOS legt die Tonausgabe einer Web-App nach etwa 2 Minuten Stille still; danach bleibt sie
+  // bis zum Neustart der App stumm. Solange die App sichtbar ist, läuft deshalb ein unhörbares
+  // Grundrauschen (ca. −90 dB) mit. Beim Wechsel in den Hintergrund wird es beendet.
+  keepAlive() {
+    const ctx = this.ctx;
+    if (!ctx || (this.alive && this.alive.ctx === ctx)) return;
+    this.stopKeepAlive();
+    const len = ctx.sampleRate * 2, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * 3e-5;
+    const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+    src.connect(ctx.destination); src.start();
+    this.alive = { ctx, src };
+  },
+  stopKeepAlive() {
+    if (!this.alive) return;
+    try { this.alive.src.stop(); this.alive.src.disconnect(); } catch (e) {}
+    this.alive = null;
   },
   // Selbstprüfung kurz nach dem Start: läuft die Audio-Uhr wirklich?
   check(ms) {
@@ -1650,7 +1670,13 @@ async function requestWakeLock() {
 }
 function releaseWakeLock() { try { wakeLock && wakeLock.release(); } catch (e) {} wakeLock = null; }
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "hidden" && !session && !starting) Sound.stale = true;
+  if (document.visibilityState === "hidden" && !session && !starting) {
+    Sound.stale = true; // nächster Fingertipp legt den Ton neu an
+    if (Sound.ctx && !Sound.session) Sound.ctx.suspend().catch(() => {}); // im Hintergrund nichts abspielen
+  }
+  if (document.visibilityState === "visible" && !session && Sound.ctx && Sound.ctx.state !== "running") {
+    Sound.ctx.resume().catch(() => {}); // Grundrauschen gleich wieder an, falls iOS es ohne Tippen erlaubt
+  }
   if (document.visibilityState === "visible" && session) {
     if (Sound.ctx && Sound.ctx.state !== "running") Sound.ctx.resume();
     requestWakeLock();
@@ -2026,13 +2052,16 @@ $("clearHistory").addEventListener("click", () => {
   if (confirm("Den gesamten Verlauf löschen? Das lässt sich nicht rückgängig machen.")) { History.clear(); lastEntryId = null; renderHistory(); }
 });
 
-// Audio vorbereiten, sobald der Nutzer zum ersten Mal tippt
+// Audio vorbereiten bzw. wiederbeleben, sobald der Nutzer tippt (nur außerhalb einer Sitzung)
 window.addEventListener("pointerdown", () => {
-  if (Sound.ctx) return;
-  Sound.ensure();
-  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 50));
-  idle(() => { Sound.bowl(settings.bowl); Sound.ocean(); });
-}, { once: true, capture: true });
+  if (session || starting) return;
+  const first = !Sound.ctx;
+  if (first || Sound.stale || Sound.ctx.state !== "running" || !Sound.alive) Sound.ensure();
+  if (first) {
+    const idle = window.requestIdleCallback || ((f) => setTimeout(f, 50));
+    idle(() => { Sound.bowl(settings.bowl); Sound.ocean(); });
+  }
+}, { capture: true });
 
 renderIdle();
 if (settings.guided) setTimeout(() => Guided.prefetch(settings.guided, settings.voice), 1500);
