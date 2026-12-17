@@ -1022,13 +1022,27 @@ function renderOcean(ctx) {
 const Sound = {
   ctx: null, bowlBufs: new Map(), oceanBuf: null, preview: null,
 
+  stale: false,
   ensure() {
-    if (!this.ctx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      this.ctx = new AC({ latencyHint: "playback" });
-      try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+    // iOS: Nach Hintergrund oder Unterbrechung durch andere Apps (Musik, Anrufe) bleibt ein
+    // AudioContext oft stumm, obwohl er „running“ meldet. Außerhalb einer Sitzung wird er
+    // deshalb beim nächsten Fingertipp frisch angelegt.
+    const dead = this.ctx && (this.ctx.state === "closed" || this.ctx.state === "interrupted");
+    if (this.ctx && !this.session && (this.stale || dead)) {
+      const old = this.ctx; this.ctx = null; this.preview = null; this.previewToken = null;
+      try { old.close(); } catch (e) {}
     }
-    if (this.ctx.state !== "running") this.ctx.resume();
+    this.stale = false;
+    if (!this.ctx) {
+      try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+      const AC = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AC({ latencyHint: "playback" });
+      if (this.rate && this.rate !== ctx.sampleRate) { this.bowlBufs.clear(); this.oceanBuf = null; }
+      this.rate = ctx.sampleRate;
+      ctx.onstatechange = () => { if (ctx === this.ctx && ctx.state === "interrupted" && !this.session) this.stale = true; };
+      this.ctx = ctx;
+    }
+    if (this.ctx.state !== "running") this.ctx.resume().catch(() => {});
     return this.ctx;
   },
   bowl(id) {
@@ -1595,6 +1609,7 @@ async function requestWakeLock() {
 }
 function releaseWakeLock() { try { wakeLock && wakeLock.release(); } catch (e) {} wakeLock = null; }
 document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden" && !session && !starting) Sound.stale = true;
   if (document.visibilityState === "visible" && session) {
     if (Sound.ctx && Sound.ctx.state !== "running") Sound.ctx.resume();
     requestWakeLock();
