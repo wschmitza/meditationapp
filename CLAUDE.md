@@ -42,7 +42,7 @@
   Pause blieb die App stumm, bis sie geschlossen wurde. iOS legt die Tonausgabe nach ca. 2 Min. Stille
   dauerhaft still (neuer Kontext hilft dann nicht) → `Sound.keepAlive()`: unhörbares Rauschen (~−90 dB),
   solange die App sichtbar ist; im Hintergrund `ctx.suspend()`; jeder Fingertipp außerhalb einer Sitzung
-  belebt den Ton wieder (pointerdown-Handler). Auf dem iPhone noch nicht bestätigt (Stand 17.12.2026).
+  belebt den Ton wieder (pointerdown-Handler). Auf dem iPhone am 17.12.2026 bestätigt (Langzeit beobachten).
 - Verlauf (Knopf links neben den Einstellungen, eigenes Sheet): bewusst schlicht, ohne Serien oder Abzeichen.
   `localStorage` „stille.history.v1“: `{id, start, planned, meditated (s nach dem 1. Gong), completed, note}`.
   Gespeichert wird bei Abschluss oder beim Stoppen, wenn ≥ 30 s nach dem ersten Gong meditiert wurde.
