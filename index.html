@@ -901,8 +901,8 @@ function step(dir) {
   const j = Math.min(DURATIONS.length - 1, Math.max(0, i + dir));
   settings.minutes = DURATIONS[j]; store.save(settings); renderIdle();
 }
-$("shorter").addEventListener("click", () => step(-1));
-$("longer").addEventListener("click", () => step(1));
+$("shorter").addEventListener("click", () => { Haptics.tap(); step(-1); });
+$("longer").addEventListener("click", () => { Haptics.tap(); step(1); });
 
 /* ---------- Sitzung ---------- */
 let session = null, rafId = 0, tickId = 0;
