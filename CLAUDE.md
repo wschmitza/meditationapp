@@ -9,9 +9,23 @@
 - Großer runder Start/Stopp-Button („Beginnen“ / „Tippen zum Beenden“), Fortschrittsring.
 - Ablauf: 1 Min. „Ankommen“ → Gong → Meditation (3–90 Min., Stepper auf dem Hauptscreen)
   → letzte Minute schwillt Meeresrauschen an (kubische Kurve) → Gong → Rauschen klingt in ca. 20 s aus.
+- Geführte Meditationen (Blatt-Knopf links in der Toolbar, Sheet `#guided`): 2 Meditationen
+  („Ankommen im Atem“ = Pusteblume, „Reise durch den Körper“ = Farn; Linien-Motive aus `tools/motifs.py`,
+  als `MOTIF` in index.html) × 4 ElevenLabs-Stimmen (Elias, Thomas, Lana, Kathy). Auswahl in
+  `settings.guided` (null = Timer) und `settings.voice`; Hauptscreen zeigt dann statt Stepper eine Leiste
+  (`#guidedPill`, × = zurück zum Timer). Stimme hat eigenen Lautstärkeregler (`voiceVol`).
+  Audio: je Meditation+Stimme eine MP3 (`audio/<med>-<stimme>.mp3`, nur Sprache, Fragmente durch 1 s
+  Stille getrennt) + Zeitmarken in `GUIDED` (index.html). `guidedPlan()` setzt Pausen (Skript-JSON),
+  1,8-s-Atempausen, Gong bei 1 s, Sprache ab 8 s, Meeresrauschen ab 40 s vor dem Abschnitt `closing`,
+  Schlussgong 4 s nach dem letzten Abschnitt; `Sound.scheduleGuided()` plant alles auf der Audio-Uhr.
+  Hörproben: `audio/voices/<stimme>.mp3`. Service Worker cacht `audio/` in „stille-audio-v1“ (bleibt
+  über Updates). Neu erzeugen: `tools/build_guided.py` mit Skripten in `tools/guided/`
+  (ElevenLabs Multilingual v2, Tempo 0,9, Stabilität 0,6; Schlüssel liegt als Netzwerk-Secret in der
+  Cloud-Umgebung). Nutzer hat ElevenLabs-Starter (40.000 Credits/Monat). KI-Kennzeichnung im Sheet.
 - Verlauf (Knopf links neben den Einstellungen, eigenes Sheet): bewusst schlicht, ohne Serien oder Abzeichen.
   `localStorage` „stille.history.v1“: `{id, start, planned, meditated (s nach dem 1. Gong), completed, note}`.
   Gespeichert wird bei Abschluss oder beim Stoppen, wenn ≥ 30 s nach dem ersten Gong meditiert wurde.
+  Geführte Sitzungen speichern zusätzlich `title` („Meditation · Stimme“).
   Statistik: diese Woche (ab Montag), gesamt, Anzahl; Liste nach Monaten; Notiz (speichert beim Tippen),
   Eintrag löschen und Verlauf löschen mit Rückfrage. Nach der Sitzung erscheint „Notiz hinzufügen“.
 - Haptisches Feedback bei Start/Stopp und Plus/Minus: `navigator.vibrate` wo vorhanden. iPhone: über jedem

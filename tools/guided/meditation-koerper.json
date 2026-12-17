@@ -1,0 +1,28 @@
+{
+  "titel": "Reise durch den Körper",
+  "dauer_ziel_min": 11,
+  "hinweis": "Bodyscan. Jeder Abschnitt wird einzeln gesprochen. 'pause' ist die Stille danach in Sekunden. ' | ' = kurze Atempause (1,8 s). 'ausklang': ab hier beginnt das Ende.",
+  "abschnitte": [
+    { "text": "Willkommen. Schön, dass du da bist. | Diese Meditation führt dich langsam durch deinen Körper.", "pause": 4 },
+    { "text": "Leg dich hin oder setz dich bequem. Lass deinen Körper vom Boden oder vom Stuhl tragen.", "pause": 6 },
+    { "text": "Schließe die Augen, wenn es sich gut anfühlt. | Atme ein paarmal ruhig ein und aus.", "pause": 10 },
+    { "text": "Es gibt nichts zu verändern. Wir schauen nur hin. | Freundlich und neugierig, wie sich jeder Teil deines Körpers gerade anfühlt.", "pause": 8 },
+    { "text": "Beginne bei deinen Füßen. | Spüre die Fersen. | Die Fußsohlen. | Die Zehen. | Vielleicht Wärme, vielleicht Kühle, vielleicht ein Kribbeln. | Oder auch gar nichts. Alles ist in Ordnung.", "pause": 25 },
+    { "text": "Wandere weiter zu den Unterschenkeln und den Knien. | Spüre, wie sie aufliegen. | Wie schwer sie sind.", "pause": 25 },
+    { "text": "Nun die Oberschenkel. | Und das Becken. | Lass sie mit jedem Ausatmen ein wenig weicher werden.", "pause": 25 },
+    { "text": "Spüre deinen Bauch. | Wie er sich mit dem Atem hebt. | Und wieder senkt. | Ganz von allein.", "pause": 30 },
+    { "text": "Geh weiter zum Brustkorb. | Vielleicht spürst du deinen Herzschlag. | Vielleicht nur das Weiten und Sinken beim Atmen.", "pause": 30 },
+    { "text": "Wende dich deinem Rücken zu. Dem unteren Rücken. | Der Mitte. | Dem Raum zwischen den Schulterblättern. | Wo der Rücken angespannt ist, darf er mit dem Ausatmen loslassen.", "pause": 35 },
+    { "text": "Nun deine Hände. | Die Fingerspitzen. | Die Handflächen. | Und weiter die Arme hinauf, bis zu den Schultern.", "pause": 30 },
+    { "text": "Die Schultern tragen oft viel. | Lass sie ein wenig sinken. | Weg von den Ohren.", "pause": 30 },
+    { "text": "Spüre deinen Nacken und deinen Hals. | Und dann dein Gesicht. | Den Kiefer, der sich lösen darf. | Die Lippen. | Die Augen, schwer und ruhig. | Die Stirn, die weit und glatt wird.", "pause": 35 },
+    { "text": "Zum Schluss der Kopf. | Bis hinauf zum Scheitel.", "pause": 20 },
+    { "text": "Und nun nimm deinen ganzen Körper wahr. | Von den Füßen bis zum Kopf. | Ein Ganzes, | das atmet.", "pause": 45 },
+    { "text": "Wenn deine Gedanken abschweifen, ist das in Ordnung. Kehre einfach zurück zum Gefühl deines Körpers. | Genau so, wie er jetzt ist.", "pause": 50 },
+    { "text": "Ruhe noch ein wenig in diesem Gefühl. | Getragen. | Atmend. | Ganz da.", "pause": 45 },
+    { "text": "Langsam kommen wir zum Ende.", "pause": 5, "ausklang": true },
+    { "text": "Vertiefe deinen Atem. | Bewege die Finger und die Zehen. | Vielleicht möchtest du dich strecken.", "pause": 10 },
+    { "text": "Und wenn du bereit bist, öffne die Augen. | Und komm zurück in den Raum.", "pause": 6 },
+    { "text": "Danke, dass du dir und deinem Körper diese Zeit geschenkt hast.", "pause": 3 }
+  ]
+}

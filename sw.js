@@ -1,6 +1,7 @@
 // Offline-Fähigkeit mit "Netzwerk zuerst" für die Seite selbst:
 // Online kommt immer die neueste Version, offline die zuletzt gespeicherte.
-const CACHE = "stille-v7";
+const CACHE = "stille-v8";
+const AUDIO = "stille-audio-v1"; // Sprachdateien: unveränderlich, bleiben über Updates erhalten
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon.svg",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
 
@@ -13,7 +14,7 @@ self.addEventListener("install", (e) => {
 
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys()
-    .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+    .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== AUDIO).map((k) => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
@@ -32,6 +33,15 @@ self.addEventListener("fetch", (e) => {
         })
         .catch(() => caches.match("./index.html").then((r) => r || caches.match("./")))
     );
+    return;
+  }
+
+  // Geführte Meditationen: einmal laden, danach offline aus dem Cache
+  if (new URL(req.url).pathname.includes("/audio/")) {
+    e.respondWith(caches.open(AUDIO).then((c) => c.match(req).then((hit) => hit || fetch(req).then((res) => {
+      if (res.ok && res.status === 200) c.put(req, res.clone());
+      return res;
+    }))));
     return;
   }
 

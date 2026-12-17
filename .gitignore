@@ -1,0 +1,3 @@
+tools/el_cache/
+__pycache__/
+tools/guided_manifest.json

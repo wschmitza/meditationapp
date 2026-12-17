@@ -1,0 +1,96 @@
+{
+  "titel": "Ankommen im Atem",
+  "dauer_ziel_min": 10,
+  "hinweis": "Jeder Abschnitt wird einzeln gesprochen. 'pause' ist die Stille danach in Sekunden. Ein ' | ' im Text erzeugt eine kurze Atempause (1,8 s) innerhalb des Abschnitts.",
+  "abschnitte": [
+    {
+      "text": "Willkommen. Nimm dir einen Moment, um anzukommen.",
+      "pause": 4
+    },
+    {
+      "text": "Setz dich bequem hin. Aufrecht, aber nicht steif. Deine Hände dürfen ruhen, wo es sich gut anfühlt.",
+      "pause": 6
+    },
+    {
+      "text": "Wenn du magst, schließe die Augen. | Oder lass den Blick weich vor dir zu Boden sinken.",
+      "pause": 8
+    },
+    {
+      "text": "Spüre, wie du sitzt. | Den Kontakt zum Boden. | Das Gewicht deines Körpers, das getragen wird.",
+      "pause": 10
+    },
+    {
+      "text": "Du musst jetzt nichts erreichen. Für die nächsten Minuten gibt es nichts zu tun. | Nur da zu sein.",
+      "pause": 10
+    },
+    {
+      "text": "Atme einmal tief ein. | Und langsam wieder aus.",
+      "pause": 7
+    },
+    {
+      "text": "Und noch einmal. Tief ein. | Und lang aus. | Lass mit dem Ausatmen los, was du gerade nicht brauchst.",
+      "pause": 10
+    },
+    {
+      "text": "Nun lass den Atem wieder von selbst fließen. Du musst ihn nicht lenken. | Er geschieht ganz von allein.",
+      "pause": 15
+    },
+    {
+      "text": "Richte deine Aufmerksamkeit sanft auf den Atem. Dorthin, wo du ihn am deutlichsten spürst. | Vielleicht an der Nase. | Vielleicht im Brustkorb. | Oder im Bauch, der sich hebt und wieder senkt.",
+      "pause": 20
+    },
+    {
+      "text": "Beobachte einfach. | Das Einatmen. | Die kleine Pause. | Das Ausatmen.",
+      "pause": 30
+    },
+    {
+      "text": "Wenn es dir hilft, kannst du innerlich mitzählen. Einatmen, eins. | Ausatmen, zwei. | Bis zehn. Und dann beginnst du wieder bei eins.",
+      "pause": 40
+    },
+    {
+      "text": "Irgendwann wirst du merken, dass deine Gedanken gewandert sind. Das ist ganz natürlich. So arbeitet der Geist.",
+      "pause": 8
+    },
+    {
+      "text": "In dem Moment, in dem du es bemerkst, bist du schon wieder achtsam. Kehre dann freundlich zum Atem zurück. | Ohne Ärger. | Ohne Urteil.",
+      "pause": 50
+    },
+    {
+      "text": "Du bist immer noch hier. | Atemzug für Atemzug.",
+      "pause": 45
+    },
+    {
+      "text": "Vielleicht hörst du Geräusche um dich herum. Lass sie kommen und gehen, wie Wellen am Ufer. | Und kehre zurück zu deinem Atem.",
+      "pause": 55
+    },
+    {
+      "text": "Wenn Unruhe auftaucht, darf auch sie da sein. Nimm sie wahr, ohne sie festzuhalten. | Und dann wieder: | einatmen. | Ausatmen.",
+      "pause": 60
+    },
+    {
+      "text": "Bleib noch einen Moment in dieser Stille. | Ganz einfach. | Nur atmen.",
+      "pause": 40
+    },
+    {
+      "text": "Langsam kommen wir zum Ende dieser Meditation.",
+      "pause": 5,
+      "ausklang": true
+    },
+    {
+      "text": "Nimm noch einmal wahr, wie du dich jetzt fühlst. Ohne es zu bewerten. | Einfach nur bemerken.",
+      "pause": 10
+    },
+    {
+      "text": "Vertiefe nun deinen Atem ein wenig. | Bewege sanft deine Finger und deine Zehen.",
+      "pause": 8
+    },
+    {
+      "text": "Und wenn du bereit bist, öffne langsam die Augen.",
+      "pause": 6
+    },
+    {
+      "text": "Nimm etwas von dieser Ruhe mit in deinen Tag. | Danke, dass du dir diese Zeit geschenkt hast.",
+      "pause": 3
+    }
+  ]
+}

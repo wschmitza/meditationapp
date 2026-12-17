@@ -1,0 +1,105 @@
+"""Erzeugt die Linien-Motive der Meditationskarten als SVG (currentColor)."""
+import math, random
+
+def f(x): return f"{x:.1f}".rstrip("0").rstrip(".")
+
+
+def dandelion():
+    random.seed(4)
+    cx, cy, R = 172, 46, 25
+    out = []
+    # Stängel, leicht geschwungen, läuft unten aus dem Bild
+    out.append(f'<path class="m-line" d="M{cx} {cy+5} C{cx-2} {cy+30} {cx-12} {cy+48} {cx-20} {cy+70}" stroke-width="1.3"/>')
+    seeds = []
+    n = 36
+    for i in range(n):
+        a = -math.pi / 2 + i * 2 * math.pi / n + random.uniform(-0.04, 0.04)
+        deg = math.degrees(a) % 360
+        if 300 < deg < 345:        # Lücke oben rechts: diese Samen sind fortgeflogen
+            continue
+        seeds.append((a, R * random.uniform(0.9, 1.04), 1.0))
+    # fortfliegende Samen
+    drift = [(-0.42, 38, 0.85, 10), (-0.3, 54, 0.7, 25), (-0.45, 68, 0.55, -15), (-0.25, 80, 0.4, 35)]
+    for a, dist, op, rot in drift:
+        x, y = cx + dist * math.cos(a), cy + dist * math.sin(a) - dist * 0.05
+        seeds.append(("free", x, y, a + math.radians(rot), op))
+
+    def seed(x0, y0, a, length, op):
+        x1, y1 = x0 + length * math.cos(a), y0 + length * math.sin(a)
+        s = [f'<path d="M{f(x0)} {f(y0)}L{f(x1)} {f(y1)}" opacity="{op}"/>']
+        rays = 5
+        for k in range(rays):
+            b = a + math.radians(-58 + k * 116 / (rays - 1))
+            ln = 4.6 if k in (0, rays - 1) else 5.4
+            s.append(f'<path d="M{f(x1)} {f(y1)}l{f(ln*math.cos(b))} {f(ln*math.sin(b))}" opacity="{op}"/>')
+        return s
+
+    g = ['<g class="m-line" stroke-width="0.7" stroke-opacity="0.8">']
+    for sd in seeds:
+        if sd[0] == "free":
+            _, x, y, a, op = sd
+            # Samenkorn + kurzer Stiel, Schirmchen in Flugrichtung
+            bx, by = x - 11 * math.cos(a), y - 11 * math.sin(a)
+            g.append(f'<circle class="m-dot" cx="{f(bx)}" cy="{f(by)}" r="1.1" opacity="{op}"/>')
+            g += seed(bx, by, a, 11, op)
+        else:
+            a, r, op = sd
+            g += seed(cx + 4.5 * math.cos(a), cy + 4.5 * math.sin(a), a, r - 4.5, op)
+    g.append("</g>")
+    out += g
+    out.append(f'<circle class="m-dot" cx="{cx}" cy="{cy}" r="3.4"/>')
+    return "".join(out)
+
+
+def fern():
+    # Wedel als kubische Bézierkurve, Spitze rollt sich ein (Farn-Schnecke)
+    P = [(84, 118), (104, 80), (140, 42), (186, 36)]
+    def bez(t):
+        u = 1 - t
+        x = u**3*P[0][0] + 3*u*u*t*P[1][0] + 3*u*t*t*P[2][0] + t**3*P[3][0]
+        y = u**3*P[0][1] + 3*u*u*t*P[1][1] + 3*u*t*t*P[2][1] + t**3*P[3][1]
+        dx = 3*u*u*(P[1][0]-P[0][0]) + 6*u*t*(P[2][0]-P[1][0]) + 3*t*t*(P[3][0]-P[2][0])
+        dy = 3*u*u*(P[1][1]-P[0][1]) + 6*u*t*(P[2][1]-P[1][1]) + 3*t*t*(P[3][1]-P[2][1])
+        return x, y, math.atan2(dy, dx)
+    out = []
+    # Spirale an der Spitze
+    ex, ey, ea = bez(1)
+    pts, r0 = [], 10
+    for i in range(0, 120):
+        th = i * 0.09
+        r = r0 * math.exp(-0.2 * th)
+        # Mittelpunkt so, dass die Spirale tangential an die Kurve anschließt
+        pts.append((th, r))
+    ccx, ccy = ex + r0 * math.cos(ea + math.pi / 2), ey + r0 * math.sin(ea + math.pi / 2)
+    sp = []
+    for th, r in pts:
+        ang = ea - math.pi / 2 + th
+        sp.append((ccx + r * math.cos(ang), ccy + r * math.sin(ang)))
+    d = f"M{f(P[0][0])} {f(P[0][1])}C{P[1][0]} {P[1][1]} {P[2][0]} {P[2][1]} {P[3][0]} {P[3][1]}"
+    d += "".join(f"L{f(x)} {f(y)}" for x, y in sp)
+    out.append(f'<path class="m-line" d="{d}" stroke-width="1.3"/>')
+    # Fiederblättchen, nach oben kleiner werdend
+    leaves = []
+    t = 0.1
+    side = 1
+    while t < 0.93:
+        x, y, a = bez(t)
+        L = 25 * (1 - t) ** 0.9 + 3.5
+        for sgn in (1, -1):
+            b = a + sgn * math.radians(62)
+            w = L * 0.3
+            tx, ty = x + L * math.cos(b), y + L * math.sin(b)
+            nx, ny = -math.sin(b), math.cos(b)
+            mx, my = x + 0.5 * L * math.cos(b), y + 0.5 * L * math.sin(b)
+            leaves.append(
+                f'<path d="M{f(x)} {f(y)}Q{f(mx + nx*w)} {f(my + ny*w)} {f(tx)} {f(ty)}'
+                f'Q{f(mx - nx*w)} {f(my - ny*w)} {f(x)} {f(y)}Z"/>')
+        t += 0.062 + 0.03 * t
+    out.append('<g class="m-leaf">' + "".join(leaves) + "</g>")
+    return "".join(out)
+
+
+if __name__ == "__main__":
+    import sys
+    print("DANDELION=" + dandelion())
+    print("FERN=" + fern())

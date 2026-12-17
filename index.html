@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Stille – Meditation</title>
-<meta name="description" content="Ruhiger Meditations-Timer mit Klangschale und Meeresrauschen.">
+<meta name="description" content="Ruhiger Meditations-Timer mit Klangschale und Meeresrauschen – auch mit geführten Meditationen.">
 <meta name="theme-color" content="#FAF5FF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F172A" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
@@ -55,6 +55,10 @@
   --glass-bg: rgba(255, 255, 255, 0.6);
   --glass-border: rgba(255, 255, 255, 0.7);
 
+  /* Motive der geführten Meditationen (nur Dekor) */
+  --art-atem-1: #F3EAFE; --art-atem-2: #E9E0FA; --art-atem-glow: rgba(255, 255, 255, 0.85); --art-atem-ink: #6D28D9;
+  --art-body-1: #E8F5EE; --art-body-2: #DCEFE6; --art-body-glow: rgba(255, 255, 255, 0.8);  --art-body-ink: #047857;
+
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-display: ui-serif, "New York", "Iowan Old Style", Georgia, "Times New Roman", serif;
 
@@ -96,6 +100,9 @@
 
     --glass-bg: rgba(25, 33, 52, 0.6);
     --glass-border: rgba(255, 255, 255, 0.10);
+
+    --art-atem-1: #231C3F; --art-atem-2: #1B2240; --art-atem-glow: rgba(196, 181, 253, 0.16); --art-atem-ink: #C4B5FD;
+    --art-body-1: #13302B; --art-body-2: #16273A; --art-body-glow: rgba(110, 231, 183, 0.12); --art-body-ink: #6EE7B7;
   }
 }
 :root[data-theme="dark"] {
@@ -123,6 +130,9 @@
 
     --glass-bg: rgba(25, 33, 52, 0.6);
     --glass-border: rgba(255, 255, 255, 0.10);
+
+    --art-atem-1: #231C3F; --art-atem-2: #1B2240; --art-atem-glow: rgba(196, 181, 253, 0.16); --art-atem-ink: #C4B5FD;
+    --art-body-1: #13302B; --art-body-2: #16273A; --art-body-glow: rgba(110, 231, 183, 0.12); --art-body-ink: #6EE7B7;
 }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
@@ -525,6 +535,65 @@ input[type="range"]::-moz-range-thumb {
 .text-btn.danger, .row.danger .row-title { color: var(--danger-text); }
 .row.danger { justify-content: center; text-align: center; min-height: 48px; }
 .danger-list { margin-top: 24px; }
+
+/* ---------- Geführte Meditation ---------- */
+.art-atem { background: radial-gradient(130px 100px at 68% 42%, var(--art-atem-glow), transparent 70%), linear-gradient(160deg, var(--art-atem-1), var(--art-atem-2)); color: var(--art-atem-ink); }
+.art-koerper { background: radial-gradient(130px 100px at 58% 40%, var(--art-body-glow), transparent 70%), linear-gradient(160deg, var(--art-body-1), var(--art-body-2)); color: var(--art-body-ink); }
+.m-line { fill: none; stroke: currentColor; stroke-linecap: round; }
+.m-dot { fill: currentColor; stroke: none; }
+.m-leaf path { fill: currentColor; fill-opacity: 0.16; stroke: currentColor; stroke-width: 0.9; stroke-opacity: 0.75; }
+.med-list { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.med-card {
+  position: relative; display: block; width: 100%; padding: 0; border: 0;
+  text-align: left; font: inherit; color: inherit; cursor: pointer;
+  background: var(--bg-cell); border-radius: var(--radius-lg); overflow: hidden;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  transition: transform 0.2s var(--ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.med-card:active { transform: scale(0.985); }
+.med-card::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 0 0 2px transparent; transition: box-shadow 0.2s ease;
+}
+.med-card[aria-checked="true"]::after { box-shadow: inset 0 0 0 2px var(--accent); }
+.med-art { display: block; height: 128px; position: relative; }
+.med-art svg.motif { width: 100%; height: 100%; display: block; }
+.med-check {
+  position: absolute; top: 12px; left: 12px; width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--accent); color: var(--bg);
+  opacity: 0; transform: scale(0.6); transition: opacity 0.2s ease, transform 0.25s var(--ease);
+}
+.med-check svg.icon { width: 18px; height: 18px; stroke-width: 2.4; }
+.med-card[aria-checked="true"] .med-check { opacity: 1; transform: none; }
+.med-text { display: flex; flex-direction: column; gap: 3px; padding: 13px 16px 15px; }
+.med-title { font-family: var(--font-display); font-size: var(--text-title-3); color: var(--label); }
+.med-meta { font-size: var(--text-footnote); color: var(--label-2); }
+.med-desc { font-size: var(--text-subhead); color: var(--label-2); line-height: 1.4; margin-top: 3px; }
+.med-none { margin-top: 14px; }
+
+.guided-pill {
+  display: flex; align-items: center; gap: 2px; padding: 6px;
+  max-width: min(92vw, 380px); border-radius: 999px;
+  background: var(--glass-bg); border: 0.5px solid var(--glass-border);
+  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+}
+.gp-main {
+  display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 48px;
+  padding: 0 4px 0 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer;
+}
+.gp-art { width: 46px; height: 46px; border-radius: 50%; overflow: hidden; flex-shrink: 0; }
+.gp-art svg { width: 100%; height: 100%; display: block; }
+.gp-text { display: flex; flex-direction: column; min-width: 0; }
+.gp-title { font-family: var(--font-display); font-size: var(--text-headline); color: var(--label); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gp-sub { font-size: var(--text-footnote); color: var(--label-2); white-space: nowrap; }
+.gp-x {
+  width: 44px; height: 44px; flex-shrink: 0; display: grid; place-items: center;
+  border: 0; border-radius: 50%; background: none; color: var(--label-2); cursor: pointer;
+}
+.gp-x:active { background: var(--fill-2); }
+.gp-x svg.icon { width: 18px; height: 18px; }
 .empty { text-align: center; color: var(--label-2); margin: 32px 16px 8px; font-size: var(--text-subhead); }
 
 /* Segmented Control (Darstellung) */
@@ -578,6 +647,8 @@ input[type="range"]::-moz-range-thumb {
   <symbol id="i-vol-high" viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
   <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></symbol>
   <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol>
   <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0 2 1 2 1"/><path d="M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0 2 1 2 1"/><path d="M2 7c2-2 4-2 6 0s4 2 6 0 4-2 6 0 2 1 2 1"/></symbol>
 </svg>
 
@@ -585,6 +656,9 @@ input[type="range"]::-moz-range-thumb {
   <header class="toolbar">
     <h1 class="app-title">Stille</h1>
     <div class="toolbar-actions">
+      <button class="icon-btn" id="openGuided" type="button" aria-label="Geführte Meditation" aria-haspopup="dialog">
+        <svg class="icon" aria-hidden="true"><use href="#i-leaf"/></svg>
+      </button>
       <button class="icon-btn" id="openHistory" type="button" aria-label="Verlauf" aria-haspopup="dialog">
         <svg class="icon" aria-hidden="true"><use href="#i-history"/></svg>
       </button>
@@ -618,6 +692,15 @@ input[type="range"]::-moz-range-thumb {
         </div>
         <button class="step-btn" id="longer" type="button" aria-label="Länger meditieren">
           <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
+        </button>
+      </div>
+      <div class="guided-pill" id="guidedPill" hidden>
+        <button class="gp-main" id="guidedOpen" type="button" aria-haspopup="dialog">
+          <span class="gp-art" id="gpArt" aria-hidden="true"></span>
+          <span class="gp-text"><span class="gp-title" id="gpTitle"></span><span class="gp-sub" id="gpSub"></span></span>
+        </button>
+        <button class="gp-x" id="guidedOff" type="button" aria-label="Ohne Anleitung meditieren">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
         </button>
       </div>
       <ol class="timeline" id="timeline" hidden aria-label="Ablauf">
@@ -655,6 +738,14 @@ input[type="range"]::-moz-range-thumb {
     <h3 class="section-header">Lautstärke</h3>
     <ul class="list">
       <li class="row-static">
+        <div class="slider-head"><label for="volVoice">Stimme</label><output id="volVoiceOut" for="volVoice">85 %</output></div>
+        <div class="slider-row">
+          <svg class="icon" aria-hidden="true"><use href="#i-vol-low"/></svg>
+          <input type="range" id="volVoice" min="0" max="100" step="1" value="85">
+          <svg class="icon" aria-hidden="true"><use href="#i-vol-high"/></svg>
+        </div>
+      </li>
+      <li class="row-static">
         <div class="slider-head"><label for="volGong">Gong</label><output id="volGongOut" for="volGong">80 %</output></div>
         <div class="slider-row">
           <svg class="icon" aria-hidden="true"><use href="#i-vol-low"/></svg>
@@ -683,6 +774,41 @@ input[type="range"]::-moz-range-thumb {
       </ol>
     </div>
     <p class="section-footer">Während der Sitzung bleibt der Bildschirm an, damit iOS die Klänge nicht anhält.</p>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="guided" aria-labelledby="guidedTitle">
+  <div class="sheet-header">
+    <span class="grabber" aria-hidden="true"></span>
+    <h2 class="sheet-title" id="guidedTitle">Geführte Meditation</h2>
+    <button class="done-btn" id="closeGuided" type="button">Fertig</button>
+  </div>
+  <div class="sheet-body">
+    <h3 class="section-header" id="medHeader">Meditation</h3>
+    <div role="radiogroup" aria-labelledby="medHeader" id="medGroup">
+      <ul class="med-list" id="medList"></ul>
+      <ul class="list med-none">
+        <li><button class="row" id="medNone" type="button" role="radio" aria-checked="true">
+          <svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg>
+          <span class="row-text"><span class="row-title">Ohne Anleitung</span><span class="row-sub">Stille mit Timer und Gong</span></span>
+        </button></li>
+      </ul>
+    </div>
+
+    <h3 class="section-header" id="voiceHeader">Stimme</h3>
+    <ul class="list" role="radiogroup" aria-labelledby="voiceHeader" id="voiceList"></ul>
+    <p class="section-footer">Tippe auf eine Stimme, um sie auszuwählen und anzuhören.</p>
+
+    <h3 class="section-header">Ablauf</h3>
+    <div class="list">
+      <ol class="flow">
+        <li><span class="t">Beginn</span><span>Gong – die Stimme führt dich hinein</span></li>
+        <li><span class="t">Mitte</span><span>Längere Stille zum Üben</span></li>
+        <li><span class="t">Schluss</span><span>Meeresrauschen schwillt leise an</span></li>
+        <li><span class="t">Ende</span><span>Gong – Rauschen klingt aus</span></li>
+      </ol>
+    </div>
+    <p class="section-footer">Die Stimmen sind KI-generiert (ElevenLabs). Jede Meditation wird beim ersten Start geladen (etwa 2 MB) und steht danach auch offline bereit.</p>
   </div>
 </dialog>
 
@@ -868,6 +994,7 @@ const Sound = {
   vol(v) { return Math.pow(v / 100, 1.6); }, // wahrnehmungsnahe Kurve
 
   stopPreview() {
+    this.previewToken = null;
     if (!this.preview) return;
     const { src, gain } = this.preview, t = this.ctx.currentTime;
     gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(gain.gain.value, t);
@@ -891,6 +1018,60 @@ const Sound = {
     const src = ctx.createBufferSource(); src.buffer = this.ocean(); src.loop = true; src.connect(gain);
     src.start(t, Math.random() * 20); src.stop(t + 6.1);
     this.preview = { src, gain };
+  },
+
+  async previewVoice(id, volume) {
+    const ctx = this.ensure(); this.stopPreview();
+    const token = {}; this.previewToken = token;
+    let buf;
+    try { buf = await Guided.voice(ctx, id); } catch (e) { return; }
+    if (this.previewToken !== token) return; // inzwischen etwas anderes angetippt
+    const gain = ctx.createGain(); gain.gain.value = this.vol(volume); gain.connect(ctx.destination);
+    const src = ctx.createBufferSource(); src.buffer = buf; src.connect(gain);
+    src.start(ctx.currentTime + 0.03);
+    this.preview = { src, gain };
+  },
+
+  /* geführte Sitzung: Gong, Sprachfragmente mit Pausen, Rauschen zum Ausklang, Gong */
+  scheduleGuided(cfg) {
+    const ctx = this.ensure(); this.stopPreview();
+    const t0 = ctx.currentTime + 0.15, plan = cfg.plan;
+    const tGong1 = t0 + G_GONG, tEnd = t0 + plan.tEnd;
+    const tClose = t0 + plan.tClosing, tSwell = Math.max(tGong1 + 5, tClose - 40);
+
+    const master = ctx.createGain(); master.connect(ctx.destination);
+    const nodes = [];
+    const gong = (t) => {
+      const g = ctx.createGain(); g.gain.value = this.vol(cfg.gongVol); g.connect(master);
+      const s = ctx.createBufferSource(); s.buffer = this.bowl(cfg.bowl); s.connect(g); s.start(t);
+      nodes.push(s);
+    };
+    gong(tGong1);
+    gong(tEnd);
+
+    const vg = ctx.createGain(); vg.gain.value = this.vol(cfg.voiceVol); vg.connect(master);
+    const pre = 0.04;
+    for (const it of plan.items) {
+      const s = ctx.createBufferSource(); s.buffer = cfg.buf; s.connect(vg);
+      s.start(t0 + it.t - pre, Math.max(0, it.off - pre), it.len + pre + 0.15);
+      nodes.push(s);
+    }
+
+    if (cfg.oceanVol > 0) {
+      const og = ctx.createGain(); og.connect(master);
+      const v = this.vol(cfg.oceanVol), curve = new Float32Array(64);
+      for (let i = 0; i < 64; i++) { const x = i / 63; curve[i] = 0.55 * v * x * x * x; } // leise unter den Schlussworten
+      og.gain.setValueAtTime(0, ctx.currentTime);
+      og.gain.setValueCurveAtTime(curve, tSwell, tClose - tSwell);
+      og.gain.linearRampToValueAtTime(v, tEnd);
+      og.gain.setValueAtTime(v, tEnd + 6);
+      og.gain.linearRampToValueAtTime(0, tEnd + 20);
+      const s = ctx.createBufferSource(); s.buffer = this.ocean(); s.loop = true; s.connect(og);
+      s.start(tSwell, Math.random() * 25); s.stop(tEnd + 21);
+      nodes.push(s);
+    }
+    this.session = { master, nodes };
+    return { t0, tGong1, tEnd, tSwell, tDone: tEnd + 20 };
   },
 
   /* plant eine ganze Sitzung; gibt Zeitpunkte (Audio-Uhr) zurück */
@@ -939,6 +1120,83 @@ const Sound = {
 };
 
 /* =========================================================
+   Geführte Meditationen
+   Pro Meditation und Stimme gibt es eine MP3 mit allen gesprochenen
+   Abschnitten hintereinander; die Zeitmarken stehen in GUIDED.
+   Pausen, Gongs und Meeresrauschen plant die App selbst.
+   Erzeugt mit build_guided.py (ElevenLabs, Multilingual v2).
+   ========================================================= */
+const GUIDED = {"voices":[{"id":"elias","name":"Elias","sub":"Ruhig und tief"},{"id":"thomas","name":"Thomas","sub":"Warm und klar"},{"id":"lana","name":"Lana","sub":"Sanft und hell"},{"id":"kathy","name":"Kathy","sub":"Reif, weich und erdend"}],"meditations":[{"id":"atem","title":"Ankommen im Atem","sections":[{"n":1,"pause":4},{"n":1,"pause":6},{"n":2,"pause":8},{"n":3,"pause":10},{"n":2,"pause":10},{"n":2,"pause":7},{"n":3,"pause":10},{"n":2,"pause":15},{"n":4,"pause":20},{"n":4,"pause":30},{"n":3,"pause":40},{"n":1,"pause":8},{"n":3,"pause":50},{"n":2,"pause":45},{"n":2,"pause":55},{"n":4,"pause":60},{"n":3,"pause":40},{"n":1,"pause":5,"closing":true},{"n":2,"pause":10},{"n":2,"pause":8},{"n":1,"pause":6},{"n":2,"pause":3}],"sprites":{"elias":{"file":"audio/atem-elias.mp3","clips":[[0.5,5.021],[6.521,11.55],[19.072,3.9],[23.972,4.258],[29.23,2.371],[32.601,2.303],[35.904,3.224],[40.128,5.478],[46.607,1.54],[49.146,2.91],[53.057,1.902],[55.958,3.781],[60.739,1.523],[63.262,4.21],[68.472,7.476],[76.949,2.505],[80.454,8.853],[90.306,1.502],[92.809,1.945],[95.753,3.132],[99.885,1.77],[102.655,1.497],[105.152,1.395],[107.547,1.438],[109.985,7.034],[118.02,3.794],[122.814,4.885],[128.698,9.876],[139.574,10.528],[151.102,1.04],[153.142,1.189],[155.332,1.459],[157.79,2.965],[161.755,8.023],[170.778,3.785],[175.563,8.187],[184.751,1.097],[186.848,1.164],[189.012,1.33],[191.342,2.91],[195.252,1.056],[197.308,2.436],[200.744,3.873],[205.617,6.689],[213.306,2.678],[216.984,3.475],[221.46,3.854],[226.314,4.922],[232.236,3.288],[236.525,3.083]]},"thomas":{"file":"audio/atem-thomas.mp3","clips":[[0.5,3.73],[5.23,8.145],[14.375,2.206],[17.581,2.928],[21.508,1.608],[24.116,1.528],[26.644,2.568],[30.213,5.723],[36.936,1.185],[39.121,1.541],[41.662,1.535],[44.197,2.646],[47.844,1.831],[50.675,4.087],[55.761,4.794],[61.556,2.773],[65.328,7.104],[73.432,1.292],[75.724,1.755],[78.479,3.07],[82.549,1.32],[84.869,1.06],[86.929,1.134],[89.062,1.221],[91.283,5.384],[97.667,2.084],[100.751,4.021],[105.772,7.897],[114.669,7.123],[122.791,1.019],[124.811,0.941],[126.752,1.223],[128.974,2.018],[131.992,6.275],[139.267,1.902],[142.169,6.734],[149.903,0.912],[151.815,1.063],[153.878,1.07],[155.948,2.127],[159.076,1.658],[161.734,1.703],[164.437,3.842],[169.279,4.838],[175.117,1.905],[178.022,2.1],[181.122,2.795],[184.917,4.731],[190.648,2.579],[194.227,2.257]]},"lana":{"file":"audio/atem-lana.mp3","clips":[[0.5,4.131],[5.631,10.374],[17.005,1.916],[19.921,4.392],[25.313,1.919],[28.232,1.587],[30.819,3.176],[34.995,6.372],[42.367,1.035],[44.402,1.878],[47.28,1.974],[50.254,3.861],[55.115,1.221],[57.336,3.933],[62.269,6.102],[69.372,2.795],[73.166,7.036],[81.203,2.046],[84.248,1.486],[86.734,3.316],[91.05,2.28],[94.331,1.876],[97.206,1.212],[99.418,1.206],[101.625,5.973],[108.597,2.049],[111.646,4.252],[116.898,8.858],[126.756,9.375],[137.131,0.917],[139.048,0.992],[141.039,1.022],[143.061,2.141],[146.203,6.67],[153.872,3.033],[157.906,8.545],[167.451,0.879],[169.329,1.041],[171.37,1.034],[173.404,2.169],[176.573,1.997],[179.57,1.448],[182.018,4.435],[187.453,5.784],[194.237,2.678],[197.915,2.246],[201.161,2.756],[204.917,5.323],[211.24,2.872],[215.112,2.713]]},"kathy":{"file":"audio/atem-kathy.mp3","clips":[[0.5,6.246],[7.746,11.641],[20.386,2.508],[23.895,4.909],[29.804,1.599],[32.403,1.562],[34.965,3.655],[39.619,7.615],[48.234,1.502],[50.736,2.025],[53.762,1.925],[56.686,4.071],[61.757,2.493],[65.251,5.191],[71.442,6.257],[78.699,3.016],[82.715,9.589],[93.304,1.41],[95.714,1.801],[98.514,3.515],[103.029,1.565],[105.595,1.363],[107.957,1.324],[110.281,1.451],[112.732,6.983],[120.716,2.538],[124.254,4.556],[129.81,10.51],[141.32,9.663],[151.983,1.049],[154.032,1.266],[156.298,2.295],[159.593,2.554],[163.147,8.727],[172.874,2.603],[176.477,8.327],[185.805,1.213],[188.017,1.063],[190.08,1.151],[192.231,2.877],[196.108,1.071],[198.179,1.893],[201.071,3.622],[205.693,6.496],[213.189,2.995],[217.184,2.725],[220.909,4.453],[226.362,5.64],[233.002,3.948],[237.95,2.786]]}}},{"id":"koerper","title":"Reise durch den Körper","sections":[{"n":2,"pause":4},{"n":1,"pause":6},{"n":2,"pause":10},{"n":2,"pause":8},{"n":6,"pause":25},{"n":3,"pause":25},{"n":3,"pause":25},{"n":4,"pause":30},{"n":3,"pause":30},{"n":4,"pause":35},{"n":4,"pause":30},{"n":3,"pause":30},{"n":6,"pause":35},{"n":2,"pause":20},{"n":4,"pause":45},{"n":2,"pause":50},{"n":4,"pause":45},{"n":1,"pause":5,"closing":true},{"n":3,"pause":10},{"n":2,"pause":6},{"n":1,"pause":3}],"sprites":{"elias":{"file":"audio/koerper-elias.mp3","clips":[[0.5,4.125],[5.625,5.115],[11.741,11.183],[23.924,3.499],[28.423,6.524],[35.946,5.421],[42.367,6.409],[49.776,2.389],[53.165,1.61],[55.775,1.229],[58.003,0.925],[59.929,5.612],[66.541,3.143],[70.683,4.251],[75.935,2.622],[79.557,2.748],[83.305,1.993],[86.298,1.643],[88.941,5.823],[95.764,1.845],[98.608,2.524],[102.132,1.59],[104.722,1.292],[107.015,1.655],[109.67,2.309],[112.979,5.055],[119.034,4.195],[124.229,0.607],[125.836,2.056],[128.892,6.346],[136.238,2.966],[140.205,1.131],[142.336,1.014],[144.349,4.663],[150.013,3.131],[154.143,2.633],[157.776,1.328],[160.105,4.457],[165.561,2.958],[169.519,2.661],[173.18,0.75],[174.93,3.641],[179.571,4.05],[184.622,2.849],[188.47,1.855],[191.325,5.315],[197.64,4.429],[203.068,1.063],[205.131,1.141],[207.272,9.557],[217.829,3.981],[222.81,2.517],[226.328,0.845],[228.172,0.856],[230.029,2.354],[233.383,1.955],[236.338,2.288],[239.625,2.581],[243.207,1.946],[246.152,3.309],[250.461,1.921],[253.382,5.417]]},"thomas":{"file":"audio/koerper-thomas.mp3","clips":[[0.5,2.481],[3.981,4.481],[9.462,7.208],[17.67,2.285],[20.955,2.405],[24.361,3.63],[28.991,5.335],[35.325,1.47],[37.796,1.3],[40.096,0.939],[42.034,0.855],[43.889,3.705],[48.594,3.185],[52.779,2.696],[56.475,1.839],[59.314,1.091],[61.405,1.038],[63.443,1.741],[66.184,4.087],[71.271,1.429],[73.7,1.925],[76.625,1.264],[78.888,1.003],[80.892,1.482],[83.374,2.344],[86.717,3.141],[90.858,3.531],[95.389,0.701],[97.09,2.035],[100.125,3.906],[105.032,1.055],[107.086,1.039],[109.125,0.956],[111.081,4.13],[116.211,2.587],[119.798,1.494],[122.291,1.158],[124.45,2.357],[127.807,1.401],[130.208,2.161],[133.369,0.745],[135.114,2.298],[138.413,2.395],[141.807,1.523],[144.33,1.402],[146.732,2.553],[150.285,2.412],[153.697,0.78],[155.477,0.905],[157.381,6.83],[165.211,2.206],[168.417,1.953],[171.37,0.826],[173.197,0.721],[174.918,1.983],[177.9,1.582],[180.483,1.407],[182.89,2.064],[185.953,1.784],[188.737,2.608],[192.346,1.674],[195.02,3.905]]},"lana":{"file":"audio/koerper-lana.mp3","clips":[[0.5,2.686],[4.186,4.733],[9.919,7.946],[18.865,3.359],[23.224,5.394],[29.618,5.233],[35.851,6.672],[43.523,2.879],[47.402,1.346],[49.747,0.998],[51.745,0.745],[53.49,5.155],[59.645,3.814],[64.459,2.99],[68.449,1.896],[71.344,2.41],[74.754,1.888],[77.643,1.996],[80.639,4.807],[86.446,1.27],[88.715,3.105],[92.82,2.483],[96.303,2.208],[99.512,1.67],[102.182,2.169],[105.351,2.735],[109.086,3.691],[113.777,0.533],[115.31,2.199],[118.509,6.102],[125.611,1.241],[127.852,1.653],[130.505,1.299],[132.803,4.103],[137.906,3.222],[142.128,2.231],[145.359,2.413],[148.772,3.779],[153.551,1.328],[155.88,2.779],[159.659,0.991],[161.65,2.504],[165.154,2.711],[168.865,1.955],[171.821,1.788],[174.609,3.07],[178.679,3.241],[182.92,1.024],[184.944,1.091],[187.036,8.288],[196.324,1.936],[199.26,2.044],[202.304,0.908],[204.211,0.738],[205.949,0.683],[207.633,1.691],[210.324,1.529],[212.853,1.872],[215.725,2.075],[218.8,3.868],[223.668,1.447],[226.115,4.396]]},"kathy":{"file":"audio/koerper-kathy.mp3","clips":[[0.5,3.549],[5.049,5.595],[11.643,9.227],[21.871,3.538],[26.408,4.134],[31.542,6.152],[38.694,7.354],[47.049,1.892],[49.941,1.455],[52.396,1.293],[54.689,0.93],[56.62,4.54],[62.16,3.508],[66.668,4.211],[71.879,2.067],[74.947,2.242],[78.189,1.435],[80.624,2.113],[83.736,4.804],[89.541,1.698],[92.238,2.409],[95.648,1.337],[97.985,1.146],[100.13,1.705],[102.835,2.796],[106.631,4.989],[112.62,4.784],[118.404,0.827],[120.231,2.299],[123.53,5.384],[129.914,1.272],[132.186,1.217],[134.403,1.226],[136.629,4.105],[141.734,3.377],[146.11,1.744],[148.854,1.298],[151.152,3.424],[155.576,1.732],[158.308,2.39],[161.698,0.73],[163.428,2.679],[167.107,2.911],[171.018,1.409],[173.427,1.802],[176.229,3.693],[180.922,2.518],[184.44,1.156],[186.596,1.075],[188.671,9.068],[198.739,2.605],[202.344,2.744],[206.088,0.9],[207.988,0.83],[209.817,1.937],[212.754,1.816],[215.571,1.836],[218.407,2.581],[221.988,2.272],[225.261,3.297],[229.558,1.921],[232.479,5.027]]}}}]};
+const MED_INFO = {
+  atem:    { tag: "Atem und Ankommen", desc: "Den Atem beobachten, zählen und freundlich zu ihm zurückkehren. Gut für den Einstieg.", mini: "140 14 64 64" },
+  koerper: { tag: "Bodyscan", desc: "Aufmerksam durch den Körper, von den Füßen bis zum Scheitel. Entspannt und erdet.", mini: "112 22 84 84" },
+};
+const MOTIF = {"atem": "<path class=\"m-line\" d=\"M172 51 C170 76 160 94 152 116\" stroke-width=\"1.3\"/><g class=\"m-line\" stroke-width=\"0.7\" stroke-opacity=\"0.8\"><path d=\"M171.9 41.5L171.5 23.1\" opacity=\"1.0\"/><path d=\"M171.5 23.1l-4 -2.4\" opacity=\"1.0\"/><path d=\"M171.5 23.1l-2.7 -4.7\" opacity=\"1.0\"/><path d=\"M171.5 23.1l-0.1 -5.4\" opacity=\"1.0\"/><path d=\"M171.5 23.1l2.5 -4.8\" opacity=\"1.0\"/><path d=\"M171.5 23.1l3.8 -2.5\" opacity=\"1.0\"/><path d=\"M172.7 41.6L175.8 23.3\" opacity=\"1.0\"/><path d=\"M175.8 23.3l-3.4 -3\" opacity=\"1.0\"/><path d=\"M175.8 23.3l-1.8 -5.1\" opacity=\"1.0\"/><path d=\"M175.8 23.3l0.9 -5.3\" opacity=\"1.0\"/><path d=\"M175.8 23.3l3.4 -4.2\" opacity=\"1.0\"/><path d=\"M175.8 23.3l4.3 -1.8\" opacity=\"1.0\"/><path d=\"M173.4 41.7L179.4 23.3\" opacity=\"1.0\"/><path d=\"M179.4 23.3l-3 -3.5\" opacity=\"1.0\"/><path d=\"M179.4 23.3l-1 -5.3\" opacity=\"1.0\"/><path d=\"M179.4 23.3l1.7 -5.1\" opacity=\"1.0\"/><path d=\"M179.4 23.3l4 -3.7\" opacity=\"1.0\"/><path d=\"M179.4 23.3l4.5 -1.1\" opacity=\"1.0\"/><path d=\"M176.4 45.1L194.7 41.6\" opacity=\"1.0\"/><path d=\"M194.7 41.6l1.6 -4.3\" opacity=\"1.0\"/><path d=\"M194.7 41.6l4.1 -3.5\" opacity=\"1.0\"/><path d=\"M194.7 41.6l5.3 -1\" opacity=\"1.0\"/><path d=\"M194.7 41.6l5.1 1.7\" opacity=\"1.0\"/><path d=\"M194.7 41.6l3.1 3.4\" opacity=\"1.0\"/><path d=\"M176.5 45.9L195.2 45.3\" opacity=\"1.0\"/><path d=\"M195.2 45.3l2.3 -4\" opacity=\"1.0\"/><path d=\"M195.2 45.3l4.6 -2.8\" opacity=\"1.0\"/><path d=\"M195.2 45.3l5.4 -0.2\" opacity=\"1.0\"/><path d=\"M195.2 45.3l4.8 2.5\" opacity=\"1.0\"/><path d=\"M195.2 45.3l2.6 3.8\" opacity=\"1.0\"/><path d=\"M176.4 46.9L196.8 51.3\" opacity=\"1.0\"/><path d=\"M196.8 51.3l3.2 -3.3\" opacity=\"1.0\"/><path d=\"M196.8 51.3l5.2 -1.6\" opacity=\"1.0\"/><path d=\"M196.8 51.3l5.3 1.1\" opacity=\"1.0\"/><path d=\"M196.8 51.3l4.1 3.5\" opacity=\"1.0\"/><path d=\"M196.8 51.3l1.6 4.3\" opacity=\"1.0\"/><path d=\"M176.2 47.6L195.6 55.2\" opacity=\"1.0\"/><path d=\"M195.6 55.2l3.7 -2.7\" opacity=\"1.0\"/><path d=\"M195.6 55.2l5.4 -0.7\" opacity=\"1.0\"/><path d=\"M195.6 55.2l5 2\" opacity=\"1.0\"/><path d=\"M195.6 55.2l3.4 4.2\" opacity=\"1.0\"/><path d=\"M195.6 55.2l0.8 4.5\" opacity=\"1.0\"/><path d=\"M176 48.2L192.7 57.3\" opacity=\"1.0\"/><path d=\"M192.7 57.3l4 -2.3\" opacity=\"1.0\"/><path d=\"M192.7 57.3l5.4 -0\" opacity=\"1.0\"/><path d=\"M192.7 57.3l4.7 2.6\" opacity=\"1.0\"/><path d=\"M192.7 57.3l2.9 4.6\" opacity=\"1.0\"/><path d=\"M192.7 57.3l0.3 4.6\" opacity=\"1.0\"/><path d=\"M175.4 48.9L191 62.3\" opacity=\"1.0\"/><path d=\"M191 62.3l4.4 -1.4\" opacity=\"1.0\"/><path d=\"M191 62.3l5.3 1.1\" opacity=\"1.0\"/><path d=\"M191 62.3l4.1 3.5\" opacity=\"1.0\"/><path d=\"M191 62.3l1.9 5.1\" opacity=\"1.0\"/><path d=\"M191 62.3l-0.7 4.5\" opacity=\"1.0\"/><path d=\"M174.8 49.5L187.9 66.1\" opacity=\"1.0\"/><path d=\"M187.9 66.1l4.6 -0.5\" opacity=\"1.0\"/><path d=\"M187.9 66.1l5 2.1\" opacity=\"1.0\"/><path d=\"M187.9 66.1l3.4 4.2\" opacity=\"1.0\"/><path d=\"M187.9 66.1l0.9 5.3\" opacity=\"1.0\"/><path d=\"M187.9 66.1l-1.5 4.3\" opacity=\"1.0\"/><path d=\"M174.4 49.8L185 66.9\" opacity=\"1.0\"/><path d=\"M185 66.9l4.6 0\" opacity=\"1.0\"/><path d=\"M185 66.9l4.7 2.6\" opacity=\"1.0\"/><path d=\"M185 66.9l2.9 4.6\" opacity=\"1.0\"/><path d=\"M185 66.9l0.3 5.4\" opacity=\"1.0\"/><path d=\"M185 66.9l-2 4.1\" opacity=\"1.0\"/><path d=\"M173.5 50.2L180 68.9\" opacity=\"1.0\"/><path d=\"M180 68.9l4.5 1\" opacity=\"1.0\"/><path d=\"M180 68.9l4 3.6\" opacity=\"1.0\"/><path d=\"M180 68.9l1.8 5.1\" opacity=\"1.0\"/><path d=\"M180 68.9l-0.9 5.3\" opacity=\"1.0\"/><path d=\"M180 68.9l-2.9 3.6\" opacity=\"1.0\"/><path d=\"M172.9 50.4L176.8 69.7\" opacity=\"1.0\"/><path d=\"M176.8 69.7l4.3 1.6\" opacity=\"1.0\"/><path d=\"M176.8 69.7l3.5 4.1\" opacity=\"1.0\"/><path d=\"M176.8 69.7l1.1 5.3\" opacity=\"1.0\"/><path d=\"M176.8 69.7l-1.6 5.1\" opacity=\"1.0\"/><path d=\"M176.8 69.7l-3.3 3.2\" opacity=\"1.0\"/><path d=\"M172.1 50.5L172.8 71.8\" opacity=\"1.0\"/><path d=\"M172.8 71.8l4 2.3\" opacity=\"1.0\"/><path d=\"M172.8 71.8l2.8 4.6\" opacity=\"1.0\"/><path d=\"M172.8 71.8l0.2 5.4\" opacity=\"1.0\"/><path d=\"M172.8 71.8l-2.5 4.8\" opacity=\"1.0\"/><path d=\"M172.8 71.8l-3.8 2.6\" opacity=\"1.0\"/><path d=\"M171.1 50.4L167.1 69.9\" opacity=\"1.0\"/><path d=\"M167.1 69.9l3.3 3.2\" opacity=\"1.0\"/><path d=\"M167.1 69.9l1.6 5.2\" opacity=\"1.0\"/><path d=\"M167.1 69.9l-1.1 5.3\" opacity=\"1.0\"/><path d=\"M167.1 69.9l-3.5 4.1\" opacity=\"1.0\"/><path d=\"M167.1 69.9l-4.3 1.6\" opacity=\"1.0\"/><path d=\"M170.5 50.3L163.6 70.3\" opacity=\"1.0\"/><path d=\"M163.6 70.3l2.9 3.6\" opacity=\"1.0\"/><path d=\"M163.6 70.3l0.9 5.3\" opacity=\"1.0\"/><path d=\"M163.6 70.3l-1.8 5.1\" opacity=\"1.0\"/><path d=\"M163.6 70.3l-4 3.6\" opacity=\"1.0\"/><path d=\"M163.6 70.3l-4.5 1\" opacity=\"1.0\"/><path d=\"M169.7 49.9L159.1 68.1\" opacity=\"1.0\"/><path d=\"M159.1 68.1l2.1 4.1\" opacity=\"1.0\"/><path d=\"M159.1 68.1l-0.1 5.4\" opacity=\"1.0\"/><path d=\"M159.1 68.1l-2.7 4.7\" opacity=\"1.0\"/><path d=\"M159.1 68.1l-4.6 2.8\" opacity=\"1.0\"/><path d=\"M159.1 68.1l-4.6 0.1\" opacity=\"1.0\"/><path d=\"M169 49.4L155.9 64.2\" opacity=\"1.0\"/><path d=\"M155.9 64.2l1.3 4.4\" opacity=\"1.0\"/><path d=\"M155.9 64.2l-1.2 5.3\" opacity=\"1.0\"/><path d=\"M155.9 64.2l-3.6 4\" opacity=\"1.0\"/><path d=\"M155.9 64.2l-5.1 1.8\" opacity=\"1.0\"/><path d=\"M155.9 64.2l-4.5 -0.8\" opacity=\"1.0\"/><path d=\"M168.6 48.9L153.3 61.9\" opacity=\"1.0\"/><path d=\"M153.3 61.9l0.7 4.6\" opacity=\"1.0\"/><path d=\"M153.3 61.9l-1.9 5.1\" opacity=\"1.0\"/><path d=\"M153.3 61.9l-4.1 3.5\" opacity=\"1.0\"/><path d=\"M153.3 61.9l-5.3 1.1\" opacity=\"1.0\"/><path d=\"M153.3 61.9l-4.4 -1.4\" opacity=\"1.0\"/><path d=\"M168.1 48.3L152.1 57.6\" opacity=\"1.0\"/><path d=\"M152.1 57.6l-0.1 4.6\" opacity=\"1.0\"/><path d=\"M152.1 57.6l-2.8 4.6\" opacity=\"1.0\"/><path d=\"M152.1 57.6l-4.7 2.7\" opacity=\"1.0\"/><path d=\"M152.1 57.6l-5.4 0.1\" opacity=\"1.0\"/><path d=\"M152.1 57.6l-4.1 -2.1\" opacity=\"1.0\"/><path d=\"M167.8 47.6L148.3 55\" opacity=\"1.0\"/><path d=\"M148.3 55l-0.9 4.5\" opacity=\"1.0\"/><path d=\"M148.3 55l-3.5 4.1\" opacity=\"1.0\"/><path d=\"M148.3 55l-5 1.9\" opacity=\"1.0\"/><path d=\"M148.3 55l-5.3 -0.8\" opacity=\"1.0\"/><path d=\"M148.3 55l-3.7 -2.8\" opacity=\"1.0\"/><path d=\"M167.6 46.9L149.8 50.7\" opacity=\"1.0\"/><path d=\"M149.8 50.7l-1.6 4.3\" opacity=\"1.0\"/><path d=\"M149.8 50.7l-4.1 3.5\" opacity=\"1.0\"/><path d=\"M149.8 50.7l-5.3 1.1\" opacity=\"1.0\"/><path d=\"M149.8 50.7l-5.2 -1.6\" opacity=\"1.0\"/><path d=\"M149.8 50.7l-3.2 -3.3\" opacity=\"1.0\"/><path d=\"M167.5 46L148.5 45.8\" opacity=\"1.0\"/><path d=\"M148.5 45.8l-2.5 3.9\" opacity=\"1.0\"/><path d=\"M148.5 45.8l-4.7 2.6\" opacity=\"1.0\"/><path d=\"M148.5 45.8l-5.4 -0.1\" opacity=\"1.0\"/><path d=\"M148.5 45.8l-4.7 -2.7\" opacity=\"1.0\"/><path d=\"M148.5 45.8l-2.4 -3.9\" opacity=\"1.0\"/><path d=\"M167.6 45.2L148.2 41.7\" opacity=\"1.0\"/><path d=\"M148.2 41.7l-3.1 3.4\" opacity=\"1.0\"/><path d=\"M148.2 41.7l-5.1 1.7\" opacity=\"1.0\"/><path d=\"M148.2 41.7l-5.3 -1\" opacity=\"1.0\"/><path d=\"M148.2 41.7l-4.2 -3.4\" opacity=\"1.0\"/><path d=\"M148.2 41.7l-1.7 -4.3\" opacity=\"1.0\"/><path d=\"M167.8 44.5L147.5 37.4\" opacity=\"1.0\"/><path d=\"M147.5 37.4l-3.6 2.9\" opacity=\"1.0\"/><path d=\"M147.5 37.4l-5.3 0.9\" opacity=\"1.0\"/><path d=\"M147.5 37.4l-5.1 -1.8\" opacity=\"1.0\"/><path d=\"M147.5 37.4l-3.6 -4\" opacity=\"1.0\"/><path d=\"M147.5 37.4l-1 -4.5\" opacity=\"1.0\"/><path d=\"M168 43.8L151 34.5\" opacity=\"1.0\"/><path d=\"M151 34.5l-4 2.3\" opacity=\"1.0\"/><path d=\"M151 34.5l-5.4 0\" opacity=\"1.0\"/><path d=\"M151 34.5l-4.7 -2.6\" opacity=\"1.0\"/><path d=\"M151 34.5l-2.9 -4.6\" opacity=\"1.0\"/><path d=\"M151 34.5l-0.3 -4.6\" opacity=\"1.0\"/><path d=\"M168.5 43.2L152.7 30.6\" opacity=\"1.0\"/><path d=\"M152.7 30.6l-4.3 1.5\" opacity=\"1.0\"/><path d=\"M152.7 30.6l-5.3 -0.9\" opacity=\"1.0\"/><path d=\"M152.7 30.6l-4.2 -3.4\" opacity=\"1.0\"/><path d=\"M152.7 30.6l-2.1 -5\" opacity=\"1.0\"/><path d=\"M152.7 30.6l0.5 -4.6\" opacity=\"1.0\"/><path d=\"M169 42.6L156.4 28.1\" opacity=\"1.0\"/><path d=\"M156.4 28.1l-4.5 0.7\" opacity=\"1.0\"/><path d=\"M156.4 28.1l-5.1 -1.8\" opacity=\"1.0\"/><path d=\"M156.4 28.1l-3.5 -4.1\" opacity=\"1.0\"/><path d=\"M156.4 28.1l-1.1 -5.3\" opacity=\"1.0\"/><path d=\"M156.4 28.1l1.3 -4.4\" opacity=\"1.0\"/><path d=\"M169.8 42.1L160.6 25.3\" opacity=\"1.0\"/><path d=\"M160.6 25.3l-4.6 -0.3\" opacity=\"1.0\"/><path d=\"M160.6 25.3l-4.6 -2.9\" opacity=\"1.0\"/><path d=\"M160.6 25.3l-2.6 -4.7\" opacity=\"1.0\"/><path d=\"M160.6 25.3l0 -5.4\" opacity=\"1.0\"/><path d=\"M160.6 25.3l2.2 -4\" opacity=\"1.0\"/><path d=\"M170.5 41.8L163.3 21.8\" opacity=\"1.0\"/><path d=\"M163.3 21.8l-4.5 -1\" opacity=\"1.0\"/><path d=\"M163.3 21.8l-4.1 -3.6\" opacity=\"1.0\"/><path d=\"M163.3 21.8l-1.8 -5.1\" opacity=\"1.0\"/><path d=\"M163.3 21.8l0.9 -5.3\" opacity=\"1.0\"/><path d=\"M163.3 21.8l2.8 -3.6\" opacity=\"1.0\"/><path d=\"M171.1 41.6L167.3 23.8\" opacity=\"1.0\"/><path d=\"M167.3 23.8l-4.3 -1.6\" opacity=\"1.0\"/><path d=\"M167.3 23.8l-3.5 -4.1\" opacity=\"1.0\"/><path d=\"M167.3 23.8l-1.1 -5.3\" opacity=\"1.0\"/><path d=\"M167.3 23.8l1.6 -5.2\" opacity=\"1.0\"/><path d=\"M167.3 23.8l3.3 -3.2\" opacity=\"1.0\"/><circle class=\"m-dot\" cx=\"196\" cy=\"31.3\" r=\"1.1\" opacity=\"0.85\"/><path d=\"M196 31.3L206.7 28.6\" opacity=\"0.85\"/><path d=\"M206.7 28.6l1.4 -4.4\" opacity=\"0.85\"/><path d=\"M206.7 28.6l3.9 -3.7\" opacity=\"0.85\"/><path d=\"M206.7 28.6l5.2 -1.3\" opacity=\"0.85\"/><path d=\"M206.7 28.6l5.2 1.4\" opacity=\"0.85\"/><path d=\"M206.7 28.6l3.3 3.2\" opacity=\"0.85\"/><circle class=\"m-dot\" cx=\"212.7\" cy=\"25.8\" r=\"1.1\" opacity=\"0.7\"/><path d=\"M212.7 25.8L223.6 27.3\" opacity=\"0.7\"/><path d=\"M223.6 27.3l2.9 -3.5\" opacity=\"0.7\"/><path d=\"M223.6 27.3l5 -2\" opacity=\"0.7\"/><path d=\"M223.6 27.3l5.3 0.7\" opacity=\"0.7\"/><path d=\"M223.6 27.3l4.3 3.2\" opacity=\"0.7\"/><path d=\"M223.6 27.3l1.9 4.2\" opacity=\"0.7\"/><circle class=\"m-dot\" cx=\"224.9\" cy=\"20.2\" r=\"1.1\" opacity=\"0.55\"/><path d=\"M224.9 20.2L233.2 13\" opacity=\"0.55\"/><path d=\"M233.2 13l-0.7 -4.5\" opacity=\"0.55\"/><path d=\"M233.2 13l1.9 -5.1\" opacity=\"0.55\"/><path d=\"M233.2 13l4.1 -3.5\" opacity=\"0.55\"/><path d=\"M233.2 13l5.3 -1.1\" opacity=\"0.55\"/><path d=\"M233.2 13l4.4 1.4\" opacity=\"0.55\"/><circle class=\"m-dot\" cx=\"239.2\" cy=\"18.3\" r=\"1.1\" opacity=\"0.4\"/><path d=\"M239.2 18.3L249.5 22.2\" opacity=\"0.4\"/><path d=\"M249.5 22.2l3.7 -2.8\" opacity=\"0.4\"/><path d=\"M249.5 22.2l5.3 -0.8\" opacity=\"0.4\"/><path d=\"M249.5 22.2l5.1 1.9\" opacity=\"0.4\"/><path d=\"M249.5 22.2l3.5 4.1\" opacity=\"0.4\"/><path d=\"M249.5 22.2l0.9 4.5\" opacity=\"0.4\"/></g><circle class=\"m-dot\" cx=\"172\" cy=\"46\" r=\"3.4\"/>", "koerper": "<path class=\"m-line\" d=\"M84 118C104 80 140 42 186 36L186 36L186.9 36.1L187.8 36.3L188.6 36.5L189.4 36.9L190.2 37.2L190.9 37.7L191.5 38.2L192.1 38.7L192.6 39.3L193.1 39.9L193.5 40.6L193.8 41.2L194.1 41.9L194.3 42.6L194.5 43.3L194.5 44L194.6 44.7L194.5 45.3L194.4 46L194.2 46.6L194 47.2L193.8 47.8L193.5 48.3L193.1 48.8L192.7 49.2L192.3 49.7L191.9 50L191.4 50.3L190.9 50.6L190.4 50.8L189.9 51L189.4 51.1L188.9 51.2L188.4 51.2L187.9 51.2L187.5 51.1L187 51L186.5 50.9L186.1 50.7L185.7 50.5L185.3 50.3L185 50L184.7 49.7L184.4 49.4L184.2 49.1L184 48.7L183.8 48.4L183.6 48L183.5 47.6L183.5 47.3L183.4 46.9L183.4 46.5L183.5 46.2L183.5 45.8L183.6 45.5L183.7 45.2L183.9 44.9L184 44.6L184.2 44.4L184.4 44.1L184.6 43.9L184.9 43.7L185.1 43.5L185.4 43.4L185.6 43.3L185.9 43.2L186.2 43.1L186.4 43.1L186.7 43.1L187 43.1L187.2 43.1L187.5 43.2L187.7 43.3L187.9 43.4L188.2 43.5L188.3 43.6L188.5 43.7L188.7 43.9L188.8 44.1L189 44.2L189.1 44.4L189.2 44.6L189.2 44.8L189.3 45L189.3 45.2L189.4 45.4L189.4 45.6L189.3 45.8L189.3 46L189.3 46.1L189.2 46.3L189.1 46.5L189 46.6L188.9 46.8L188.8 46.9L188.7 47L188.6 47.1L188.4 47.2L188.3 47.3L188.2 47.3L188 47.4L187.9 47.4L187.7 47.4L187.6 47.4L187.5 47.4L187.3 47.4L187.2 47.4L187.1 47.3L186.9 47.3L186.8 47.2L186.7 47.1L186.6 47.1L186.5 47L186.5 46.9L186.4 46.8L186.3 46.7L186.3 46.6L186.2 46.5L186.2 46.4\" stroke-width=\"1.3\"/><g class=\"m-leaf\"><path d=\"M90.5 106.6Q103.1 115.3 116.7 108.3Q104.1 99.6 90.5 106.6Z\"/><path d=\"M90.5 106.6Q90.6 91.3 77.2 84Q77 99.3 90.5 106.6Z\"/><path d=\"M95.2 99.3Q106.7 108 119.8 102Q108.3 93.3 95.2 99.3Z\"/><path d=\"M95.2 99.3Q95.9 84.9 83.6 77.5Q82.8 91.9 95.2 99.3Z\"/><path d=\"M100.4 92Q110.8 100.6 123.4 95.5Q113 86.8 100.4 92Z\"/><path d=\"M100.4 92Q101.8 78.5 90.5 71Q89.2 84.4 100.4 92Z\"/><path d=\"M106.2 84.6Q115.5 93.1 127.4 88.9Q118.1 80.4 106.2 84.6Z\"/><path d=\"M106.2 84.6Q108.1 72.1 98 64.6Q96.1 77 106.2 84.6Z\"/><path d=\"M112.6 77.2Q120.8 85.6 131.9 82.3Q123.8 74 112.6 77.2Z\"/><path d=\"M112.6 77.2Q115 65.9 106.1 58.4Q103.7 69.8 112.6 77.2Z\"/><path d=\"M119.7 70.1Q126.6 78.1 137 75.8Q130 67.7 119.7 70.1Z\"/><path d=\"M119.7 70.1Q122.5 59.8 114.7 52.6Q112 62.8 119.7 70.1Z\"/><path d=\"M127.4 63.2Q133.1 70.8 142.6 69.3Q136.8 61.7 127.4 63.2Z\"/><path d=\"M127.4 63.2Q130.5 54.1 124 47.1Q120.9 56.2 127.4 63.2Z\"/><path d=\"M135.8 56.7Q140.3 63.8 148.8 63.1Q144.2 56 135.8 56.7Z\"/><path d=\"M135.8 56.7Q139.1 48.9 133.8 42.3Q130.5 50.1 135.8 56.7Z\"/><path d=\"M144.9 50.7Q148.3 57.1 155.6 57.1Q152.2 50.7 144.9 50.7Z\"/><path d=\"M144.9 50.7Q148.3 44.2 144.2 38.2Q140.8 44.6 144.9 50.7Z\"/><path d=\"M154.7 45.4Q157.1 51 163.1 51.6Q160.8 46 154.7 45.4Z\"/><path d=\"M154.7 45.4Q158.1 40.3 155.2 35Q151.8 40.1 154.7 45.4Z\"/><path d=\"M165.4 41Q166.7 45.5 171.4 46.5Q170 41.9 165.4 41Z\"/><path d=\"M165.4 41Q168.4 37.3 166.6 32.9Q163.6 36.6 165.4 41Z\"/></g>"};
+const G_GONG = 1, G_LEAD = 7, G_MICRO = 1.8, G_TAIL = 4; // Sekunden
+
+const medById = (id) => GUIDED.meditations.find(m => m.id === id);
+const voiceById = (id) => GUIDED.voices.find(v => v.id === id);
+function motifSvg(id, mini) {
+  const vb = mini ? MED_INFO[id].mini : "0 0 260 100";
+  return `<svg class="motif" viewBox="${vb}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${MOTIF[id]}</svg>`;
+}
+/* Zeitplan relativ zum Start: wann welches Fragment erklingt */
+function guidedPlan(med, voiceId) {
+  const clips = med.sprites[voiceId].clips, items = [];
+  let t = G_GONG + G_LEAD, k = 0, tClosing = null;
+  for (const sec of med.sections) {
+    if (sec.closing) tClosing = t;
+    for (let i = 0; i < sec.n; i++) {
+      const [off, len] = clips[k++];
+      items.push({ t, off, len });
+      t += len + (i < sec.n - 1 ? G_MICRO : 0);
+    }
+    t += sec.pause;
+  }
+  const tEnd = t + G_TAIL;
+  return { items, tEnd, tClosing: tClosing == null ? tEnd - 30 : tClosing };
+}
+const guidedMinutes = (med, v) => Math.round(guidedPlan(med, v).tEnd / 60);
+
+function decodeAudio(ctx, ab) {
+  return new Promise((res, rej) => {
+    const p = ctx.decodeAudioData(ab, res, rej); // Callback-Form für ältere Safari-Versionen
+    if (p && p.then) p.then(res, rej);
+  });
+}
+const Guided = {
+  raw: new Map(), decoded: null, voiceBufs: new Map(),
+  url(medId, v) { return medById(medId).sprites[v].file; },
+  fetchRaw(url) {
+    if (!this.raw.has(url)) {
+      this.raw.clear(); // nur eine Meditation im Speicher halten
+      const p = fetch(url).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.arrayBuffer(); });
+      p.catch(() => this.raw.delete(url));
+      this.raw.set(url, p);
+    }
+    return this.raw.get(url);
+  },
+  prefetch(medId, v) { if (medId) this.fetchRaw(this.url(medId, v)).catch(() => {}); },
+  async buffer(ctx, medId, v) {
+    const url = this.url(medId, v);
+    if (this.decoded && this.decoded.url === url) return this.decoded.buf;
+    const ab = await this.fetchRaw(url);
+    const buf = await decodeAudio(ctx, ab.slice(0));
+    this.decoded = { url, buf };
+    return buf;
+  },
+  voice(ctx, id) {
+    if (!this.voiceBufs.has(id)) {
+      const p = fetch(`audio/voices/${id}.mp3`).then(r => { if (!r.ok) throw new Error(); return r.arrayBuffer(); })
+        .then(ab => decodeAudio(ctx, ab));
+      p.catch(() => this.voiceBufs.delete(id));
+      this.voiceBufs.set(id, p);
+    }
+    return this.voiceBufs.get(id);
+  },
+};
+
+/* =========================================================
    Einstellungen (lokal gespeichert)
    ========================================================= */
 const DURATIONS = [3, 5, 10, 15, 20, 25, 30, 40, 45, 60, 75, 90];
@@ -946,7 +1204,8 @@ const ARRIVE = 60;
 const store = {
   key: "stille.settings.v1",
   load() {
-    const d = { minutes: 20, bowl: "tibet", gongVol: 80, oceanVol: 60, theme: "system" };
+    const d = { minutes: 20, bowl: "tibet", gongVol: 80, oceanVol: 60, theme: "system",
+                guided: null, voice: "elias", voiceVol: 85 };
     try { return Object.assign(d, JSON.parse(localStorage.getItem(this.key) || "{}")); } catch (e) { return d; }
   },
   save(s) { try { localStorage.setItem(this.key, JSON.stringify(s)); } catch (e) {} },
@@ -954,6 +1213,8 @@ const store = {
 const settings = store.load();
 if (!DURATIONS.includes(settings.minutes)) settings.minutes = 20;
 if (!BOWLS.some(b => b.id === settings.bowl)) settings.bowl = "tibet";
+if (settings.guided && !medById(settings.guided)) settings.guided = null;
+if (!voiceById(settings.voice)) settings.voice = GUIDED.voices[0].id;
 
 /* =========================================================
    UI
@@ -972,12 +1233,23 @@ function renderIdle() {
   app.classList.remove("is-running");
   elPhase.textContent = ""; elPhase.className = "bowl-phase";
   elMain.textContent = "Beginnen"; elMain.className = "bowl-main word";
-  elSub.textContent = `${settings.minutes} Min. + 1 Min. Ankommen`;
-  bowlBtn.setAttribute("aria-label", `Meditation beginnen, ${settings.minutes} Minuten`);
+  const med = settings.guided && medById(settings.guided);
+  if (med) {
+    const min = guidedMinutes(med, settings.voice), v = voiceById(settings.voice);
+    elSub.textContent = `Geführt · ${min} Min.`;
+    bowlBtn.setAttribute("aria-label", `${med.title} beginnen, ${min} Minuten, Stimme ${v.name}`);
+    $("gpArt").className = "gp-art art-" + med.id;
+    $("gpArt").innerHTML = motifSvg(med.id, true);
+    $("gpTitle").textContent = med.title;
+    $("gpSub").textContent = `${v.name} · ${min} Min.`;
+  } else {
+    elSub.textContent = `${settings.minutes} Min. + 1 Min. Ankommen`;
+    bowlBtn.setAttribute("aria-label", `Meditation beginnen, ${settings.minutes} Minuten`);
+  }
   $("durationValue").textContent = `${settings.minutes} Min.`;
   $("shorter").disabled = settings.minutes === DURATIONS[0];
   $("longer").disabled = settings.minutes === DURATIONS[DURATIONS.length - 1];
-  $("stepper").hidden = false; $("timeline").hidden = true;
+  $("stepper").hidden = !!med; $("guidedPill").hidden = !med; $("timeline").hidden = true;
   bar.setAttribute("stroke-dasharray", "0 1000"); bar.setAttribute("opacity", "0"); bar.classList.remove("ending");
   hint.textContent = "";
 }
@@ -1028,7 +1300,11 @@ function update() {
   else if (now < s.tEnd) { phase = "Ausklang"; remain = s.tEnd - now; cls += " ending"; setStep("tl-return"); bar.classList.add("ending"); }
   else { finish(); return; }
 
-  if (!session.gong1Seen && now >= s.tGong1) { session.gong1Seen = true; ripple(); hint.textContent = "Gong – die Meditation beginnt."; setTimeout(() => { if (session) hint.textContent = ""; }, 6000); }
+  if (!session.gong1Seen && now >= s.tGong1) {
+    session.gong1Seen = true; ripple();
+    hint.textContent = session.guided ? session.title : "Gong – die Meditation beginnt.";
+    if (!session.guided) setTimeout(() => { if (session) hint.textContent = ""; }, 6000);
+  }
   if (!session.swellSeen && now >= s.tSwell) { session.swellSeen = true; hint.textContent = "Das Meer kündigt das Ende an."; }
 
   elPhase.textContent = phase; elPhase.className = cls;
@@ -1038,24 +1314,49 @@ function update() {
 
 function loop() { update(); rafId = requestAnimationFrame(loop); }
 
+let starting = false;
 async function start() {
-  Sound.ensure();
-  const times = Sound.schedule({
-    arrive: ARRIVE, meditate: settings.minutes * 60,
-    bowl: settings.bowl, gongVol: settings.gongVol, oceanVol: settings.oceanVol,
-  });
-  session = { times, startedAt: Date.now(), planned: settings.minutes };
+  if (starting) return;
+  Sound.ensure();          // noch im Fingertipp: iOS gibt den Ton frei
+  requestWakeLock();
+  const med = settings.guided && medById(settings.guided);
+  let times, planned, title = null;
+  if (med) {
+    starting = true;
+    elSub.textContent = "Wird geladen …";
+    let buf;
+    try { buf = await Guided.buffer(Sound.ctx, med.id, settings.voice); }
+    catch (e) {
+      starting = false; releaseWakeLock(); renderIdle();
+      hint.textContent = "Die Meditation konnte nicht geladen werden. Bitte mit Internet erneut versuchen.";
+      return;
+    }
+    starting = false;
+    const plan = guidedPlan(med, settings.voice);
+    times = Sound.scheduleGuided({
+      buf, plan, bowl: settings.bowl, gongVol: settings.gongVol,
+      oceanVol: settings.oceanVol, voiceVol: settings.voiceVol,
+    });
+    planned = Math.round(plan.tEnd / 60);
+    title = `${med.title} · ${voiceById(settings.voice).name}`;
+  } else {
+    times = Sound.schedule({
+      arrive: ARRIVE, meditate: settings.minutes * 60,
+      bowl: settings.bowl, gongVol: settings.gongVol, oceanVol: settings.oceanVol,
+    });
+    planned = settings.minutes;
+  }
+  session = { times, startedAt: Date.now(), planned, title, guided: !!med };
   $("addNote").hidden = true; lastEntryId = null;
   app.classList.add("is-running");
   elMain.className = "bowl-main";
   elSub.textContent = "Tippen zum Beenden";
   bowlBtn.setAttribute("aria-label", "Meditation beenden");
-  $("stepper").hidden = true; $("timeline").hidden = false;
-  hint.textContent = "Komm zur Ruhe. Nach einer Minute ertönt der Gong.";
+  $("stepper").hidden = true; $("guidedPill").hidden = true; $("timeline").hidden = false;
+  hint.textContent = med ? "" : "Komm zur Ruhe. Nach einer Minute ertönt der Gong.";
   setTimeout(() => { if (session && !session.gong1Seen) hint.textContent = ""; }, 8000);
   loop();
   tickId = setInterval(update, 500); // falls rAF gedrosselt wird
-  requestWakeLock();
 }
 
 function stop() {
@@ -1071,13 +1372,14 @@ function stop() {
 function finish() {
   // Gong ist erklungen, Rauschen klingt auf der Audio-Uhr aus
   ripple("sage");
-  const planned = session.planned;
-  recordSession(planned * 60, true);
+  const t = session.times, title = session.guided ? session.title.split(" · ")[0] : null;
+  const meditated = t.tEnd - t.tGong1;
+  recordSession(meditated, true);
   endSession(true);
   renderIdle();
   elMain.textContent = "Namasté";
   elSub.textContent = "Tippen für eine neue Sitzung";
-  hint.textContent = `${fmtMinutes(planned * 60)} in Stille.`;
+  hint.textContent = title ? `„${title}“ – ${fmtMinutes(meditated)}` : `${fmtMinutes(meditated)} in Stille.`;
 }
 
 function endSession(keepAudio) {
@@ -1143,7 +1445,7 @@ for (const id of ["shorter", "longer"]) {
 bowlBtn.addEventListener("click", () => {
   Haptics.tap();
   if (session) stop();
-  else { if (Sound.session) Sound.cancel(); start(); }
+  else if (!starting) { if (Sound.session) Sound.cancel(); start(); }
 });
 
 /* ---------- Bildschirm wach halten ---------- */
@@ -1196,6 +1498,7 @@ function bindSlider(id, key, onRelease) {
   el.addEventListener("input", () => { settings[key] = +el.value; paint(); });
   el.addEventListener("change", () => { store.save(settings); onRelease(+el.value); });
 }
+bindSlider("volVoice", "voiceVol", (v) => Sound.previewVoice(settings.voice, v));
 bindSlider("volGong", "gongVol", (v) => Sound.previewBowl(settings.bowl, v));
 bindSlider("volOcean", "oceanVol", (v) => Sound.previewOcean(v));
 
@@ -1304,6 +1607,69 @@ $("openSettings").addEventListener("click", openSettings);
 $("closeSettings").addEventListener("click", closeSettings);
 enableSheet(dlg, closeSettings);
 
+/* ---------- Sheet: Geführte Meditation ---------- */
+const gdlg = $("guided");
+function buildGuided() {
+  const ul = $("medList"); ul.innerHTML = "";
+  for (const m of GUIDED.meditations) {
+    const info = MED_INFO[m.id], li = document.createElement("li");
+    li.innerHTML = `
+      <button class="med-card" type="button" role="radio" aria-checked="${m.id === settings.guided}" data-id="${m.id}">
+        <span class="med-art art-${m.id}">${motifSvg(m.id)}
+          <span class="med-check" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
+        </span>
+        <span class="med-text">
+          <span class="med-title">${m.title}</span>
+          <span class="med-meta">${guidedMinutes(m, settings.voice)} Min. · ${info.tag}</span>
+          <span class="med-desc">${info.desc}</span>
+        </span>
+      </button>`;
+    ul.append(li);
+  }
+  $("medNone").setAttribute("aria-checked", String(!settings.guided));
+  const vl = $("voiceList"); vl.innerHTML = "";
+  for (const v of GUIDED.voices) {
+    const li = document.createElement("li");
+    li.innerHTML = `
+      <button class="row" type="button" role="radio" aria-checked="${v.id === settings.voice}" data-id="${v.id}">
+        <svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg>
+        <span class="row-text"><span class="row-title">${v.name}</span><span class="row-sub">${v.sub}</span></span>
+        <svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg>
+      </button>`;
+    vl.append(li);
+  }
+}
+function selectMeditation(id) {
+  settings.guided = id; store.save(settings);
+  $("medList").querySelectorAll(".med-card").forEach(c => c.setAttribute("aria-checked", String(c.dataset.id === id)));
+  $("medNone").setAttribute("aria-checked", String(!id));
+  Guided.prefetch(id, settings.voice);
+  if (!session) renderIdle();
+}
+$("medList").addEventListener("click", (e) => {
+  const c = e.target.closest(".med-card"); if (c) selectMeditation(c.dataset.id);
+});
+$("medNone").addEventListener("click", () => selectMeditation(null));
+$("voiceList").addEventListener("click", (e) => {
+  const row = e.target.closest(".row"); if (!row) return;
+  settings.voice = row.dataset.id; store.save(settings);
+  $("voiceList").querySelectorAll(".row").forEach(r => r.setAttribute("aria-checked", String(r === row)));
+  $("medList").querySelectorAll(".med-card").forEach(c => {
+    const m = medById(c.dataset.id);
+    c.querySelector(".med-meta").textContent = `${guidedMinutes(m, settings.voice)} Min. · ${MED_INFO[m.id].tag}`;
+  });
+  Sound.previewVoice(settings.voice, settings.voiceVol);
+  Guided.prefetch(settings.guided, settings.voice);
+  if (!session) renderIdle();
+});
+function openGuided() { buildGuided(); gdlg.querySelector(".sheet-body").scrollTop = 0; gdlg.showModal(); }
+function closeGuided() { Sound.ctx && Sound.stopPreview(); closeSheet(gdlg); }
+$("openGuided").addEventListener("click", openGuided);
+$("guidedOpen").addEventListener("click", openGuided);
+$("closeGuided").addEventListener("click", closeGuided);
+$("guidedOff").addEventListener("click", () => { Haptics.tap(); selectMeditation(null); });
+enableSheet(gdlg, closeGuided);
+
 /* =========================================================
    Verlauf – schlicht: keine Serien, keine Abzeichen
    ========================================================= */
@@ -1328,6 +1694,7 @@ function recordSession(meditatedSec, completed) {
     meditated: Math.round(meditatedSec),
     completed: !!completed,
     note: "",
+    ...(session.title ? { title: session.title } : {}),
   });
   lastEntryId = e.id;
   $("addNote").hidden = false;
@@ -1375,9 +1742,9 @@ function renderHistory(expandId) {
       groups.append(h, ul);
     }
     const li = document.createElement("li");
-    const status = e.completed
+    const status = (e.title ? e.title + " · " : "") + (e.completed
       ? `${fmtMinutes(e.meditated)} · vollständig`
-      : `${fmtMinutes(e.meditated)} von ${e.planned} Min. · vorzeitig beendet`;
+      : `${fmtMinutes(e.meditated)} von ${e.planned} Min. · vorzeitig beendet`);
     const expanded = e.id === expandId;
     li.innerHTML = `
       <button class="row hist-row" type="button" aria-expanded="${expanded}" aria-controls="edit-${e.id}" data-id="${e.id}">
@@ -1464,6 +1831,7 @@ window.addEventListener("pointerdown", () => {
 }, { once: true, capture: true });
 
 renderIdle();
+if (settings.guided) setTimeout(() => Guided.prefetch(settings.guided, settings.voice), 1500);
 
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
   navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then((reg) => {

@@ -8,6 +8,16 @@ Ein einfacher Meditations-Timer mit einem großen Start/Stopp-Button.
 3. **Ausklang** – in der letzten Minute schwillt langsam Meeresrauschen an.
 4. **Gong** am Ende, danach klingt das Rauschen in rund 20 Sekunden aus.
 
+## Geführte Meditationen
+Über das Blatt-Symbol oben wählst du eine geführte Meditation und eine Stimme. Der Hauptscreen
+zeigt die Auswahl dann als kleine Leiste; das × führt zurück zum stillen Timer.
+- **Ankommen im Atem** (ca. 11–12 Min.): Atem beobachten, zählen, freundlich zurückkehren
+- **Reise durch den Körper** (ca. 11–13 Min.): Bodyscan von den Füßen bis zum Scheitel
+- Vier Stimmen: Elias, Thomas, Lana, Kathy – mit Hörprobe
+- Ablauf: Gong → Anleitung mit langen Stille-Pausen → Meeresrauschen zum Schluss → Gong
+- Die Stimmen sind **KI-generiert** (ElevenLabs). Jede Meditation wird beim ersten Start
+  geladen (etwa 2 MB) und ist danach offline verfügbar.
+
 ## Verlauf
 - Liste aller Sitzungen nach Monaten: Datum, Uhrzeit, Dauer, „vollständig“ oder „vorzeitig beendet“
 - Minuten dieser Woche, Gesamtzeit, Anzahl der Sitzungen
@@ -17,11 +27,12 @@ Ein einfacher Meditations-Timer mit einem großen Start/Stopp-Button.
 ## Einstellungen
 - Meditationsdauer (3–90 Min.) direkt auf dem Hauptscreen
 - Fünf Klangschalen: Tibetische Schale, Himalaya-Schale, Große Zen-Schale, Kristallschale, Japanische Rin
-- Getrennte Lautstärke für Gong und Meeresrauschen
+- Getrennte Lautstärke für Stimme, Gong und Meeresrauschen
 
 Alle Klänge werden per Web Audio im Gerät erzeugt (additive Synthese mit inharmonischen
-Teiltönen und Schwebung; gefiltertes Rauschen mit Wellenhüllkurven). Es gibt keine
-Audiodateien; die App funktioniert nach dem ersten Laden offline.
+Teiltönen und Schwebung; gefiltertes Rauschen mit Wellenhüllkurven). Audiodateien gibt
+es nur für die Stimmen der geführten Meditationen (`audio/`); die App funktioniert nach dem
+ersten Laden offline.
 
 ## Installation auf dem iPhone
 1. GitHub Pages aktivieren: *Settings → Pages → Branch `main` / root*.
