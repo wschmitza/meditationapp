@@ -607,6 +607,17 @@ input[type="range"]::-moz-range-thumb {
   border: 0; border-radius: 50%; background: none; color: var(--label-2); cursor: pointer;
 }
 .gp-x:active { background: var(--fill-2); }
+.switch {
+  position: relative; flex-shrink: 0; width: 51px; height: 31px; border-radius: 999px;
+  background: var(--separator); transition: background 0.2s ease;
+}
+.switch::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%;
+  background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2); transition: transform 0.25s var(--ease);
+}
+.row[aria-checked="true"] .switch { background: var(--sage); }
+.row[aria-checked="true"] .switch::after { transform: translateX(20px); }
+.row[role="switch"][aria-checked="true"] .row-title { font-weight: 400; }
 .gp-x svg.icon { width: 18px; height: 18px; }
 .empty { text-align: center; color: var(--label-2); margin: 32px 16px 8px; font-size: var(--text-subhead); }
 
@@ -761,10 +772,18 @@ input[type="range"]::-moz-range-thumb {
         </div>
       </li>
       <li class="row-static">
-        <div class="slider-head"><label for="volGong">Gong</label><output id="volGongOut" for="volGong">80 %</output></div>
+        <div class="slider-head"><label for="volMusic">Hintergrundmusik</label><output id="volMusicOut" for="volMusic">50 %</output></div>
         <div class="slider-row">
           <svg class="icon" aria-hidden="true"><use href="#i-vol-low"/></svg>
-          <input type="range" id="volGong" min="0" max="100" step="1" value="80">
+          <input type="range" id="volMusic" min="0" max="100" step="1" value="50">
+          <svg class="icon" aria-hidden="true"><use href="#i-vol-high"/></svg>
+        </div>
+      </li>
+      <li class="row-static">
+        <div class="slider-head"><label for="volGong">Gong</label><output id="volGongOut" for="volGong">55 %</output></div>
+        <div class="slider-row">
+          <svg class="icon" aria-hidden="true"><use href="#i-vol-low"/></svg>
+          <input type="range" id="volGong" min="0" max="100" step="1" value="55">
           <svg class="icon" aria-hidden="true"><use href="#i-vol-high"/></svg>
         </div>
       </li>
@@ -814,16 +833,25 @@ input[type="range"]::-moz-range-thumb {
     <ul class="list" role="radiogroup" aria-labelledby="voiceHeader" id="voiceList"></ul>
     <p class="section-footer">Tippe auf eine Stimme, um sie auszuwählen und anzuhören.</p>
 
+    <h3 class="section-header">Klang</h3>
+    <ul class="list">
+      <li><button class="row" id="musicToggle" type="button" role="switch" aria-checked="true">
+        <span class="row-text"><span class="row-title">Hintergrundmusik</span><span class="row-sub">Leise Klangflächen, passend zur Meditation</span></span>
+        <span class="switch" aria-hidden="true"></span>
+      </button></li>
+    </ul>
+    <p class="section-footer">Die Musik setzt ein, wenn der erste Gong verklungen ist, und tritt zum Schluss zurück. Lautstärke in den Einstellungen.</p>
+
     <h3 class="section-header">Ablauf</h3>
     <div class="list">
       <ol class="flow">
-        <li><span class="t">Beginn</span><span>Gong – die Stimme führt dich hinein</span></li>
+        <li><span class="t">Beginn</span><span>Gong – die Stimme führt dich hinein, danach setzt die Musik ein</span></li>
         <li><span class="t">Mitte</span><span>Längere Stille zum Üben</span></li>
         <li><span class="t">Schluss</span><span>Meeresrauschen schwillt leise an</span></li>
         <li><span class="t">Ende</span><span>Gong – Rauschen klingt aus</span></li>
       </ol>
     </div>
-    <p class="section-footer">Die Stimmen sind KI-generiert (ElevenLabs). Jede Meditation wird beim ersten Start geladen (etwa 2 MB) und steht danach auch offline bereit.</p>
+    <p class="section-footer">Stimmen und Musik sind KI-generiert (ElevenLabs). Jede Meditation wird beim ersten Start geladen (etwa 2–4 MB) und steht danach auch offline bereit.</p>
   </div>
 </dialog>
 
@@ -858,7 +886,7 @@ input[type="range"]::-moz-range-thumb {
    zwei leicht verstimmten Schwingungen → das typische Schweben.
    ========================================================= */
 const BOWLS = [
-  { id: "tibet",   name: "Tibetische Schale", sub: "Warm und tief, langer Nachklang",
+  { id: "tibet",   name: "Tibetische Schale", sub: "Warm und tief, ruhiger Nachklang",
     f0: 136.1, dur: 26, strike: 0.10, attack: 0.004,
     partials: [[1, 1, 15, 0.55], [2.76, 0.55, 9, 1.1], [5.40, 0.28, 5.5, 1.8], [8.93, 0.13, 3.2, 2.4], [13.34, 0.06, 2, 3.1]] },
   { id: "himalaya", name: "Himalaya-Schale", sub: "Klar, mittlere Tonlage",
@@ -875,9 +903,11 @@ const BOWLS = [
     partials: [[1, 1, 9, 1.6], [2.82, 0.42, 4.5, 2.6], [5.60, 0.16, 2.2, 3.4], [9.1, 0.05, 1.2, 4]] },
 ];
 
+const BOWL_DECAY = 0.55; // Nachklang gegenüber der ersten Fassung deutlich kürzer (Wunsch des Nutzers)
+const bowlSeconds = (p) => p.dur * 0.6;
 function renderBowl(ctx, p) {
   const sr = ctx.sampleRate;
-  const N = Math.floor(sr * p.dur);
+  const N = Math.floor(sr * bowlSeconds(p));
   const buf = ctx.createBuffer(2, N, sr);
   const chans = [buf.getChannelData(0), buf.getChannelData(1)];
   const atk = Math.max(1, Math.floor(p.attack * sr));
@@ -891,7 +921,7 @@ function renderBowl(ctx, p) {
         const w = 2 * Math.PI * freq / sr;
         const c = 2 * Math.cos(w);
         let s1 = Math.sin(phase - w), s2 = Math.sin(phase - 2 * w);
-        const k = Math.exp(-1 / (tau * sr));
+        const k = Math.exp(-1 / (tau * BOWL_DECAY * sr));
         let env = amp * 0.5;
         for (let n = 0; n < N; n++) {
           const s0 = c * s1 - s2; s2 = s1; s1 = s0;
@@ -913,7 +943,7 @@ function renderBowl(ctx, p) {
   let peak = 0;
   for (const out of chans) for (let n = 0; n < N; n++) { const v = Math.abs(out[n]); if (v > peak) peak = v; }
   const g = 0.85 / (peak || 1);
-  const fade = Math.floor(sr * 1.5);
+  const fade = Math.floor(sr * 3);
   for (const out of chans) {
     for (let n = 0; n < N; n++) out[n] *= g;
     for (let n = 0; n < fade; n++) out[N - 1 - n] *= n / fade;
@@ -1024,6 +1054,20 @@ const Sound = {
     src.start(ctx.currentTime + 0.03);
     this.preview = { src, gain };
   },
+  async previewMusic(medId, volume) {
+    const ctx = this.ensure(); this.stopPreview();
+    const token = {}; this.previewToken = token;
+    let buf; try { buf = await Guided.music(ctx, medId); } catch (e) { return; }
+    if (!buf || this.previewToken !== token) return;
+    const m = MUSIC[medId], gain = ctx.createGain(), t = ctx.currentTime + 0.03, v = this.musicLevel(volume);
+    gain.gain.setValueAtTime(0, t); gain.gain.linearRampToValueAtTime(v, t + 1.5);
+    gain.gain.setValueAtTime(v, t + 5); gain.gain.linearRampToValueAtTime(0, t + 7);
+    gain.connect(ctx.destination);
+    const src = ctx.createBufferSource(); src.buffer = buf; src.connect(gain);
+    src.start(t, m.pad + 20); src.stop(t + 7.1);
+    this.preview = { src, gain };
+  },
+  musicLevel(volume) { return 0.5 * this.vol(volume); }, // deutlich unter der Stimme
   previewOcean(volume) {
     const ctx = this.ensure(); this.stopPreview();
     const gain = ctx.createGain(), t = ctx.currentTime + 0.03, v = this.vol(volume);
@@ -1091,6 +1135,30 @@ const Sound = {
       s.start(tSwell, Math.random() * 25); s.stop(tEnd + 21);
       nodes.push(s);
     }
+
+    // Hintergrundmusik: erst wenn der Gong verklungen ist, sanft einblenden; zum Schluss zurücktreten
+    if (cfg.musicBuf && cfg.musicVol > 0) {
+      const m = cfg.music, mg = ctx.createGain(), v = this.musicLevel(cfg.musicVol);
+      const tIn = tGong1 + bowlSeconds(BOWLS.find(b => b.id === cfg.bowl) || BOWLS[0]) * 0.7 + 2;
+      mg.gain.setValueAtTime(0, ctx.currentTime);
+      mg.gain.setValueAtTime(0, tIn);
+      mg.gain.linearRampToValueAtTime(v, tIn + 12);
+      let tStop;
+      if (cfg.sleep) { // bleibt bis zum Schluss und verebbt mit dem Rauschen
+        mg.gain.setValueAtTime(v, Math.max(tIn + 13, tEnd - 60));
+        mg.gain.linearRampToValueAtTime(0, tEnd + 15);
+        tStop = tEnd + 16;
+      } else {         // während der Schlussworte ausblenden, der Schlussgong klingt allein
+        mg.gain.setValueAtTime(v, Math.max(tIn + 13, tClose));
+        mg.gain.linearRampToValueAtTime(0, tEnd - 1);
+        tStop = tEnd;
+      }
+      mg.connect(master);
+      const s = ctx.createBufferSource(); s.buffer = cfg.musicBuf; s.connect(mg);
+      s.loop = true; s.loopStart = m.pad; s.loopEnd = m.pad + m.loop;
+      s.start(tIn, m.pad); s.stop(tStop);
+      nodes.push(s);
+    }
     this.session = { master, nodes };
     return { t0, tGong1, tEnd, tSwell, tDone: tEnd + 20 };
   },
@@ -1155,6 +1223,12 @@ const MED_INFO = {
 };
 const MOTIF = {"atem": "<path class=\"m-line\" d=\"M172 51 C170 76 160 94 152 116\" stroke-width=\"1.3\"/><g class=\"m-line\" stroke-width=\"0.7\" stroke-opacity=\"0.8\"><path d=\"M171.9 41.5L171.5 23.1\" opacity=\"1.0\"/><path d=\"M171.5 23.1l-4 -2.4\" opacity=\"1.0\"/><path d=\"M171.5 23.1l-2.7 -4.7\" opacity=\"1.0\"/><path d=\"M171.5 23.1l-0.1 -5.4\" opacity=\"1.0\"/><path d=\"M171.5 23.1l2.5 -4.8\" opacity=\"1.0\"/><path d=\"M171.5 23.1l3.8 -2.5\" opacity=\"1.0\"/><path d=\"M172.7 41.6L175.8 23.3\" opacity=\"1.0\"/><path d=\"M175.8 23.3l-3.4 -3\" opacity=\"1.0\"/><path d=\"M175.8 23.3l-1.8 -5.1\" opacity=\"1.0\"/><path d=\"M175.8 23.3l0.9 -5.3\" opacity=\"1.0\"/><path d=\"M175.8 23.3l3.4 -4.2\" opacity=\"1.0\"/><path d=\"M175.8 23.3l4.3 -1.8\" opacity=\"1.0\"/><path d=\"M173.4 41.7L179.4 23.3\" opacity=\"1.0\"/><path d=\"M179.4 23.3l-3 -3.5\" opacity=\"1.0\"/><path d=\"M179.4 23.3l-1 -5.3\" opacity=\"1.0\"/><path d=\"M179.4 23.3l1.7 -5.1\" opacity=\"1.0\"/><path d=\"M179.4 23.3l4 -3.7\" opacity=\"1.0\"/><path d=\"M179.4 23.3l4.5 -1.1\" opacity=\"1.0\"/><path d=\"M176.4 45.1L194.7 41.6\" opacity=\"1.0\"/><path d=\"M194.7 41.6l1.6 -4.3\" opacity=\"1.0\"/><path d=\"M194.7 41.6l4.1 -3.5\" opacity=\"1.0\"/><path d=\"M194.7 41.6l5.3 -1\" opacity=\"1.0\"/><path d=\"M194.7 41.6l5.1 1.7\" opacity=\"1.0\"/><path d=\"M194.7 41.6l3.1 3.4\" opacity=\"1.0\"/><path d=\"M176.5 45.9L195.2 45.3\" opacity=\"1.0\"/><path d=\"M195.2 45.3l2.3 -4\" opacity=\"1.0\"/><path d=\"M195.2 45.3l4.6 -2.8\" opacity=\"1.0\"/><path d=\"M195.2 45.3l5.4 -0.2\" opacity=\"1.0\"/><path d=\"M195.2 45.3l4.8 2.5\" opacity=\"1.0\"/><path d=\"M195.2 45.3l2.6 3.8\" opacity=\"1.0\"/><path d=\"M176.4 46.9L196.8 51.3\" opacity=\"1.0\"/><path d=\"M196.8 51.3l3.2 -3.3\" opacity=\"1.0\"/><path d=\"M196.8 51.3l5.2 -1.6\" opacity=\"1.0\"/><path d=\"M196.8 51.3l5.3 1.1\" opacity=\"1.0\"/><path d=\"M196.8 51.3l4.1 3.5\" opacity=\"1.0\"/><path d=\"M196.8 51.3l1.6 4.3\" opacity=\"1.0\"/><path d=\"M176.2 47.6L195.6 55.2\" opacity=\"1.0\"/><path d=\"M195.6 55.2l3.7 -2.7\" opacity=\"1.0\"/><path d=\"M195.6 55.2l5.4 -0.7\" opacity=\"1.0\"/><path d=\"M195.6 55.2l5 2\" opacity=\"1.0\"/><path d=\"M195.6 55.2l3.4 4.2\" opacity=\"1.0\"/><path d=\"M195.6 55.2l0.8 4.5\" opacity=\"1.0\"/><path d=\"M176 48.2L192.7 57.3\" opacity=\"1.0\"/><path d=\"M192.7 57.3l4 -2.3\" opacity=\"1.0\"/><path d=\"M192.7 57.3l5.4 -0\" opacity=\"1.0\"/><path d=\"M192.7 57.3l4.7 2.6\" opacity=\"1.0\"/><path d=\"M192.7 57.3l2.9 4.6\" opacity=\"1.0\"/><path d=\"M192.7 57.3l0.3 4.6\" opacity=\"1.0\"/><path d=\"M175.4 48.9L191 62.3\" opacity=\"1.0\"/><path d=\"M191 62.3l4.4 -1.4\" opacity=\"1.0\"/><path d=\"M191 62.3l5.3 1.1\" opacity=\"1.0\"/><path d=\"M191 62.3l4.1 3.5\" opacity=\"1.0\"/><path d=\"M191 62.3l1.9 5.1\" opacity=\"1.0\"/><path d=\"M191 62.3l-0.7 4.5\" opacity=\"1.0\"/><path d=\"M174.8 49.5L187.9 66.1\" opacity=\"1.0\"/><path d=\"M187.9 66.1l4.6 -0.5\" opacity=\"1.0\"/><path d=\"M187.9 66.1l5 2.1\" opacity=\"1.0\"/><path d=\"M187.9 66.1l3.4 4.2\" opacity=\"1.0\"/><path d=\"M187.9 66.1l0.9 5.3\" opacity=\"1.0\"/><path d=\"M187.9 66.1l-1.5 4.3\" opacity=\"1.0\"/><path d=\"M174.4 49.8L185 66.9\" opacity=\"1.0\"/><path d=\"M185 66.9l4.6 0\" opacity=\"1.0\"/><path d=\"M185 66.9l4.7 2.6\" opacity=\"1.0\"/><path d=\"M185 66.9l2.9 4.6\" opacity=\"1.0\"/><path d=\"M185 66.9l0.3 5.4\" opacity=\"1.0\"/><path d=\"M185 66.9l-2 4.1\" opacity=\"1.0\"/><path d=\"M173.5 50.2L180 68.9\" opacity=\"1.0\"/><path d=\"M180 68.9l4.5 1\" opacity=\"1.0\"/><path d=\"M180 68.9l4 3.6\" opacity=\"1.0\"/><path d=\"M180 68.9l1.8 5.1\" opacity=\"1.0\"/><path d=\"M180 68.9l-0.9 5.3\" opacity=\"1.0\"/><path d=\"M180 68.9l-2.9 3.6\" opacity=\"1.0\"/><path d=\"M172.9 50.4L176.8 69.7\" opacity=\"1.0\"/><path d=\"M176.8 69.7l4.3 1.6\" opacity=\"1.0\"/><path d=\"M176.8 69.7l3.5 4.1\" opacity=\"1.0\"/><path d=\"M176.8 69.7l1.1 5.3\" opacity=\"1.0\"/><path d=\"M176.8 69.7l-1.6 5.1\" opacity=\"1.0\"/><path d=\"M176.8 69.7l-3.3 3.2\" opacity=\"1.0\"/><path d=\"M172.1 50.5L172.8 71.8\" opacity=\"1.0\"/><path d=\"M172.8 71.8l4 2.3\" opacity=\"1.0\"/><path d=\"M172.8 71.8l2.8 4.6\" opacity=\"1.0\"/><path d=\"M172.8 71.8l0.2 5.4\" opacity=\"1.0\"/><path d=\"M172.8 71.8l-2.5 4.8\" opacity=\"1.0\"/><path d=\"M172.8 71.8l-3.8 2.6\" opacity=\"1.0\"/><path d=\"M171.1 50.4L167.1 69.9\" opacity=\"1.0\"/><path d=\"M167.1 69.9l3.3 3.2\" opacity=\"1.0\"/><path d=\"M167.1 69.9l1.6 5.2\" opacity=\"1.0\"/><path d=\"M167.1 69.9l-1.1 5.3\" opacity=\"1.0\"/><path d=\"M167.1 69.9l-3.5 4.1\" opacity=\"1.0\"/><path d=\"M167.1 69.9l-4.3 1.6\" opacity=\"1.0\"/><path d=\"M170.5 50.3L163.6 70.3\" opacity=\"1.0\"/><path d=\"M163.6 70.3l2.9 3.6\" opacity=\"1.0\"/><path d=\"M163.6 70.3l0.9 5.3\" opacity=\"1.0\"/><path d=\"M163.6 70.3l-1.8 5.1\" opacity=\"1.0\"/><path d=\"M163.6 70.3l-4 3.6\" opacity=\"1.0\"/><path d=\"M163.6 70.3l-4.5 1\" opacity=\"1.0\"/><path d=\"M169.7 49.9L159.1 68.1\" opacity=\"1.0\"/><path d=\"M159.1 68.1l2.1 4.1\" opacity=\"1.0\"/><path d=\"M159.1 68.1l-0.1 5.4\" opacity=\"1.0\"/><path d=\"M159.1 68.1l-2.7 4.7\" opacity=\"1.0\"/><path d=\"M159.1 68.1l-4.6 2.8\" opacity=\"1.0\"/><path d=\"M159.1 68.1l-4.6 0.1\" opacity=\"1.0\"/><path d=\"M169 49.4L155.9 64.2\" opacity=\"1.0\"/><path d=\"M155.9 64.2l1.3 4.4\" opacity=\"1.0\"/><path d=\"M155.9 64.2l-1.2 5.3\" opacity=\"1.0\"/><path d=\"M155.9 64.2l-3.6 4\" opacity=\"1.0\"/><path d=\"M155.9 64.2l-5.1 1.8\" opacity=\"1.0\"/><path d=\"M155.9 64.2l-4.5 -0.8\" opacity=\"1.0\"/><path d=\"M168.6 48.9L153.3 61.9\" opacity=\"1.0\"/><path d=\"M153.3 61.9l0.7 4.6\" opacity=\"1.0\"/><path d=\"M153.3 61.9l-1.9 5.1\" opacity=\"1.0\"/><path d=\"M153.3 61.9l-4.1 3.5\" opacity=\"1.0\"/><path d=\"M153.3 61.9l-5.3 1.1\" opacity=\"1.0\"/><path d=\"M153.3 61.9l-4.4 -1.4\" opacity=\"1.0\"/><path d=\"M168.1 48.3L152.1 57.6\" opacity=\"1.0\"/><path d=\"M152.1 57.6l-0.1 4.6\" opacity=\"1.0\"/><path d=\"M152.1 57.6l-2.8 4.6\" opacity=\"1.0\"/><path d=\"M152.1 57.6l-4.7 2.7\" opacity=\"1.0\"/><path d=\"M152.1 57.6l-5.4 0.1\" opacity=\"1.0\"/><path d=\"M152.1 57.6l-4.1 -2.1\" opacity=\"1.0\"/><path d=\"M167.8 47.6L148.3 55\" opacity=\"1.0\"/><path d=\"M148.3 55l-0.9 4.5\" opacity=\"1.0\"/><path d=\"M148.3 55l-3.5 4.1\" opacity=\"1.0\"/><path d=\"M148.3 55l-5 1.9\" opacity=\"1.0\"/><path d=\"M148.3 55l-5.3 -0.8\" opacity=\"1.0\"/><path d=\"M148.3 55l-3.7 -2.8\" opacity=\"1.0\"/><path d=\"M167.6 46.9L149.8 50.7\" opacity=\"1.0\"/><path d=\"M149.8 50.7l-1.6 4.3\" opacity=\"1.0\"/><path d=\"M149.8 50.7l-4.1 3.5\" opacity=\"1.0\"/><path d=\"M149.8 50.7l-5.3 1.1\" opacity=\"1.0\"/><path d=\"M149.8 50.7l-5.2 -1.6\" opacity=\"1.0\"/><path d=\"M149.8 50.7l-3.2 -3.3\" opacity=\"1.0\"/><path d=\"M167.5 46L148.5 45.8\" opacity=\"1.0\"/><path d=\"M148.5 45.8l-2.5 3.9\" opacity=\"1.0\"/><path d=\"M148.5 45.8l-4.7 2.6\" opacity=\"1.0\"/><path d=\"M148.5 45.8l-5.4 -0.1\" opacity=\"1.0\"/><path d=\"M148.5 45.8l-4.7 -2.7\" opacity=\"1.0\"/><path d=\"M148.5 45.8l-2.4 -3.9\" opacity=\"1.0\"/><path d=\"M167.6 45.2L148.2 41.7\" opacity=\"1.0\"/><path d=\"M148.2 41.7l-3.1 3.4\" opacity=\"1.0\"/><path d=\"M148.2 41.7l-5.1 1.7\" opacity=\"1.0\"/><path d=\"M148.2 41.7l-5.3 -1\" opacity=\"1.0\"/><path d=\"M148.2 41.7l-4.2 -3.4\" opacity=\"1.0\"/><path d=\"M148.2 41.7l-1.7 -4.3\" opacity=\"1.0\"/><path d=\"M167.8 44.5L147.5 37.4\" opacity=\"1.0\"/><path d=\"M147.5 37.4l-3.6 2.9\" opacity=\"1.0\"/><path d=\"M147.5 37.4l-5.3 0.9\" opacity=\"1.0\"/><path d=\"M147.5 37.4l-5.1 -1.8\" opacity=\"1.0\"/><path d=\"M147.5 37.4l-3.6 -4\" opacity=\"1.0\"/><path d=\"M147.5 37.4l-1 -4.5\" opacity=\"1.0\"/><path d=\"M168 43.8L151 34.5\" opacity=\"1.0\"/><path d=\"M151 34.5l-4 2.3\" opacity=\"1.0\"/><path d=\"M151 34.5l-5.4 0\" opacity=\"1.0\"/><path d=\"M151 34.5l-4.7 -2.6\" opacity=\"1.0\"/><path d=\"M151 34.5l-2.9 -4.6\" opacity=\"1.0\"/><path d=\"M151 34.5l-0.3 -4.6\" opacity=\"1.0\"/><path d=\"M168.5 43.2L152.7 30.6\" opacity=\"1.0\"/><path d=\"M152.7 30.6l-4.3 1.5\" opacity=\"1.0\"/><path d=\"M152.7 30.6l-5.3 -0.9\" opacity=\"1.0\"/><path d=\"M152.7 30.6l-4.2 -3.4\" opacity=\"1.0\"/><path d=\"M152.7 30.6l-2.1 -5\" opacity=\"1.0\"/><path d=\"M152.7 30.6l0.5 -4.6\" opacity=\"1.0\"/><path d=\"M169 42.6L156.4 28.1\" opacity=\"1.0\"/><path d=\"M156.4 28.1l-4.5 0.7\" opacity=\"1.0\"/><path d=\"M156.4 28.1l-5.1 -1.8\" opacity=\"1.0\"/><path d=\"M156.4 28.1l-3.5 -4.1\" opacity=\"1.0\"/><path d=\"M156.4 28.1l-1.1 -5.3\" opacity=\"1.0\"/><path d=\"M156.4 28.1l1.3 -4.4\" opacity=\"1.0\"/><path d=\"M169.8 42.1L160.6 25.3\" opacity=\"1.0\"/><path d=\"M160.6 25.3l-4.6 -0.3\" opacity=\"1.0\"/><path d=\"M160.6 25.3l-4.6 -2.9\" opacity=\"1.0\"/><path d=\"M160.6 25.3l-2.6 -4.7\" opacity=\"1.0\"/><path d=\"M160.6 25.3l0 -5.4\" opacity=\"1.0\"/><path d=\"M160.6 25.3l2.2 -4\" opacity=\"1.0\"/><path d=\"M170.5 41.8L163.3 21.8\" opacity=\"1.0\"/><path d=\"M163.3 21.8l-4.5 -1\" opacity=\"1.0\"/><path d=\"M163.3 21.8l-4.1 -3.6\" opacity=\"1.0\"/><path d=\"M163.3 21.8l-1.8 -5.1\" opacity=\"1.0\"/><path d=\"M163.3 21.8l0.9 -5.3\" opacity=\"1.0\"/><path d=\"M163.3 21.8l2.8 -3.6\" opacity=\"1.0\"/><path d=\"M171.1 41.6L167.3 23.8\" opacity=\"1.0\"/><path d=\"M167.3 23.8l-4.3 -1.6\" opacity=\"1.0\"/><path d=\"M167.3 23.8l-3.5 -4.1\" opacity=\"1.0\"/><path d=\"M167.3 23.8l-1.1 -5.3\" opacity=\"1.0\"/><path d=\"M167.3 23.8l1.6 -5.2\" opacity=\"1.0\"/><path d=\"M167.3 23.8l3.3 -3.2\" opacity=\"1.0\"/><circle class=\"m-dot\" cx=\"196\" cy=\"31.3\" r=\"1.1\" opacity=\"0.85\"/><path d=\"M196 31.3L206.7 28.6\" opacity=\"0.85\"/><path d=\"M206.7 28.6l1.4 -4.4\" opacity=\"0.85\"/><path d=\"M206.7 28.6l3.9 -3.7\" opacity=\"0.85\"/><path d=\"M206.7 28.6l5.2 -1.3\" opacity=\"0.85\"/><path d=\"M206.7 28.6l5.2 1.4\" opacity=\"0.85\"/><path d=\"M206.7 28.6l3.3 3.2\" opacity=\"0.85\"/><circle class=\"m-dot\" cx=\"212.7\" cy=\"25.8\" r=\"1.1\" opacity=\"0.7\"/><path d=\"M212.7 25.8L223.6 27.3\" opacity=\"0.7\"/><path d=\"M223.6 27.3l2.9 -3.5\" opacity=\"0.7\"/><path d=\"M223.6 27.3l5 -2\" opacity=\"0.7\"/><path d=\"M223.6 27.3l5.3 0.7\" opacity=\"0.7\"/><path d=\"M223.6 27.3l4.3 3.2\" opacity=\"0.7\"/><path d=\"M223.6 27.3l1.9 4.2\" opacity=\"0.7\"/><circle class=\"m-dot\" cx=\"224.9\" cy=\"20.2\" r=\"1.1\" opacity=\"0.55\"/><path d=\"M224.9 20.2L233.2 13\" opacity=\"0.55\"/><path d=\"M233.2 13l-0.7 -4.5\" opacity=\"0.55\"/><path d=\"M233.2 13l1.9 -5.1\" opacity=\"0.55\"/><path d=\"M233.2 13l4.1 -3.5\" opacity=\"0.55\"/><path d=\"M233.2 13l5.3 -1.1\" opacity=\"0.55\"/><path d=\"M233.2 13l4.4 1.4\" opacity=\"0.55\"/><circle class=\"m-dot\" cx=\"239.2\" cy=\"18.3\" r=\"1.1\" opacity=\"0.4\"/><path d=\"M239.2 18.3L249.5 22.2\" opacity=\"0.4\"/><path d=\"M249.5 22.2l3.7 -2.8\" opacity=\"0.4\"/><path d=\"M249.5 22.2l5.3 -0.8\" opacity=\"0.4\"/><path d=\"M249.5 22.2l5.1 1.9\" opacity=\"0.4\"/><path d=\"M249.5 22.2l3.5 4.1\" opacity=\"0.4\"/><path d=\"M249.5 22.2l0.9 4.5\" opacity=\"0.4\"/></g><circle class=\"m-dot\" cx=\"172\" cy=\"46\" r=\"3.4\"/>", "koerper": "<path class=\"m-line\" d=\"M84 118C104 80 140 42 186 36L186 36L186.9 36.1L187.8 36.3L188.6 36.5L189.4 36.9L190.2 37.2L190.9 37.7L191.5 38.2L192.1 38.7L192.6 39.3L193.1 39.9L193.5 40.6L193.8 41.2L194.1 41.9L194.3 42.6L194.5 43.3L194.5 44L194.6 44.7L194.5 45.3L194.4 46L194.2 46.6L194 47.2L193.8 47.8L193.5 48.3L193.1 48.8L192.7 49.2L192.3 49.7L191.9 50L191.4 50.3L190.9 50.6L190.4 50.8L189.9 51L189.4 51.1L188.9 51.2L188.4 51.2L187.9 51.2L187.5 51.1L187 51L186.5 50.9L186.1 50.7L185.7 50.5L185.3 50.3L185 50L184.7 49.7L184.4 49.4L184.2 49.1L184 48.7L183.8 48.4L183.6 48L183.5 47.6L183.5 47.3L183.4 46.9L183.4 46.5L183.5 46.2L183.5 45.8L183.6 45.5L183.7 45.2L183.9 44.9L184 44.6L184.2 44.4L184.4 44.1L184.6 43.9L184.9 43.7L185.1 43.5L185.4 43.4L185.6 43.3L185.9 43.2L186.2 43.1L186.4 43.1L186.7 43.1L187 43.1L187.2 43.1L187.5 43.2L187.7 43.3L187.9 43.4L188.2 43.5L188.3 43.6L188.5 43.7L188.7 43.9L188.8 44.1L189 44.2L189.1 44.4L189.2 44.6L189.2 44.8L189.3 45L189.3 45.2L189.4 45.4L189.4 45.6L189.3 45.8L189.3 46L189.3 46.1L189.2 46.3L189.1 46.5L189 46.6L188.9 46.8L188.8 46.9L188.7 47L188.6 47.1L188.4 47.2L188.3 47.3L188.2 47.3L188 47.4L187.9 47.4L187.7 47.4L187.6 47.4L187.5 47.4L187.3 47.4L187.2 47.4L187.1 47.3L186.9 47.3L186.8 47.2L186.7 47.1L186.6 47.1L186.5 47L186.5 46.9L186.4 46.8L186.3 46.7L186.3 46.6L186.2 46.5L186.2 46.4\" stroke-width=\"1.3\"/><g class=\"m-leaf\"><path d=\"M90.5 106.6Q103.1 115.3 116.7 108.3Q104.1 99.6 90.5 106.6Z\"/><path d=\"M90.5 106.6Q90.6 91.3 77.2 84Q77 99.3 90.5 106.6Z\"/><path d=\"M95.2 99.3Q106.7 108 119.8 102Q108.3 93.3 95.2 99.3Z\"/><path d=\"M95.2 99.3Q95.9 84.9 83.6 77.5Q82.8 91.9 95.2 99.3Z\"/><path d=\"M100.4 92Q110.8 100.6 123.4 95.5Q113 86.8 100.4 92Z\"/><path d=\"M100.4 92Q101.8 78.5 90.5 71Q89.2 84.4 100.4 92Z\"/><path d=\"M106.2 84.6Q115.5 93.1 127.4 88.9Q118.1 80.4 106.2 84.6Z\"/><path d=\"M106.2 84.6Q108.1 72.1 98 64.6Q96.1 77 106.2 84.6Z\"/><path d=\"M112.6 77.2Q120.8 85.6 131.9 82.3Q123.8 74 112.6 77.2Z\"/><path d=\"M112.6 77.2Q115 65.9 106.1 58.4Q103.7 69.8 112.6 77.2Z\"/><path d=\"M119.7 70.1Q126.6 78.1 137 75.8Q130 67.7 119.7 70.1Z\"/><path d=\"M119.7 70.1Q122.5 59.8 114.7 52.6Q112 62.8 119.7 70.1Z\"/><path d=\"M127.4 63.2Q133.1 70.8 142.6 69.3Q136.8 61.7 127.4 63.2Z\"/><path d=\"M127.4 63.2Q130.5 54.1 124 47.1Q120.9 56.2 127.4 63.2Z\"/><path d=\"M135.8 56.7Q140.3 63.8 148.8 63.1Q144.2 56 135.8 56.7Z\"/><path d=\"M135.8 56.7Q139.1 48.9 133.8 42.3Q130.5 50.1 135.8 56.7Z\"/><path d=\"M144.9 50.7Q148.3 57.1 155.6 57.1Q152.2 50.7 144.9 50.7Z\"/><path d=\"M144.9 50.7Q148.3 44.2 144.2 38.2Q140.8 44.6 144.9 50.7Z\"/><path d=\"M154.7 45.4Q157.1 51 163.1 51.6Q160.8 46 154.7 45.4Z\"/><path d=\"M154.7 45.4Q158.1 40.3 155.2 35Q151.8 40.1 154.7 45.4Z\"/><path d=\"M165.4 41Q166.7 45.5 171.4 46.5Q170 41.9 165.4 41Z\"/><path d=\"M165.4 41Q168.4 37.3 166.6 32.9Q163.6 36.6 165.4 41Z\"/></g>", "schlaf": "<path class=\"m-fill-moon\" d=\"M214 17L214.7 17L215.4 17.1L216 17.2L216.7 17.3L217.4 17.4L218 17.6L218.7 17.9L219.3 18.1L219.9 18.4L220.5 18.7L221.1 19.1L221.6 19.5L222.2 19.9L222.7 20.3L223.2 20.8L223.7 21.3L224.1 21.8L224.5 22.4L224.9 22.9L225.3 23.5L225.6 24.1L225.9 24.7L226.1 25.3L226.4 26L226.6 26.6L226.7 27.3L226.8 28L226.9 28.6L227 29.3L227 30L227 30.7L226.9 31.4L226.8 32L226.7 32.7L226.6 33.4L226.4 34L226.1 34.7L225.9 35.3L225.6 35.9L225.3 36.5L224.9 37.1L224.5 37.6L224.1 38.2L223.7 38.7L223.2 39.2L222.7 39.7L222.2 40.1L221.6 40.5L221.1 40.9L220.5 41.3L219.9 41.6L219.3 41.9L218.7 42.1L218 42.4L217.4 42.6L216.7 42.7L216 42.8L215.4 42.9L214.7 43L214 43L213.3 43L212.6 42.9L212 42.8L211.3 42.7L210.6 42.6L210 42.4L209.3 42.1L208.7 41.9L208.1 41.6L207.5 41.3L206.9 40.9L206.4 40.5L205.8 40.1L205.3 39.7L204.8 39.2L204.3 38.7L203.9 38.2L203.5 37.6L203.4 37.2L203.9 37.4L204.5 37.6L205.1 37.7L205.7 37.9L206.3 37.9L206.9 38L207.5 38L208.1 38L208.7 37.9L209.3 37.9L209.9 37.7L210.5 37.6L211.1 37.4L211.6 37.2L212.2 37L212.7 36.7L213.2 36.5L213.8 36.1L214.3 35.8L214.7 35.4L215.2 35L215.6 34.6L216 34.2L216.4 33.7L216.8 33.3L217.1 32.8L217.5 32.2L217.7 31.7L218 31.2L218.2 30.6L218.4 30.1L218.6 29.5L218.7 28.9L218.9 28.3L218.9 27.7L219 27.1L219 26.5L219 25.9L218.9 25.3L218.9 24.7L218.7 24.1L218.6 23.5L218.4 22.9L218.2 22.4L218 21.8L217.7 21.3L217.5 20.8L217.1 20.2L216.8 19.7L216.4 19.3L216 18.8L215.6 18.4L215.2 18L214.7 17.6L214.3 17.2Z\"/><circle class=\"m-dot\" cx=\"186\" cy=\"18\" r=\"1.1\" opacity=\"0.7\"/><circle class=\"m-dot\" cx=\"238\" cy=\"54\" r=\"0.9\" opacity=\"0.7\"/><circle class=\"m-dot\" cx=\"196\" cy=\"52\" r=\"0.7\" opacity=\"0.7\"/><path class=\"m-line\" d=\"M118 112Q126 63 150 14\" stroke-width=\"1.2\"/><g class=\"m-leaf\"><ellipse cx=\"132.8\" cy=\"59.6\" rx=\"3.2\" ry=\"1.8\" transform=\"rotate(-33.6 132.8 59.6)\"/><ellipse cx=\"129.8\" cy=\"58.6\" rx=\"3.2\" ry=\"1.8\" transform=\"rotate(-109.6 129.8 58.6)\"/><ellipse cx=\"134.7\" cy=\"53.8\" rx=\"3\" ry=\"1.7\" transform=\"rotate(-32.6 134.7 53.8)\"/><ellipse cx=\"131.9\" cy=\"52.8\" rx=\"3\" ry=\"1.7\" transform=\"rotate(-108.6 131.9 52.8)\"/><ellipse cx=\"136.7\" cy=\"48.1\" rx=\"2.8\" ry=\"1.5\" transform=\"rotate(-31.6 136.7 48.1)\"/><ellipse cx=\"134.1\" cy=\"47.1\" rx=\"2.8\" ry=\"1.5\" transform=\"rotate(-107.6 134.1 47.1)\"/><ellipse cx=\"138.9\" cy=\"42.3\" rx=\"2.6\" ry=\"1.4\" transform=\"rotate(-30.6 138.9 42.3)\"/><ellipse cx=\"136.4\" cy=\"41.4\" rx=\"2.6\" ry=\"1.4\" transform=\"rotate(-106.6 136.4 41.4)\"/><ellipse cx=\"141.1\" cy=\"36.6\" rx=\"2.4\" ry=\"1.3\" transform=\"rotate(-29.6 141.1 36.6)\"/><ellipse cx=\"138.9\" cy=\"35.6\" rx=\"2.4\" ry=\"1.3\" transform=\"rotate(-105.6 138.9 35.6)\"/><ellipse cx=\"143.4\" cy=\"30.8\" rx=\"2.2\" ry=\"1.2\" transform=\"rotate(-28.7 143.4 30.8)\"/><ellipse cx=\"141.4\" cy=\"29.9\" rx=\"2.2\" ry=\"1.2\" transform=\"rotate(-104.7 141.4 29.9)\"/><ellipse cx=\"145.9\" cy=\"25\" rx=\"2\" ry=\"1.1\" transform=\"rotate(-27.7 145.9 25)\"/><ellipse cx=\"144.1\" cy=\"24.2\" rx=\"2\" ry=\"1.1\" transform=\"rotate(-103.7 144.1 24.2)\"/><ellipse cx=\"148.5\" cy=\"19.2\" rx=\"1.8\" ry=\"1\" transform=\"rotate(-26.8 148.5 19.2)\"/><ellipse cx=\"146.9\" cy=\"18.5\" rx=\"1.8\" ry=\"1\" transform=\"rotate(-102.8 146.9 18.5)\"/><ellipse cx=\"151.2\" cy=\"13.4\" rx=\"1.6\" ry=\"0.9\" transform=\"rotate(-25.9 151.2 13.4)\"/><ellipse cx=\"149.7\" cy=\"12.7\" rx=\"1.6\" ry=\"0.9\" transform=\"rotate(-101.9 149.7 12.7)\"/><ellipse cx=\"150.7\" cy=\"12.6\" rx=\"2.4\" ry=\"1.5\" transform=\"rotate(-63.9 150.7 12.6)\"/></g><path class=\"m-line\" d=\"M112 112Q96 71 112 30\" stroke-width=\"1.2\"/><g class=\"m-leaf\"><ellipse cx=\"105.7\" cy=\"67.4\" rx=\"3.2\" ry=\"1.8\" transform=\"rotate(-49.1 105.7 67.4)\"/><ellipse cx=\"102.4\" cy=\"67.3\" rx=\"3.2\" ry=\"1.8\" transform=\"rotate(-129.1 102.4 67.3)\"/><ellipse cx=\"105.9\" cy=\"62\" rx=\"3\" ry=\"1.6\" transform=\"rotate(-46 105.9 62)\"/><ellipse cx=\"102.8\" cy=\"61.8\" rx=\"3\" ry=\"1.6\" transform=\"rotate(-126 102.8 61.8)\"/><ellipse cx=\"106.4\" cy=\"56.6\" rx=\"2.8\" ry=\"1.5\" transform=\"rotate(-43 106.4 56.6)\"/><ellipse cx=\"103.6\" cy=\"56.2\" rx=\"2.8\" ry=\"1.5\" transform=\"rotate(-123 103.6 56.2)\"/><ellipse cx=\"107.2\" cy=\"51.2\" rx=\"2.5\" ry=\"1.4\" transform=\"rotate(-40 107.2 51.2)\"/><ellipse cx=\"104.6\" cy=\"50.7\" rx=\"2.5\" ry=\"1.4\" transform=\"rotate(-120 104.6 50.7)\"/><ellipse cx=\"108.3\" cy=\"45.7\" rx=\"2.3\" ry=\"1.3\" transform=\"rotate(-37.1 108.3 45.7)\"/><ellipse cx=\"105.9\" cy=\"45.2\" rx=\"2.3\" ry=\"1.3\" transform=\"rotate(-117.1 105.9 45.2)\"/><ellipse cx=\"109.6\" cy=\"40.3\" rx=\"2.1\" ry=\"1.1\" transform=\"rotate(-34.2 109.6 40.3)\"/><ellipse cx=\"107.5\" cy=\"39.7\" rx=\"2.1\" ry=\"1.1\" transform=\"rotate(-114.2 107.5 39.7)\"/><ellipse cx=\"111.2\" cy=\"34.8\" rx=\"1.8\" ry=\"1\" transform=\"rotate(-31.4 111.2 34.8)\"/><ellipse cx=\"109.4\" cy=\"34.2\" rx=\"1.8\" ry=\"1\" transform=\"rotate(-111.4 109.4 34.2)\"/><ellipse cx=\"113.1\" cy=\"29.4\" rx=\"1.6\" ry=\"0.9\" transform=\"rotate(-28.7 113.1 29.4)\"/><ellipse cx=\"111.6\" cy=\"28.8\" rx=\"1.6\" ry=\"0.9\" transform=\"rotate(-108.7 111.6 28.8)\"/><ellipse cx=\"112.6\" cy=\"28.5\" rx=\"2.4\" ry=\"1.5\" transform=\"rotate(-68.7 112.6 28.5)\"/></g><path class=\"m-line\" d=\"M124 112Q154 76 176 40\" stroke-width=\"1.2\"/><g class=\"m-leaf\"><ellipse cx=\"155.5\" cy=\"73.7\" rx=\"3.2\" ry=\"1.8\" transform=\"rotate(-18.3 155.5 73.7)\"/><ellipse cx=\"153\" cy=\"72\" rx=\"3.2\" ry=\"1.8\" transform=\"rotate(-90.3 153 72)\"/><ellipse cx=\"159.4\" cy=\"68\" rx=\"3\" ry=\"1.6\" transform=\"rotate(-19 159.4 68)\"/><ellipse cx=\"157.1\" cy=\"66.4\" rx=\"3\" ry=\"1.6\" transform=\"rotate(-91 157.1 66.4)\"/><ellipse cx=\"163.1\" cy=\"62.3\" rx=\"2.7\" ry=\"1.5\" transform=\"rotate(-19.7 163.1 62.3)\"/><ellipse cx=\"161\" cy=\"60.9\" rx=\"2.7\" ry=\"1.5\" transform=\"rotate(-91.7 161 60.9)\"/><ellipse cx=\"166.8\" cy=\"56.6\" rx=\"2.4\" ry=\"1.3\" transform=\"rotate(-20.4 166.8 56.6)\"/><ellipse cx=\"164.9\" cy=\"55.3\" rx=\"2.4\" ry=\"1.3\" transform=\"rotate(-92.4 164.9 55.3)\"/><ellipse cx=\"170.4\" cy=\"50.9\" rx=\"2.1\" ry=\"1.2\" transform=\"rotate(-21.1 170.4 50.9)\"/><ellipse cx=\"168.7\" cy=\"49.8\" rx=\"2.1\" ry=\"1.2\" transform=\"rotate(-93.1 168.7 49.8)\"/><ellipse cx=\"173.8\" cy=\"45.2\" rx=\"1.9\" ry=\"1\" transform=\"rotate(-21.8 173.8 45.2)\"/><ellipse cx=\"172.3\" cy=\"44.2\" rx=\"1.9\" ry=\"1\" transform=\"rotate(-93.8 172.3 44.2)\"/><ellipse cx=\"177.2\" cy=\"39.5\" rx=\"1.6\" ry=\"0.9\" transform=\"rotate(-22.6 177.2 39.5)\"/><ellipse cx=\"175.9\" cy=\"38.7\" rx=\"1.6\" ry=\"0.9\" transform=\"rotate(-94.6 175.9 38.7)\"/><ellipse cx=\"176.8\" cy=\"38.6\" rx=\"2.4\" ry=\"1.5\" transform=\"rotate(-58.6 176.8 38.6)\"/></g><path class=\"m-fill\" d=\"M117 100C104 90 94 88 84 80C96 94 106 98 117 100Z\"/><path class=\"m-fill\" d=\"M121 98C134 90 142 90 152 84C142 96 132 98 121 98Z\"/>"};
 const G_GONG = 1, G_LEAD = 7, G_MICRO = 1.8, G_TAIL = 4; // Sekunden
+/* Hintergrundmusik je Meditation: nahtlose Schleife (tools/make_music_loop.py) */
+const MUSIC = {
+  atem:    { file: "audio/music/atem.mp3",    pad: 1, loop: 135 },
+  koerper: { file: "audio/music/koerper.mp3", pad: 1, loop: 135 },
+  schlaf:  { file: "audio/music/schlaf.mp3",  pad: 1, loop: 135 },
+};
 
 const medById = (id) => GUIDED.meditations.find(m => m.id === id);
 const voiceById = (id) => GUIDED.voices.find(v => v.id === id);
@@ -1198,13 +1272,26 @@ const Guided = {
     }
     return this.raw.get(url);
   },
-  prefetch(medId, v) { if (medId) this.fetchRaw(this.url(medId, v)).catch(() => {}); },
+  prefetch(medId, v) {
+    if (!medId) return;
+    this.fetchRaw(this.url(medId, v)).catch(() => {});
+    if (settings.music && MUSIC[medId]) fetch(MUSIC[medId].file).catch(() => {}); // landet im Offline-Cache
+  },
   async buffer(ctx, medId, v) {
     const url = this.url(medId, v);
     if (this.decoded && this.decoded.url === url) return this.decoded.buf;
     const ab = await this.fetchRaw(url);
     const buf = await decodeAudio(ctx, ab.slice(0));
     this.decoded = { url, buf };
+    return buf;
+  },
+  musicBuf: null,
+  async music(ctx, medId) {
+    const m = MUSIC[medId]; if (!m) return null;
+    if (this.musicBuf && this.musicBuf.url === m.file) return this.musicBuf.buf;
+    const r = await fetch(m.file); if (!r.ok) throw new Error("HTTP " + r.status);
+    const buf = await decodeAudio(ctx, await r.arrayBuffer());
+    this.musicBuf = { url: m.file, buf };
     return buf;
   },
   voice(ctx, id) {
@@ -1226,8 +1313,8 @@ const ARRIVE = 60;
 const store = {
   key: "stille.settings.v1",
   load() {
-    const d = { minutes: 20, bowl: "tibet", gongVol: 80, oceanVol: 60, theme: "system",
-                guided: null, voice: "elias", voiceVol: 85 };
+    const d = { minutes: 20, bowl: "tibet", gongVol: 55, oceanVol: 60, theme: "system",
+                guided: null, voice: "elias", voiceVol: 85, music: true, musicVol: 50 };
     try { return Object.assign(d, JSON.parse(localStorage.getItem(this.key) || "{}")); } catch (e) { return d; }
   },
   save(s) { try { localStorage.setItem(this.key, JSON.stringify(s)); } catch (e) {} },
@@ -1237,6 +1324,10 @@ if (!DURATIONS.includes(settings.minutes)) settings.minutes = 20;
 if (!BOWLS.some(b => b.id === settings.bowl)) settings.bowl = "tibet";
 if (settings.guided && !medById(settings.guided)) settings.guided = null;
 if (!voiceById(settings.voice)) settings.voice = GUIDED.voices[0].id;
+if (!settings.gongV2) { // alte Grundeinstellung 80 % war zu laut → einmalig auf 55 %, falls nie verändert
+  if (settings.gongVol === 80) settings.gongVol = 55;
+  settings.gongV2 = true; store.save(settings);
+}
 
 /* =========================================================
    UI
@@ -1263,7 +1354,7 @@ function renderIdle() {
     $("gpArt").className = "gp-art art-" + med.id;
     $("gpArt").innerHTML = motifSvg(med.id, true);
     $("gpTitle").textContent = med.title;
-    $("gpSub").textContent = `${v.name} · ${min} Min.`;
+    $("gpSub").textContent = `${v.name} · ${min} Min.${settings.music ? " · mit Musik" : ""}`;
   } else {
     elSub.textContent = `${settings.minutes} Min. + 1 Min. Ankommen`;
     bowlBtn.setAttribute("aria-label", `Meditation beginnen, ${settings.minutes} Minuten`);
@@ -1353,11 +1444,16 @@ async function start() {
       hint.textContent = "Die Meditation konnte nicht geladen werden. Bitte mit Internet erneut versuchen.";
       return;
     }
+    let musicBuf = null;
+    if (settings.music && MUSIC[med.id]) {
+      try { musicBuf = await Guided.music(Sound.ctx, med.id); } catch (e) { musicBuf = null; } // ohne Musik weiter
+    }
     starting = false;
     const plan = guidedPlan(med, settings.voice);
     times = Sound.scheduleGuided({
       buf, plan, sleep: !!med.sleep, bowl: settings.bowl, gongVol: settings.gongVol,
       oceanVol: settings.oceanVol, voiceVol: settings.voiceVol,
+      musicBuf, music: MUSIC[med.id], musicVol: settings.musicVol,
     });
     planned = Math.round(plan.tEnd / 60);
     title = `${med.title} · ${voiceById(settings.voice).name}`;
@@ -1543,6 +1639,7 @@ function bindSlider(id, key, onRelease) {
   el.addEventListener("change", () => { store.save(settings); onRelease(+el.value); });
 }
 bindSlider("volVoice", "voiceVol", (v) => Sound.previewVoice(settings.voice, v));
+bindSlider("volMusic", "musicVol", (v) => Sound.previewMusic(settings.guided || GUIDED.meditations[0].id, v));
 bindSlider("volGong", "gongVol", (v) => Sound.previewBowl(settings.bowl, v));
 bindSlider("volOcean", "oceanVol", (v) => Sound.previewOcean(v));
 
@@ -1671,6 +1768,7 @@ function buildGuided() {
     ul.append(li);
   }
   $("medNone").setAttribute("aria-checked", String(!settings.guided));
+  $("musicToggle").setAttribute("aria-checked", String(!!settings.music));
   const vl = $("voiceList"); vl.innerHTML = "";
   for (const v of GUIDED.voices) {
     const li = document.createElement("li");
@@ -1707,6 +1805,12 @@ $("voiceList").addEventListener("click", (e) => {
   if (!session) renderIdle();
 });
 function openGuided() { buildGuided(); gdlg.querySelector(".sheet-body").scrollTop = 0; gdlg.showModal(); }
+$("musicToggle").addEventListener("click", () => {
+  settings.music = !settings.music; store.save(settings);
+  $("musicToggle").setAttribute("aria-checked", String(settings.music));
+  if (settings.music) Guided.prefetch(settings.guided, settings.voice);
+  if (!session) renderIdle();
+});
 function closeGuided() { Sound.ctx && Sound.stopPreview(); closeSheet(gdlg); }
 $("openGuided").addEventListener("click", openGuided);
 $("guidedOpen").addEventListener("click", openGuided);

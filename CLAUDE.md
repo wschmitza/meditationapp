@@ -25,6 +25,17 @@
   Einschlafmeditation (`"schlaf": true` im Skript → `sleep` im Manifest, Tempo 0,86): kein Schlussgong,
   Rauschen bleibt leise (45 %) und verebbt; `Veil` legt nach 20 s ein fast schwarzes Overlay über alles
   (Tippen hellt 8 s auf), bleibt nach dem Ende dunkel bis zur Auto-Sperre.
+  Hintergrundmusik (ElevenLabs Music, je Meditation eigenes Stück, `audio/music/<med>.mp3`): nahtlose
+  135-s-Schleife mit 1 s Polster vorn/hinten (`tools/make_music_loop.py`, Quellen: 3-Min.-Stücke,
+  Mittelteil 15–160 s, 10 s Überblendung); App spielt `loopStart = pad`, `loopEnd = pad + loop` (`MUSIC`).
+  Schalter im Sheet (`settings.music`, Standard an), Regler „Hintergrundmusik“ (`musicVol`, 50 %,
+  Pegel = 0,5 × vol()). Einsatz erst nach dem Gong: `tIn = Gong + 0,7 × Schalendauer + 2 s`, 12 s
+  Einblenden; normal ab Schlussabschnitt bis kurz vor dem Schlussgong ausblenden, Schlaf: verebbt mit Rauschen.
+  Musik-Prompts: ruhige Ambient-Pads ohne Drums/Melodie/Gesang (Atem D-Dur luftig, Körper F-Dur erdig,
+  Schlaf As-Dur sehr leise). Nutzer fand eigene Synthese-Fläche „gruselig/dystopisch“ → nicht verwenden.
+- Gong: Nachklang gekürzt (`BOWL_DECAY` 0,55, Länge 0,6 × `dur`, 3 s Ausblendung) und Grundeinstellung
+  55 % statt 80 % (einmalige Umstellung alter Werte von 80 über `settings.gongV2`). Die macOS-App
+  (`macos/Synth.swift`) hat diese Änderungen noch NICHT.
 - Verlauf (Knopf links neben den Einstellungen, eigenes Sheet): bewusst schlicht, ohne Serien oder Abzeichen.
   `localStorage` „stille.history.v1“: `{id, start, planned, meditated (s nach dem 1. Gong), completed, note}`.
   Gespeichert wird bei Abschluss oder beim Stoppen, wenn ≥ 30 s nach dem ersten Gong meditiert wurde.
@@ -36,7 +47,7 @@
   `<input type="checkbox" switch>`; der echte Fingertipp legt ihn um (Haptik) und ruft `btn.click()` auf.
   Kein `label.click()` aus dem Code: zählt seit iOS 26.5 nicht mehr (WebKit-Bug 309082).
 - Einstellungen (Sheet, nach unten wischen von überall schließt es):
-  Darstellung System/Hell/Dunkel, 5 Klangschalen (Tibetisch 136 Hz, Himalaya 220 Hz, Zen 98 Hz,
+  Darstellung System/Hell/Dunkel, Lautstärken Stimme/Musik/Gong/Meer, 5 Klangschalen (Tibetisch 136 Hz, Himalaya 220 Hz, Zen 98 Hz,
   Kristall 261,6 Hz, Japanische Rin 587 Hz) mit Probehören, Lautstärke Gong und Meeresrauschen.
 - Klänge werden synthetisiert, keine Audiodateien: `renderBowl()` (additive Synthese, inharmonische
   Teiltöne, je zwei verstimmte Sinus für Schwebung, Klöppel-Rauschen) und `renderOcean()`
@@ -66,3 +77,12 @@ Entschieden: native SwiftUI-App (nicht Tauri). Die PWA bleibt unverändert.
 
 ## Arbeitsweise mit dem Nutzer
 - Antworten auf Deutsch, strukturiert, direkt; Quellen am Ende verlinken.
+
+## Stand der letzten Sitzung (17.12.2026) – mögliche nächste Schritte
+- Nutzer hat geführte Meditationen, Einschlafmeditation und Musik gewünscht und (bis auf die Musik,
+  die zuletzt eingebaut wurde) auf dem iPhone abgenommen. Rückmeldung zur Musik/kürzerem Gong steht aus.
+- ElevenLabs: Starter-Abo, Schlüssel als Netzwerk-Secret für api.elevenlabs.io in der Cloud-Umgebung
+  „Standard“ (Header xi-api-key). Max. 2 gleichzeitige Anfragen. Verbrauch zuletzt ca. 13.000 von 40.000
+  (Musik ~750 Credits/Min., Zähler bucht Musik verzögert). Stimm-IDs stehen in `tools/build_guided.py`.
+- Offen/Ideen: macOS-App auf Gong-Änderungen und ggf. geführte Meditationen nachziehen; weitere
+  Meditationen (z. B. Metta, 5-Min.-Pause); Musik optional auch im stillen Timer.

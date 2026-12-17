@@ -17,7 +17,9 @@ zeigt die Auswahl dann als kleine Leiste; das × führt zurück zum stillen Time
   wird nach 20 Sekunden fast schwarz (Tippen hellt kurz auf), das Meeresrauschen verebbt am Ende
 - Vier Stimmen: Elias, Thomas, Lana, Kathy – mit Hörprobe
 - Ablauf: Gong → Anleitung mit langen Stille-Pausen → Meeresrauschen zum Schluss → Gong
-- Die Stimmen sind **KI-generiert** (ElevenLabs). Jede Meditation wird beim ersten Start
+- Optional leise **Hintergrundmusik**, je Meditation ein eigenes Stück (ElevenLabs Music); setzt erst
+  nach dem ersten Gong ein und tritt zum Schluss zurück; ein- und ausschaltbar
+- Stimmen und Musik sind **KI-generiert** (ElevenLabs). Jede Meditation wird beim ersten Start
   geladen (etwa 2 MB) und ist danach offline verfügbar.
 
 ## Verlauf
@@ -29,7 +31,7 @@ zeigt die Auswahl dann als kleine Leiste; das × führt zurück zum stillen Time
 ## Einstellungen
 - Meditationsdauer (3–90 Min.) direkt auf dem Hauptscreen
 - Fünf Klangschalen: Tibetische Schale, Himalaya-Schale, Große Zen-Schale, Kristallschale, Japanische Rin
-- Getrennte Lautstärke für Stimme, Gong und Meeresrauschen
+- Getrennte Lautstärke für Stimme, Hintergrundmusik, Gong und Meeresrauschen
 
 Alle Klänge werden per Web Audio im Gerät erzeugt (additive Synthese mit inharmonischen
 Teiltönen und Schwebung; gefiltertes Rauschen mit Wellenhüllkurven). Audiodateien gibt
