@@ -241,7 +241,7 @@ main {
   touch-action: manipulation;
   -webkit-user-select: none; user-select: none;
 }
-.bowl:active { transform: scale(0.975); }
+.bowl:active, .bowl.pressed { transform: scale(0.975); }
 .bowl::after {               /* innere Mulde – die Schale */
   content: "";
   position: absolute; inset: 9%;
@@ -306,7 +306,15 @@ main {
   cursor: pointer;
   transition: transform 0.15s ease-out, opacity 0.15s ease-out;
 }
-.step-btn:active { transform: scale(0.92); }
+.step-btn:active, .step-btn.pressed { transform: scale(0.92); }
+.haptic-wrap { position: relative; display: inline-grid; }
+.haptic-hit {
+  position: absolute; inset: 0; z-index: 2;
+  border-radius: 50%;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
 .step-btn:disabled { opacity: 0.35; cursor: default; }
 .duration { min-width: 7.5em; text-align: center; }
 .duration-value {
@@ -997,33 +1005,57 @@ function endSession(keepAudio) {
 }
 
 /* ---------- Haptisches Feedback ----------
-   Android & Co.: Vibration API. iPhone: Safari kennt sie nicht; seit iOS 18 löst das
-   Umschalten eines <input type="checkbox" switch> das System-Haptik-Tippen aus.
-   Ein unsichtbarer Schalter wird daher bei jedem Druck mit umgelegt. Respektiert die
-   iOS-Einstellung „Systemhaptik“. */
+   Android & Co.: Vibration API.
+   iPhone: Safari kennt keine Vibration API. Haptik gibt es nur, wenn ein ECHTER Finger einen
+   <input type="checkbox" switch> umlegt – ein Klick aus dem Code zählt seit iOS 26.5 nicht mehr
+   (WebKit-Bug 309082). Deshalb liegt über jedem Knopf eine unsichtbare <label>-Tippfläche, die
+   mit einem versteckten Schalter verbunden ist: Der Fingertipp legt den Schalter um (Haptik) und
+   wird an den Knopf weitergereicht. Folgt der iOS-Einstellung „Systemhaptik“. */
 const Haptics = (() => {
-  let label = null;
-  const ensure = () => {
-    if (label) return label;
-    const wrap = document.createElement("div");
-    wrap.className = "visually-hidden"; wrap.setAttribute("aria-hidden", "true");
+  const canVibrate = typeof navigator.vibrate === "function";
+  const probe = document.createElement("input"); probe.type = "checkbox";
+  const useSwitch = !canVibrate && ("switch" in probe);
+  let n = 0;
+
+  function attach(btn, host) {
+    if (!useSwitch) return;
+    const id = "hapticSwitch" + (++n);
     const input = document.createElement("input");
-    input.type = "checkbox"; input.setAttribute("switch", ""); input.id = "hapticSwitch"; input.tabIndex = -1;
-    label = document.createElement("label"); label.htmlFor = "hapticSwitch";
-    wrap.append(input, label); document.body.append(wrap);
-    return label;
-  };
+    input.type = "checkbox"; input.setAttribute("switch", ""); input.id = id;
+    input.tabIndex = -1; input.setAttribute("aria-hidden", "true"); input.className = "visually-hidden";
+    const label = document.createElement("label");
+    label.htmlFor = id; label.className = "haptic-hit"; label.setAttribute("aria-hidden", "true");
+    if (btn.classList.contains("bowl")) label.classList.add("round");
+    host.append(input, label);
+
+    label.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (btn.disabled) { e.preventDefault(); return; } // kein Umschalten → keine Haptik
+      btn.click();                                     // Aktion des Knopfs ausführen
+    });
+    input.addEventListener("click", (e) => e.stopPropagation());
+    input.addEventListener("change", (e) => e.stopPropagation());
+    input.addEventListener("focus", () => { input.blur(); btn.focus({ preventScroll: true }); });
+
+    // sichtbarer Druckzustand des Knopfs, da der Finger auf der Tippfläche liegt
+    const press = (on) => btn.classList.toggle("pressed", on && !btn.disabled);
+    label.addEventListener("pointerdown", () => press(true));
+    ["pointerup", "pointercancel", "pointerleave"].forEach((t) => label.addEventListener(t, () => press(false)));
+  }
+
   return {
-    tap() {
-      if (typeof navigator.vibrate === "function") { navigator.vibrate(15); return; }
-      try {
-        const prev = document.activeElement;
-        ensure().click();
-        if (prev && prev.focus) prev.focus({ preventScroll: true }); // Fokus bleibt auf dem Knopf
-      } catch (e) {}
-    },
+    attach,
+    tap() { if (canVibrate) navigator.vibrate(15); }, // Android; iPhone läuft über attach()
   };
 })();
+
+Haptics.attach(bowlBtn, stage);
+for (const id of ["shorter", "longer"]) {
+  const btn = $(id), wrap = document.createElement("span");
+  wrap.className = "haptic-wrap";
+  btn.replaceWith(wrap); wrap.append(btn);
+  Haptics.attach(btn, wrap);
+}
 
 bowlBtn.addEventListener("click", () => {
   Haptics.tap();

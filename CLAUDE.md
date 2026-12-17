@@ -9,8 +9,10 @@
 - Großer runder Start/Stopp-Button („Beginnen“ / „Tippen zum Beenden“), Fortschrittsring.
 - Ablauf: 1 Min. „Ankommen“ → Gong → Meditation (3–90 Min., Stepper auf dem Hauptscreen)
   → letzte Minute schwillt Meeresrauschen an (kubische Kurve) → Gong → Rauschen klingt in ca. 20 s aus.
-- Haptisches Feedback beim Start/Stopp-Knopf und bei Plus/Minus (`Haptics.tap()`): `navigator.vibrate` wo vorhanden, auf dem iPhone
-  (iOS 18+) per unsichtbarem `<input type="checkbox" switch>`, dessen Umschalten die System-Haptik auslöst.
+- Haptisches Feedback bei Start/Stopp und Plus/Minus: `navigator.vibrate` wo vorhanden. iPhone: über jedem
+  Knopf liegt eine unsichtbare `<label class="haptic-hit">`, verbunden mit einem versteckten
+  `<input type="checkbox" switch>`; der echte Fingertipp legt ihn um (Haptik) und ruft `btn.click()` auf.
+  Kein `label.click()` aus dem Code: zählt seit iOS 26.5 nicht mehr (WebKit-Bug 309082).
 - Einstellungen (Sheet, nach unten wischen von überall schließt es):
   Darstellung System/Hell/Dunkel, 5 Klangschalen (Tibetisch 136 Hz, Himalaya 220 Hz, Zen 98 Hz,
   Kristall 261,6 Hz, Japanische Rin 587 Hz) mit Probehören, Lautstärke Gong und Meeresrauschen.
