@@ -41,6 +41,7 @@
   --sage: #059669;               /* Pro Max: Accent (Salbei) – nur Flächen/Ringe */
   --sage-text: #047857;          /* Salbei als Text, ≥ 4,5:1 */
   --track: rgba(124, 58, 237, 0.14);
+  --danger-text: #B91C1C;
 
   --aurora-1: rgba(124, 58, 237, 0.16);
   --aurora-2: rgba(5, 150, 105, 0.12);
@@ -82,6 +83,7 @@
     --sage: #34D399;
     --sage-text: #6EE7B7;
     --track: rgba(167, 139, 250, 0.16);
+    --danger-text: #FCA5A5;
 
     --aurora-1: rgba(124, 58, 237, 0.22);
     --aurora-2: rgba(5, 150, 105, 0.12);
@@ -108,6 +110,7 @@
     --sage: #34D399;
     --sage-text: #6EE7B7;
     --track: rgba(167, 139, 250, 0.16);
+    --danger-text: #FCA5A5;
 
     --aurora-1: rgba(124, 58, 237, 0.22);
     --aurora-2: rgba(5, 150, 105, 0.12);
@@ -478,6 +481,52 @@ input[type="range"]::-moz-range-thumb {
 .flow li + li { border-top: 0.5px solid var(--separator); }
 .flow .t { min-width: 5.5em; color: var(--label-2); font-variant-numeric: tabular-nums; }
 
+/* ---------- Verlauf ---------- */
+.toolbar-actions { display: flex; gap: 10px; }
+.note-btn {
+  min-height: 44px; padding: 0 18px;
+  border: 0; border-radius: 999px;
+  background: var(--fill-2); color: var(--accent-text);
+  font-size: var(--text-subhead); font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s ease-out;
+}
+.note-btn:active { transform: scale(0.96); }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.stat {
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 12px; border-radius: var(--radius-md);
+  background: var(--bg-cell);
+}
+.stat-value { font-family: var(--font-display); font-size: var(--text-title-3); font-variant-numeric: tabular-nums; }
+.stat-label { font-size: var(--text-footnote); color: var(--label-2); }
+.hist-row .row-sub { display: flex; align-items: center; gap: 6px; }
+.status-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; border: 1.5px solid var(--label-2); }
+.status-dot.done { background: var(--sage); border-color: var(--sage); }
+.hist-note { font-size: var(--text-subhead); color: var(--label); margin-top: 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.hist-row .chev { color: var(--label-2); transition: transform 0.2s ease; }
+.hist-row[aria-expanded="true"] .chev { transform: rotate(90deg); }
+.hist-row[aria-expanded="true"] .hist-note { display: none; }
+.hist-edit { padding: 0 16px 14px; }
+.hist-edit textarea {
+  width: 100%; min-height: 76px; resize: vertical;
+  padding: 10px 12px;
+  border: 0; border-radius: var(--radius-md);
+  background: var(--fill-2); color: var(--label);
+  font: 400 var(--text-body) / 1.35 var(--font);
+}
+.hist-edit textarea::placeholder { color: var(--label-2); }
+.hist-edit-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+.hist-edit-actions .saved { font-size: var(--text-footnote); color: var(--label-2); }
+.text-btn {
+  min-height: 44px; padding: 0 4px; border: 0; background: none; cursor: pointer;
+  font-size: var(--text-subhead);
+}
+.text-btn.danger, .row.danger .row-title { color: var(--danger-text); }
+.row.danger { justify-content: center; text-align: center; min-height: 48px; }
+.danger-list { margin-top: 24px; }
+.empty { text-align: center; color: var(--label-2); margin: 32px 16px 8px; font-size: var(--text-subhead); }
+
 /* Segmented Control (Darstellung) */
 .segmented {
   display: flex; width: 100%;
@@ -527,15 +576,22 @@ input[type="range"]::-moz-range-thumb {
   <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M10 8.5v7l5.5-3.5z"/></symbol>
   <symbol id="i-vol-low" viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/></symbol>
   <symbol id="i-vol-high" viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/><path d="M12 7.5V12l3 2"/></symbol>
   <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0 2 1 2 1"/><path d="M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0 2 1 2 1"/><path d="M2 7c2-2 4-2 6 0s4 2 6 0 4-2 6 0 2 1 2 1"/></symbol>
 </svg>
 
 <div class="app" id="app">
   <header class="toolbar">
     <h1 class="app-title">Stille</h1>
-    <button class="icon-btn" id="openSettings" type="button" aria-label="Einstellungen" aria-haspopup="dialog">
-      <svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>
-    </button>
+    <div class="toolbar-actions">
+      <button class="icon-btn" id="openHistory" type="button" aria-label="Verlauf" aria-haspopup="dialog">
+        <svg class="icon" aria-hidden="true"><use href="#i-history"/></svg>
+      </button>
+      <button class="icon-btn" id="openSettings" type="button" aria-label="Einstellungen" aria-haspopup="dialog">
+        <svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>
+      </button>
+    </div>
   </header>
 
   <main>
@@ -571,6 +627,7 @@ input[type="range"]::-moz-range-thumb {
       </ol>
     </div>
     <p class="hint" id="hint" aria-live="polite"></p>
+    <button class="note-btn" id="addNote" type="button" hidden>Notiz hinzufügen</button>
   </main>
 </div>
 
@@ -626,6 +683,27 @@ input[type="range"]::-moz-range-thumb {
       </ol>
     </div>
     <p class="section-footer">Während der Sitzung bleibt der Bildschirm an, damit iOS die Klänge nicht anhält.</p>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="history" aria-labelledby="historyTitle">
+  <div class="sheet-header">
+    <span class="grabber" aria-hidden="true"></span>
+    <h2 class="sheet-title" id="historyTitle">Verlauf</h2>
+    <button class="done-btn" id="closeHistory" type="button">Fertig</button>
+  </div>
+  <div class="sheet-body">
+    <div class="stats" id="stats">
+      <div class="stat"><span class="stat-value" id="statWeek">0 Min.</span><span class="stat-label">Diese Woche</span></div>
+      <div class="stat"><span class="stat-value" id="statTotal">0 Min.</span><span class="stat-label">Gesamt</span></div>
+      <div class="stat"><span class="stat-value" id="statCount">0</span><span class="stat-label">Sitzungen</span></div>
+    </div>
+    <div id="historyGroups"></div>
+    <p class="empty" id="historyEmpty">Noch keine Sitzungen.<br>Nach deiner ersten Meditation erscheint sie hier.</p>
+    <p class="section-footer">Gezählt wird die Zeit nach dem ersten Gong. Der Verlauf bleibt nur auf diesem Gerät gespeichert.</p>
+    <ul class="list danger-list" id="clearWrap">
+      <li><button class="row danger" id="clearHistory" type="button"><span class="row-text"><span class="row-title">Verlauf löschen</span></span></button></li>
+    </ul>
   </div>
 </dialog>
 
@@ -966,7 +1044,8 @@ async function start() {
     arrive: ARRIVE, meditate: settings.minutes * 60,
     bowl: settings.bowl, gongVol: settings.gongVol, oceanVol: settings.oceanVol,
   });
-  session = { times };
+  session = { times, startedAt: Date.now(), planned: settings.minutes };
+  $("addNote").hidden = true; lastEntryId = null;
   app.classList.add("is-running");
   elMain.className = "bowl-main";
   elSub.textContent = "Tippen zum Beenden";
@@ -980,21 +1059,25 @@ async function start() {
 }
 
 function stop() {
+  const meditated = Sound.ctx ? Sound.ctx.currentTime - session.times.tGong1 : 0;
+  const saved = recordSession(meditated, false);
   Sound.cancel();
   endSession();
   renderIdle();
-  hint.textContent = "Meditation beendet.";
-  setTimeout(() => { if (!session) hint.textContent = ""; }, 4000);
+  hint.textContent = saved ? `Meditation beendet – ${fmtMinutes(saved.meditated)} im Verlauf.` : "Meditation beendet.";
+  setTimeout(() => { if (!session) hint.textContent = ""; }, 6000);
 }
 
 function finish() {
   // Gong ist erklungen, Rauschen klingt auf der Audio-Uhr aus
   ripple("sage");
+  const planned = session.planned;
+  recordSession(planned * 60, true);
   endSession(true);
   renderIdle();
   elMain.textContent = "Namasté";
   elSub.textContent = "Tippen für eine neue Sitzung";
-  hint.textContent = `${settings.minutes} Minuten in Stille.`;
+  hint.textContent = `${fmtMinutes(planned * 60)} in Stille.`;
 }
 
 function endSession(keepAudio) {
@@ -1139,41 +1222,41 @@ if (!["system", "light", "dark"].includes(settings.theme)) settings.theme = "sys
 applyTheme();
 
 function openSettings() { buildBowlList(); dlg.showModal(); }
-function closeSettings() {
-  if (!dlg.open || dlg.classList.contains("closing")) return;
-  Sound.ctx && Sound.stopPreview();
-  dlg.classList.add("closing");
+/* ---------- Sheets (Einstellungen, Verlauf) ---------- */
+function closeSheet(d) {
+  if (!d.open || d.classList.contains("closing")) return;
+  d.classList.add("closing");
   let finished = false;
   const done = () => {
     if (finished) return; finished = true;
-    dlg.close();
-    dlg.classList.remove("closing", "dragged");
-    dlg.style.transition = ""; dlg.style.transform = "";
+    d.close();
+    d.classList.remove("closing", "dragged");
+    d.style.transition = ""; d.style.transform = "";
+    d.dispatchEvent(new Event("sheetclosed"));
   };
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return done();
-  if (dlg.classList.contains("dragged")) {
+  if (d.classList.contains("dragged")) {
     // aus der aktuellen Wischposition heraus nach unten gleiten
-    dlg.style.transition = "transform 0.24s ease-in";
-    requestAnimationFrame(() => { dlg.style.transform = "translateY(110%)"; });
-    dlg.addEventListener("transitionend", done, { once: true });
+    d.style.transition = "transform 0.24s ease-in";
+    requestAnimationFrame(() => { d.style.transform = "translateY(110%)"; });
+    d.addEventListener("transitionend", done, { once: true });
   } else {
-    dlg.addEventListener("animationend", done, { once: true });
+    d.addEventListener("animationend", done, { once: true });
   }
   setTimeout(done, 500); // Absicherung
 }
-$("openSettings").addEventListener("click", openSettings);
-$("closeSettings").addEventListener("click", closeSettings);
-dlg.addEventListener("cancel", (e) => { e.preventDefault(); closeSettings(); });
-dlg.addEventListener("click", (e) => { if (e.target === dlg) closeSettings(); });
 
 // Nach unten wischen – an jeder Stelle des Sheets – schließt es (sheets.md: swipe to dismiss).
 // Ist der Inhalt nach unten gescrollt, scrollt er zuerst zurück; erst ganz oben zieht der Finger das Sheet.
-(() => {
-  const body = dlg.querySelector(".sheet-body");
+function enableSheet(d, close) {
+  const body = d.querySelector(".sheet-body");
   let g = null, suppressClick = false;
 
+  d.addEventListener("cancel", (e) => { e.preventDefault(); close(); });
+  d.addEventListener("click", (e) => { if (e.target === d) close(); });
+
   const begin = (y, target) => {
-    if (target.closest('input[type="range"]')) { g = null; return; } // Regler nicht stören
+    if (target.closest('input[type="range"], textarea')) { g = null; return; } // Regler & Textfeld nicht stören
     g = { y0: y, dragging: false, off: 0, lastY: y, lastT: performance.now(), v: 0 };
   };
   const move = (y, ev) => {
@@ -1182,39 +1265,195 @@ dlg.addEventListener("click", (e) => { if (e.target === dlg) closeSettings(); })
     if (!g.dragging) {
       if (dy > 6 && body.scrollTop <= 0) {
         g.dragging = true; g.y0 = y;
-        dlg.classList.add("dragged"); dlg.style.transition = "none";
+        d.classList.add("dragged"); d.style.transition = "none";
       } else if (Math.abs(dy) > 6) { g = null; return; } // normales Scrollen
       else return;
     }
     if (ev.cancelable) ev.preventDefault();
-    const d = y - g.y0;
-    g.off = d >= 0 ? d : d * 0.15;
+    const dd = y - g.y0;
+    g.off = dd >= 0 ? dd : dd * 0.15;
     const now = performance.now(), dt = Math.max(1, now - g.lastT);
     g.v = 0.8 * ((y - g.lastY) / dt) + 0.2 * g.v; g.lastY = y; g.lastT = now;
-    dlg.style.transform = `translateY(${g.off}px)`;
+    d.style.transform = `translateY(${g.off}px)`;
   };
   const end = () => {
     if (!g) return;
     const st = g; g = null;
     if (!st.dragging) return;
     suppressClick = true; setTimeout(() => { suppressClick = false; }, 350);
-    if (st.off > 110 || (st.v > 0.3 && st.off > 40)) { closeSettings(); return; }
-    dlg.style.transition = "transform 0.3s cubic-bezier(0.32, 0.72, 0, 1)";
-    dlg.style.transform = "";
-    setTimeout(() => { if (!g) { dlg.style.transition = ""; dlg.classList.remove("dragged"); } }, 320);
+    if (st.off > 110 || (st.v > 0.3 && st.off > 40)) { close(); return; }
+    d.style.transition = "transform 0.3s cubic-bezier(0.32, 0.72, 0, 1)";
+    d.style.transform = "";
+    setTimeout(() => { if (!g) { d.style.transition = ""; d.classList.remove("dragged"); } }, 320);
   };
 
   // Touch (iPhone)
-  dlg.addEventListener("touchstart", (e) => { if (e.touches.length === 1) begin(e.touches[0].clientY, e.target); else g = null; }, { passive: true });
-  dlg.addEventListener("touchmove", (e) => move(e.touches[0].clientY, e), { passive: false });
-  dlg.addEventListener("touchend", end); dlg.addEventListener("touchcancel", end);
+  d.addEventListener("touchstart", (e) => { if (e.touches.length === 1) begin(e.touches[0].clientY, e.target); else g = null; }, { passive: true });
+  d.addEventListener("touchmove", (e) => move(e.touches[0].clientY, e), { passive: false });
+  d.addEventListener("touchend", end); d.addEventListener("touchcancel", end);
   // Maus (Desktop)
-  dlg.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse" && e.button === 0) begin(e.clientY, e.target); });
-  window.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") move(e.clientY, e); });
+  d.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse" && e.button === 0) begin(e.clientY, e.target); });
+  window.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse" && d.open) move(e.clientY, e); });
   window.addEventListener("pointerup", (e) => { if (e.pointerType === "mouse") end(); });
   // Nach einem Wischen kein versehentliches Antippen einer Zeile
-  dlg.addEventListener("click", (e) => { if (suppressClick) { e.stopPropagation(); e.preventDefault(); } }, true);
-})();
+  d.addEventListener("click", (e) => { if (suppressClick) { e.stopPropagation(); e.preventDefault(); } }, true);
+}
+
+function closeSettings() { Sound.ctx && Sound.stopPreview(); closeSheet(dlg); }
+$("openSettings").addEventListener("click", openSettings);
+$("closeSettings").addEventListener("click", closeSettings);
+enableSheet(dlg, closeSettings);
+
+/* =========================================================
+   Verlauf – schlicht: keine Serien, keine Abzeichen
+   ========================================================= */
+const History = {
+  key: "stille.history.v1",
+  load() { try { const a = JSON.parse(localStorage.getItem(this.key) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } },
+  save(list) { try { localStorage.setItem(this.key, JSON.stringify(list)); } catch (e) {} },
+  add(entry) { const l = this.load(); l.push(entry); this.save(l); return entry; },
+  update(id, patch) { const l = this.load(); const e = l.find(x => x.id === id); if (e) Object.assign(e, patch); this.save(l); },
+  remove(id) { this.save(this.load().filter(x => x.id !== id)); },
+  clear() { this.save([]); },
+};
+const MIN_RECORD_SEC = 30; // kürzer nach dem Gong wird nicht gespeichert
+let lastEntryId = null;
+
+function recordSession(meditatedSec, completed) {
+  if (!session || meditatedSec < MIN_RECORD_SEC) return null;
+  const e = History.add({
+    id: String(session.startedAt) + Math.random().toString(36).slice(2, 6),
+    start: session.startedAt,
+    planned: session.planned,
+    meditated: Math.round(meditatedSec),
+    completed: !!completed,
+    note: "",
+  });
+  lastEntryId = e.id;
+  $("addNote").hidden = false;
+  return e;
+}
+
+function fmtMinutes(sec) {
+  const m = Math.round(sec / 60);
+  if (m < 60) return `${m} Min.`;
+  const h = Math.floor(m / 60), r = m % 60;
+  return r ? `${h} Std. ${r} Min.` : `${h} Std.`;
+}
+const dfDay = new Intl.DateTimeFormat("de-DE", { weekday: "short", day: "numeric", month: "short" });
+const dfTime = new Intl.DateTimeFormat("de-DE", { hour: "2-digit", minute: "2-digit" });
+const dfMonth = new Intl.DateTimeFormat("de-DE", { month: "long", year: "numeric" });
+function dayLabel(ts) {
+  const d = new Date(ts), today = new Date(); today.setHours(0, 0, 0, 0);
+  const that = new Date(d); that.setHours(0, 0, 0, 0);
+  const diff = Math.round((today - that) / 86400000);
+  return diff === 0 ? "Heute" : diff === 1 ? "Gestern" : dfDay.format(d);
+}
+function weekStart() {
+  const d = new Date(); d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); // Montag
+  return d.getTime();
+}
+
+function renderHistory(expandId) {
+  const list = History.load().sort((a, b) => b.start - a.start);
+  const ws = weekStart();
+  $("statWeek").textContent = fmtMinutes(list.filter(e => e.start >= ws).reduce((s, e) => s + e.meditated, 0));
+  $("statTotal").textContent = fmtMinutes(list.reduce((s, e) => s + e.meditated, 0));
+  $("statCount").textContent = String(list.length);
+  $("historyEmpty").hidden = list.length > 0;
+  $("clearWrap").hidden = list.length === 0;
+
+  const groups = $("historyGroups"); groups.innerHTML = "";
+  let curMonth = null, ul = null;
+  for (const e of list) {
+    const month = dfMonth.format(new Date(e.start));
+    if (month !== curMonth) {
+      curMonth = month;
+      const h = document.createElement("h3"); h.className = "section-header"; h.textContent = month;
+      ul = document.createElement("ul"); ul.className = "list";
+      groups.append(h, ul);
+    }
+    const li = document.createElement("li");
+    const status = e.completed
+      ? `${fmtMinutes(e.meditated)} · vollständig`
+      : `${fmtMinutes(e.meditated)} von ${e.planned} Min. · vorzeitig beendet`;
+    const expanded = e.id === expandId;
+    li.innerHTML = `
+      <button class="row hist-row" type="button" aria-expanded="${expanded}" aria-controls="edit-${e.id}" data-id="${e.id}">
+        <span class="row-text">
+          <span class="row-title">${dayLabel(e.start)}, ${dfTime.format(new Date(e.start))}</span>
+          <span class="row-sub"><span class="status-dot${e.completed ? " done" : ""}" aria-hidden="true"></span>${status}</span>
+          ${e.note ? `<span class="hist-note"></span>` : ""}
+        </span>
+        <svg class="icon chev" aria-hidden="true"><use href="#i-chevron"/></svg>
+      </button>
+      <div class="hist-edit" id="edit-${e.id}" ${expanded ? "" : "hidden"}>
+        <label class="visually-hidden" for="note-${e.id}">Notiz</label>
+        <textarea id="note-${e.id}" maxlength="280" rows="3" placeholder="Wie war die Meditation? Zum Beispiel: ruhig, unruhig, klar …"></textarea>
+        <div class="hist-edit-actions">
+          <span class="saved" aria-live="polite"></span>
+          <button class="text-btn danger" type="button" data-delete="${e.id}">Eintrag löschen</button>
+        </div>
+      </div>`;
+    if (e.note) li.querySelector(".hist-note").textContent = e.note; // Text sicher einsetzen
+    li.querySelector("textarea").value = e.note || "";
+    ul.append(li);
+  }
+}
+
+const hdlg = $("history");
+function openHistory(expandId, focusNote) {
+  renderHistory(expandId);
+  hdlg.showModal();
+  $("addNote").hidden = true;
+  if (focusNote && expandId) {
+    const ta = $("note-" + expandId);
+    if (ta) {
+      ta.focus({ preventScroll: true });
+      const body = hdlg.querySelector(".sheet-body"); // nur senkrecht im Sheet scrollen
+      const r = ta.getBoundingClientRect(), br = body.getBoundingClientRect();
+      body.scrollTop += (r.top - br.top) - body.clientHeight / 3;
+    }
+  } else {
+    hdlg.querySelector(".sheet-body").scrollTop = 0;
+  }
+}
+const closeHistory = () => { document.activeElement && document.activeElement.blur(); closeSheet(hdlg); };
+$("openHistory").addEventListener("click", () => openHistory());
+$("closeHistory").addEventListener("click", closeHistory);
+$("addNote").addEventListener("click", () => openHistory(lastEntryId, true));
+enableSheet(hdlg, closeHistory);
+
+$("historyGroups").addEventListener("click", (ev) => {
+  const del = ev.target.closest("[data-delete]");
+  if (del) {
+    if (confirm("Diesen Eintrag löschen? Das lässt sich nicht rückgängig machen.")) { History.remove(del.dataset.delete); renderHistory(); }
+    return;
+  }
+  const row = ev.target.closest(".hist-row"); if (!row) return;
+  const open = row.getAttribute("aria-expanded") !== "true";
+  row.setAttribute("aria-expanded", String(open));
+  $("edit-" + row.dataset.id).hidden = !open;
+});
+let noteTimer = 0;
+$("historyGroups").addEventListener("input", (ev) => {
+  const ta = ev.target.closest("textarea"); if (!ta) return;
+  const id = ta.id.slice(5), li = ta.closest("li");
+  clearTimeout(noteTimer);
+  noteTimer = setTimeout(() => {
+    const text = ta.value.trim();
+    History.update(id, { note: text });
+    let n = li.querySelector(".hist-note");
+    if (text && !n) { n = document.createElement("span"); n.className = "hist-note"; li.querySelector(".row-text").append(n); }
+    if (n) { if (text) n.textContent = text; else n.remove(); }
+    li.querySelector(".saved").textContent = "Gespeichert";
+    setTimeout(() => { const s = li.querySelector(".saved"); if (s) s.textContent = ""; }, 1500);
+  }, 400);
+});
+$("clearHistory").addEventListener("click", () => {
+  if (confirm("Den gesamten Verlauf löschen? Das lässt sich nicht rückgängig machen.")) { History.clear(); lastEntryId = null; renderHistory(); }
+});
 
 // Audio vorbereiten, sobald der Nutzer zum ersten Mal tippt
 window.addEventListener("pointerdown", () => {

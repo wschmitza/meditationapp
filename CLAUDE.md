@@ -9,6 +9,11 @@
 - Großer runder Start/Stopp-Button („Beginnen“ / „Tippen zum Beenden“), Fortschrittsring.
 - Ablauf: 1 Min. „Ankommen“ → Gong → Meditation (3–90 Min., Stepper auf dem Hauptscreen)
   → letzte Minute schwillt Meeresrauschen an (kubische Kurve) → Gong → Rauschen klingt in ca. 20 s aus.
+- Verlauf (Knopf links neben den Einstellungen, eigenes Sheet): bewusst schlicht, ohne Serien oder Abzeichen.
+  `localStorage` „stille.history.v1“: `{id, start, planned, meditated (s nach dem 1. Gong), completed, note}`.
+  Gespeichert wird bei Abschluss oder beim Stoppen, wenn ≥ 30 s nach dem ersten Gong meditiert wurde.
+  Statistik: diese Woche (ab Montag), gesamt, Anzahl; Liste nach Monaten; Notiz (speichert beim Tippen),
+  Eintrag löschen und Verlauf löschen mit Rückfrage. Nach der Sitzung erscheint „Notiz hinzufügen“.
 - Haptisches Feedback bei Start/Stopp und Plus/Minus: `navigator.vibrate` wo vorhanden. iPhone: über jedem
   Knopf liegt eine unsichtbare `<label class="haptic-hit">`, verbunden mit einem versteckten
   `<input type="checkbox" switch>`; der echte Fingertipp legt ihn um (Haptik) und ruft `btn.click()` auf.

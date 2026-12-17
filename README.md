@@ -8,6 +8,12 @@ Ein einfacher Meditations-Timer mit einem großen Start/Stopp-Button.
 3. **Ausklang** – in der letzten Minute schwillt langsam Meeresrauschen an.
 4. **Gong** am Ende, danach klingt das Rauschen in rund 20 Sekunden aus.
 
+## Verlauf
+- Liste aller Sitzungen nach Monaten: Datum, Uhrzeit, Dauer, „vollständig“ oder „vorzeitig beendet“
+- Minuten dieser Woche, Gesamtzeit, Anzahl der Sitzungen
+- Optionale Notiz pro Sitzung; einzelne Einträge oder der ganze Verlauf lassen sich löschen
+- Bewusst ohne Serien, Abzeichen oder Ziele; gespeichert nur auf dem Gerät
+
 ## Einstellungen
 - Meditationsdauer (3–90 Min.) direkt auf dem Hauptscreen
 - Fünf Klangschalen: Tibetische Schale, Himalaya-Schale, Große Zen-Schale, Kristallschale, Japanische Rin
