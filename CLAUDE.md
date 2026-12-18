@@ -38,6 +38,9 @@
   Schalter im Sheet (`settings.music`, Standard an), Regler „Hintergrundmusik“ (`musicVol`, 50 %,
   Pegel = 0,5 × vol()). Einsatz erst nach dem Gong: `tIn = Gong + 0,7 × Schalendauer + 2 s`, 12 s
   Einblenden; normal ab Schlussabschnitt bis kurz vor dem Schlussgong ausblenden, Schlaf: verebbt mit Rauschen.
+  Zweitstück wählbar (18.12.2026 auf Wunsch): „Restful Resonance“ (vom Nutzer geliefert, ElevenLabs, 4 Min.,
+  Schleife 36–206 s → 160 s, `audio/music/resonance.mp3`, `MUSIC_ALT`), Auswahl unter dem Musik-Schalter
+  (`#trackList`, `settings.musicTrack` "own"|"resonance", Antippen = Probehören); `musicFor(medId)` löst auf.
   Musik-Prompts: ruhige Ambient-Pads ohne Drums/Melodie/Gesang (Atem D-Dur luftig, Körper F-Dur erdig,
   Schlaf As-Dur sehr leise). Nutzer fand eigene Synthese-Fläche „gruselig/dystopisch“ → nicht verwenden.
 - Gong: Nachklang gekürzt (`BOWL_DECAY` 0,55, Länge 0,6 × `dur`, 3 s Ausblendung) und Grundeinstellung
@@ -101,7 +104,7 @@ Entschieden: native SwiftUI-App (nicht Tauri). Die PWA bleibt unverändert.
   die zuletzt eingebaut wurde) auf dem iPhone abgenommen. Musik und kürzerer Gong am 17.12.2026 positiv
   zurückgemeldet; Nutzer testet ausführlich und meldet Änderungswünsche in diesem Chat.
 - ElevenLabs: Starter-Abo, Schlüssel als Netzwerk-Secret für api.elevenlabs.io in der Cloud-Umgebung
-  „Standard“ (Header xi-api-key). Max. 2 gleichzeitige Anfragen. Verbrauch zuletzt ca. 13.000 von 40.000
+  „Standard“ (Header xi-api-key). Max. 2 gleichzeitige Anfragen. Verbrauch am 18.12.2026 ca. 29.100 von 40.000
   (Musik ~750 Credits/Min., Zähler bucht Musik verzögert). Stimm-IDs stehen in `tools/build_guided.py`.
 - 18.12.2026: Metta und Kurze Pause mit allen 4 Stimmen + eigener Musik (Metta G-Dur warm, Pause C-Dur luftig)
   erzeugt. OFFEN: „Dankbarkeit“ (`tools/guided/meditation-dank.json`, ca. 15 Min., 2.197 Zeichen) – Skript fertig,
