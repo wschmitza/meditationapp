@@ -7,8 +7,8 @@
 
 ## Funktion
 - Großer runder Start/Stopp-Button („Beginnen“ / „Tippen zum Beenden“), Fortschrittsring.
-- Ablauf: 1 Min. „Ankommen“ → Gong → Meditation (3–90 Min., Stepper auf dem Hauptscreen)
-  → letzte Minute schwillt Meeresrauschen an (kubische Kurve) → Gong → Rauschen klingt in ca. 20 s aus.
+- Ablauf: 1 Min. „Ankommen“ → Gong → Meditation (Stepper: 1–15 Min. minutenweise, dann 20/25/30/40/45/60/75/90)
+  → letzte Minute (bei < 3 Min. ein Drittel der Zeit) schwillt Meeresrauschen an (kubische Kurve) → Gong → Rauschen klingt in ca. 20 s aus.
 - Navigation (18.12.2026 auf Wunsch): Knöpfe Geführt/Verlauf/Einstellungen in einer unteren Leiste
   (`nav.tabbar`, Glas-Kapsel mit Symbol + Beschriftung), oben nur der Titel. Geführte Meditationen öffnen
   als ganze Seite von rechts (`dialog.sheet.page`, „‹ Zurück“, nach rechts wischen schließt, `enablePage()`,
@@ -60,7 +60,7 @@
   `<input type="checkbox" switch>`; der echte Fingertipp legt ihn um (Haptik) und ruft `btn.click()` auf.
   Kein `label.click()` aus dem Code: zählt seit iOS 26.5 nicht mehr (WebKit-Bug 309082).
 - Einstellungen (Sheet, nach unten wischen von überall schließt es):
-  Darstellung System/Hell/Dunkel, Lautstärken Stimme/Musik/Gong/Meer, 5 Klangschalen (Tibetisch 136 Hz, Himalaya 220 Hz, Zen 98 Hz,
+  Darstellung: Schalter „Dunkles Design“ (18.12.2026, „System“ entfernt; alte Werte einmalig nach Gerät gesetzt), Lautstärken Stimme/Musik/Gong/Meer, 5 Klangschalen (Tibetisch 136 Hz, Himalaya 220 Hz, Zen 98 Hz,
   Kristall 261,6 Hz, Japanische Rin 587 Hz) mit Probehören, Lautstärke Gong und Meeresrauschen.
 - Klänge werden synthetisiert, keine Audiodateien: `renderBowl()` (additive Synthese, inharmonische
   Teiltöne, je zwei verstimmte Sinus für Schwebung, Klöppel-Rauschen) und `renderOcean()`

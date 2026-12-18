@@ -815,15 +815,13 @@ input[type="range"]::-moz-range-thumb {
     <button class="done-btn" id="closeSettings" type="button">Fertig</button>
   </div>
   <div class="sheet-body">
-    <h3 class="section-header" id="themeHeader">Darstellung</h3>
-    <div class="list segmented-wrap">
-      <div class="segmented" role="radiogroup" aria-labelledby="themeHeader" id="themeSeg">
-        <button type="button" role="radio" data-theme="system">System</button>
-        <button type="button" role="radio" data-theme="light">Hell</button>
-        <button type="button" role="radio" data-theme="dark">Dunkel</button>
-      </div>
-    </div>
-    <p class="section-footer">„System“ folgt der Einstellung deines Geräts.</p>
+    <h3 class="section-header">Darstellung</h3>
+    <ul class="list">
+      <li><button class="row" id="darkToggle" type="button" role="switch" aria-checked="false">
+        <span class="row-text"><span class="row-title">Dunkles Design</span></span>
+        <span class="switch" aria-hidden="true"></span>
+      </button></li>
+    </ul>
 
     <h3 class="section-header" id="bowlHeader">Klangschale</h3>
     <ul class="list" role="radiogroup" aria-labelledby="bowlHeader" id="bowlList"></ul>
@@ -1306,7 +1304,7 @@ const Sound = {
     const t0 = ctx.currentTime + 0.15;
     const tGong1 = t0 + cfg.arrive;
     const tEnd = tGong1 + cfg.meditate;
-    const tSwell = Math.max(tGong1 + 5, tEnd - 60);
+    const tSwell = Math.max(tGong1 + 5, tEnd - Math.min(60, (tEnd - tGong1) / 3)); // kurze Sitzungen: kürzeres Anschwellen
 
     const master = ctx.createGain(); master.connect(ctx.destination);
     const nodes = [];
@@ -1445,7 +1443,7 @@ const Guided = {
 /* =========================================================
    Einstellungen (lokal gespeichert)
    ========================================================= */
-const DURATIONS = [3, 5, 10, 15, 20, 25, 30, 40, 45, 60, 75, 90];
+const DURATIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 20, 25, 30, 40, 45, 60, 75, 90]; // bis 15 minutenweise
 const ARRIVE = 60;
 const store = {
   key: "stille.settings.v1",
@@ -1797,23 +1795,18 @@ bindSlider("volOcean", "oceanVol", (v) => Sound.previewOcean(v));
 /* ---------- Darstellung ---------- */
 const darkMQ = matchMedia("(prefers-color-scheme: dark)");
 function applyTheme() {
-  const t = settings.theme, root = document.documentElement;
-  if (t === "light" || t === "dark") root.dataset.theme = t; else delete root.dataset.theme;
-  const dark = t === "dark" || (t !== "light" && darkMQ.matches);
+  const dark = settings.theme === "dark", root = document.documentElement;
+  root.dataset.theme = dark ? "dark" : "light";
   document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute("content", dark ? "#0F172A" : "#FAF5FF"));
-  $("themeSeg").querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", String(b.dataset.theme === t)));
+  $("darkToggle").setAttribute("aria-checked", String(dark));
 }
-$("themeSeg").addEventListener("click", (e) => {
-  const b = e.target.closest("button"); if (!b) return;
-  settings.theme = b.dataset.theme; store.save(settings); applyTheme();
+$("darkToggle").addEventListener("click", () => {
+  settings.theme = settings.theme === "dark" ? "light" : "dark"; store.save(settings); applyTheme();
 });
-$("themeSeg").addEventListener("keydown", (e) => {
-  if (!["ArrowRight", "ArrowLeft"].includes(e.key)) return;
-  const bs = [...$("themeSeg").querySelectorAll("button")], i = bs.indexOf(document.activeElement); if (i < 0) return;
-  e.preventDefault(); const n = bs[(i + (e.key === "ArrowRight" ? 1 : bs.length - 1)) % bs.length]; n.focus(); n.click();
-});
-darkMQ.addEventListener("change", applyTheme);
-if (!["system", "light", "dark"].includes(settings.theme)) settings.theme = "system";
+// Früher gab es „System“: einmalig auf das aktuelle Erscheinungsbild des Geräts festlegen
+if (settings.theme !== "light" && settings.theme !== "dark") {
+  settings.theme = darkMQ.matches ? "dark" : "light"; store.save(settings);
+}
 applyTheme();
 
 function openSettings() { buildBowlList(); dlg.showModal(); }
