@@ -39,7 +39,7 @@ Nicht entfernen, ohne auf einem echten iPhone zu testen (Apple Music → App; 3�
 Der Service-Worker-Cache (`CACHE` in `sw.js`) muss bei jeder Änderung hochgezählt werden.
 
 ### Nachtrag 18.12.2026: Knistern
-Nutzer meldete helles Knistern bei Stimmen und Klangschalen. Digital übersteuert nichts (Spitzen gemessen,
+Nutzer meldete helles Knistern bei Stimmen und Klangschalen (nach der Änderung auf dem iPhone verschwunden). Digital übersteuert nichts (Spitzen gemessen,
 Summe aller Klänge < 0,7). Vermutete Ursache: das stille `<audio>`-WAV lief fest mit 44,1 kHz, der Kontext
 meist mit 48 kHz, und bei jedem Start liefen 1,5 s lang zwei Kontexte parallel – beides kann iOS zum
 Umschalten/Umrechnen der Abtastrate bringen. Änderung: WAV in der Abtastrate des Kontexts, nur abspielen,

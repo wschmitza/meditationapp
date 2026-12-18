@@ -54,7 +54,7 @@
   solange die App sichtbar ist; im Hintergrund `ctx.suspend()`; jeder Fingertipp außerhalb einer Sitzung
   belebt den Ton wieder (pointerdown-Handler). Auf dem iPhone am 17.12.2026 bestätigt (Langzeit beobachten).
   18.12.2026 Knistern gemeldet → stilles WAV in Kontext-Abtastrate, nur bei neuem/stehendem Kontext,
-  alter Kontext sofort zu (Rückmeldung vom iPhone offen). Lana ist ca. 3 dB leiser aufgenommen →
+  alter Kontext sofort zu (auf dem iPhone am 18.12.2026 bestätigt: Knistern weg). Lana ist ca. 3 dB leiser aufgenommen →
   `Sound.voiceTrim()` hebt sie um Faktor 1,4 an.
   Ausführlich, mit Vorgaben für eine spätere native iOS-App: `docs/ios-audio.md` (bei iOS-Umbau zuerst lesen).
 - Verlauf (Knopf links neben den Einstellungen, eigenes Sheet): bewusst schlicht, ohne Serien oder Abzeichen.
