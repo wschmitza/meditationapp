@@ -24,7 +24,7 @@
   Stille getrennt) + Zeitmarken in `GUIDED` (index.html). `guidedPlan()` setzt Pausen (Skript-JSON),
   1,8-s-Atempausen, Gong bei 1 s, Sprache ab 8 s, KEIN Meeresrauschen (18.12.2026 auf Wunsch, außer Schlaf),
   Schlussgong 4 s nach dem letzten Abschnitt; `Sound.scheduleGuided()` plant alles auf der Audio-Uhr.
-  Hörproben: `audio/voices/<stimme>.mp3`. Service Worker cacht `audio/` in „stille-audio-v2“ (bleibt
+  Hörproben: `audio/voices/<stimme>.mp3`. Service Worker cacht `audio/` in „stille-audio-v3“ (bleibt
   über Updates). Neu erzeugen: `tools/build_guided.py` mit Skripten in `tools/guided/`
   (ElevenLabs Multilingual v2, Tempo 0,9, Stabilität 0,6; Schlüssel liegt als Netzwerk-Secret in der
   Cloud-Umgebung). Nutzer hat ElevenLabs-Starter (40.000 Credits/Monat). KI-Kennzeichnung im Sheet.
@@ -61,8 +61,11 @@
   `limiter()` (DynamicsCompressor −3 dB) im Master geführter Sitzungen und der Stimmprobe, Musik 0,7 × vol().
   Neue Aufnahmen mit 96 kbit/s (build_guided.py). Metta + Pause am 18.12.2026 aus el_cache (128-kbit/s-Originale,
   nur im damaligen Cloud-Container) kostenlos in 96 kbit/s neu kodiert, Zeitmarken identisch; Audio-Cache des
-  Service Workers dafür „stille-audio-v2“ (übernimmt v1 außer metta-/pause-Stimmen). Atem/Körper/Schlaf weiter
-  64 kbit/s (Originale weg) → nur durch Neuerzeugung (Credits) zu verbessern.
+  Service Workers dafür „stille-audio-v2“. Atem am 18.12.2026 aus vom Nutzer gelieferten 128-kbit/s-Vergleichsfassungen
+  (ganze Meditation je Stimme, Hall schon enthalten) neu gebaut: Sätze per Kreuzkorrelation ausgeschnitten, an
+  dieselben Zeitmarken gesetzt, Pegel angeglichen, 96 kbit/s; Satz 1 (Kathy) bzw. 1–2 (übrige) waren dort andere
+  Aufnahmen → bleiben 64 kbit/s. Audio-Cache jetzt „stille-audio-v3“ (`OLD_AUDIO` in sw.js: übernimmt alte Caches
+  ohne die ersetzten Dateien). Körper/Schlaf und Hörproben weiter 64 kbit/s (Originale weg).
   Ausführlich, mit Vorgaben für eine spätere native iOS-App: `docs/ios-audio.md` (bei iOS-Umbau zuerst lesen).
 - Verlauf (Knopf links neben den Einstellungen, eigenes Sheet): bewusst schlicht, ohne Serien oder Abzeichen.
   `localStorage` „stille.history.v1“: `{id, start, planned, meditated (s nach dem 1. Gong), completed, note}`.

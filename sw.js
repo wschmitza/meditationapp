@@ -1,9 +1,10 @@
 // Offline-Fähigkeit mit "Netzwerk zuerst" für die Seite selbst:
 // Online kommt immer die neueste Version, offline die zuletzt gespeicherte.
-const CACHE = "stille-v23";
-const AUDIO = "stille-audio-v2"; // Sprachdateien: unveränderlich, bleiben über Updates erhalten
-// v1 → v2: Metta und Kurze Pause in 96 statt 64 kbit/s neu kodiert; alles andere wird übernommen
-const OLD_AUDIO = "stille-audio-v1", REPLACED = /\/audio\/(metta|pause)-/;
+const CACHE = "stille-v24";
+const AUDIO = "stille-audio-v3"; // Sprachdateien: unveränderlich, bleiben über Updates erhalten
+// Neu kodierte Stimmdateien (96 statt 64 kbit/s): v2 = Metta + Kurze Pause, v3 = Ankommen im Atem.
+// Ältere Audio-Caches werden übernommen, nur die ersetzten Dateien neu geladen.
+const OLD_AUDIO = [["stille-audio-v2", /\/audio\/atem-/], ["stille-audio-v1", /\/audio\/(metta|pause|atem)-/]];
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon.svg",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
 
@@ -21,11 +22,14 @@ self.addEventListener("activate", (e) => {
 });
 
 async function migrateAudio() {
-  if (!(await caches.has(OLD_AUDIO))) return;
-  const from = await caches.open(OLD_AUDIO), to = await caches.open(AUDIO);
-  for (const req of await from.keys()) {
-    if (REPLACED.test(new URL(req.url).pathname)) continue;
-    const res = await from.match(req); if (res) await to.put(req, res);
+  const to = await caches.open(AUDIO);
+  for (const [name, replaced] of OLD_AUDIO) {
+    if (!(await caches.has(name))) continue;
+    const from = await caches.open(name);
+    for (const req of await from.keys()) {
+      if (replaced.test(new URL(req.url).pathname) || (await to.match(req))) continue;
+      const res = await from.match(req); if (res) await to.put(req, res);
+    }
   }
 }
 
