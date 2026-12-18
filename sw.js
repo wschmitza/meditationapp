@@ -1,7 +1,9 @@
 // Offline-Fähigkeit mit "Netzwerk zuerst" für die Seite selbst:
 // Online kommt immer die neueste Version, offline die zuletzt gespeicherte.
-const CACHE = "stille-v22";
-const AUDIO = "stille-audio-v1"; // Sprachdateien: unveränderlich, bleiben über Updates erhalten
+const CACHE = "stille-v23";
+const AUDIO = "stille-audio-v2"; // Sprachdateien: unveränderlich, bleiben über Updates erhalten
+// v1 → v2: Metta und Kurze Pause in 96 statt 64 kbit/s neu kodiert; alles andere wird übernommen
+const OLD_AUDIO = "stille-audio-v1", REPLACED = /\/audio\/(metta|pause)-/;
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon.svg",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
 
@@ -13,10 +15,19 @@ self.addEventListener("install", (e) => {
 });
 
 self.addEventListener("activate", (e) => {
-  e.waitUntil(caches.keys()
+  e.waitUntil(migrateAudio().then(() => caches.keys())
     .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== AUDIO).map((k) => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
+
+async function migrateAudio() {
+  if (!(await caches.has(OLD_AUDIO))) return;
+  const from = await caches.open(OLD_AUDIO), to = await caches.open(AUDIO);
+  for (const req of await from.keys()) {
+    if (REPLACED.test(new URL(req.url).pathname)) continue;
+    const res = await from.match(req); if (res) await to.put(req, res);
+  }
+}
 
 self.addEventListener("fetch", (e) => {
   const req = e.request;
