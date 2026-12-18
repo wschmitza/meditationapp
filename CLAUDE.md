@@ -91,7 +91,9 @@ Entschieden: native SwiftUI-App (nicht Tauri). Die PWA bleibt unverändert.
 ## Arbeitsweise mit dem Nutzer
 - Antworten auf Deutsch, strukturiert, direkt; Quellen am Ende verlinken.
 
-## Stand der letzten Sitzung (17.12.2026) – mögliche nächste Schritte
+## Stand der letzten Sitzung (18.12.2026) – mögliche nächste Schritte
+- 18.12.2026 auf dem iPhone abgenommen: untere Leiste, Seite „Geführt“ von rechts (Wischen geglättet),
+  eindeutige Ablauf-Überschriften, Timer 1–15 Min. minutenweise, Schalter „Dunkles Design“, Ton-Fix.
 - Nutzer hat geführte Meditationen, Einschlafmeditation und Musik gewünscht und (bis auf die Musik,
   die zuletzt eingebaut wurde) auf dem iPhone abgenommen. Musik und kürzerer Gong am 17.12.2026 positiv
   zurückgemeldet; Nutzer testet ausführlich und meldet Änderungswünsche in diesem Chat.
