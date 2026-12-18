@@ -109,6 +109,9 @@ Entschieden: native SwiftUI-App (nicht Tauri). Die PWA bleibt unverändert.
 
 ## Arbeitsweise mit dem Nutzer
 - Antworten auf Deutsch, strukturiert, direkt; Quellen am Ende verlinken.
+- Quelldateien IMMER im Repo sichern (Wunsch vom 18.12.2026): ElevenLabs-Originale (`tools/el_cache/`, nicht mehr
+  in .gitignore), Musik-Rohstücke und vom Nutzer gelieferte Dateien unter `tools/originals/` (README dort).
+  Cloud-Umgebungen werden gelöscht – was nur dort liegt, ist verloren (so geschehen mit Körper/Schlaf).
 
 ## Stand der letzten Sitzung (18.12.2026) – mögliche nächste Schritte
 - 18.12.2026 auf dem iPhone abgenommen: untere Leiste, Seite „Geführt“ von rechts (Wischen geglättet),
@@ -122,7 +125,7 @@ Entschieden: native SwiftUI-App (nicht Tauri). Die PWA bleibt unverändert.
 - 18.12.2026: Metta und Kurze Pause mit allen 4 Stimmen + eigener Musik (Metta G-Dur warm, Pause C-Dur luftig)
   erzeugt. OFFEN: „Dankbarkeit“ (`tools/guided/meditation-dank.json`, ca. 15 Min., 2.197 Zeichen) – Skript fertig,
   Erzeugung nach dem ElevenLabs-Reset am 17.01.2027 (Kontingent reichte nicht). Dann: build_guided.py NUR mit
-  dem neuen Skript aufrufen (el_cache ist nicht im Repo, sonst werden alte Meditationen neu bezahlt), Einträge aus
+  dem neuen Skript aufrufen (el_cache enthält nur Metta/Pause, alte Meditationen würden sonst neu bezahlt), Einträge aus
   tools/guided_manifest.json in GUIDED einfügen, Musik erzeugen (ElevenLabs Music, `music_v1`, 180 s,
   force_instrumental) + make_music_loop.py, Motiv in tools/motifs.py, MED_INFO/MOTIF/MUSIC/Farben ergänzen,
   Pausen auf ~15 Min. abstimmen.
