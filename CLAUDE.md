@@ -22,14 +22,15 @@
   (`#guidedPill`, × = zurück zum Timer). Stimme hat eigenen Lautstärkeregler (`voiceVol`).
   Audio: je Meditation+Stimme eine MP3 (`audio/<med>-<stimme>.mp3`, nur Sprache, Fragmente durch 1 s
   Stille getrennt) + Zeitmarken in `GUIDED` (index.html). `guidedPlan()` setzt Pausen (Skript-JSON),
-  1,8-s-Atempausen, Gong bei 1 s, Sprache ab 8 s, Meeresrauschen ab 40 s vor dem Abschnitt `closing`,
+  1,8-s-Atempausen, Gong bei 1 s, Sprache ab 8 s, KEIN Meeresrauschen (18.12.2026 auf Wunsch, außer Schlaf),
   Schlussgong 4 s nach dem letzten Abschnitt; `Sound.scheduleGuided()` plant alles auf der Audio-Uhr.
   Hörproben: `audio/voices/<stimme>.mp3`. Service Worker cacht `audio/` in „stille-audio-v1“ (bleibt
   über Updates). Neu erzeugen: `tools/build_guided.py` mit Skripten in `tools/guided/`
   (ElevenLabs Multilingual v2, Tempo 0,9, Stabilität 0,6; Schlüssel liegt als Netzwerk-Secret in der
   Cloud-Umgebung). Nutzer hat ElevenLabs-Starter (40.000 Credits/Monat). KI-Kennzeichnung im Sheet.
   Einschlafmeditation (`"schlaf": true` im Skript → `sleep` im Manifest, Tempo 0,86): kein Schlussgong,
-  Rauschen bleibt leise (45 %) und verebbt; `Veil` legt nach 20 s ein fast schwarzes Overlay über alles
+  Meeresrauschen (45 %) blendet ca. 3 Min. vor Ende über 45 s ein, füllt die
+  lange Schlusspause und verebbt bis 15 s nach dem Ende; `Veil` legt nach 20 s ein fast schwarzes Overlay über alles
   (Tippen hellt 8 s auf), bleibt nach dem Ende dunkel bis zur Auto-Sperre.
   Hintergrundmusik (ElevenLabs Music, je Meditation eigenes Stück, `audio/music/<med>.mp3`): nahtlose
   135-s-Schleife mit 1 s Polster vorn/hinten (`tools/make_music_loop.py`, Quellen: 3-Min.-Stücke,

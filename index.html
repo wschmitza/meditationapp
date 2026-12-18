@@ -922,8 +922,9 @@ input[type="range"]::-moz-range-thumb {
       <ol class="flow">
         <li><span class="t">Beginn</span><span>Gong – die Stimme führt dich hinein, danach setzt die Musik ein</span></li>
         <li><span class="t">Mitte</span><span>Längere Stille zum Üben</span></li>
-        <li><span class="t">Schluss</span><span>Meeresrauschen schwillt leise an</span></li>
-        <li><span class="t">Ende</span><span>Gong – Rauschen klingt aus</span></li>
+        <li><span class="t">Schluss</span><span>Die Stimme führt dich zurück, die Musik tritt leise zurück</span></li>
+        <li><span class="t">Ende</span><span>Gong – Stille</span></li>
+        <li><span class="t">Einschlafen</span><span>Kein Gong; Meeresrauschen trägt dich durch die letzten Minuten</span></li>
       </ol>
     </div>
     <p class="section-footer">Stimmen und Musik sind KI-generiert (ElevenLabs). Jede Meditation wird beim ersten Start geladen (etwa 2–4 MB) und steht danach auch offline bereit.</p>
@@ -1259,23 +1260,19 @@ const Sound = {
       nodes.push(s);
     }
 
-    if (cfg.oceanVol > 0) {
+    // Meeresrauschen nur beim Einschlafen: füllt die letzten ca. 3 Minuten und die lange Schlusspause,
+    // verebbt dann mit dem Ende. Die übrigen geführten Meditationen enden ohne Rauschen.
+    if (cfg.sleep && cfg.oceanVol > 0) {
       const og = ctx.createGain(); og.connect(master);
-      const v = this.vol(cfg.oceanVol), curve = new Float32Array(64);
-      const peak = cfg.sleep ? 0.45 : 0.55;
-      for (let i = 0; i < 64; i++) { const x = i / 63; curve[i] = peak * v * x * x * x; } // leise unter den Schlussworten
+      const v = this.vol(cfg.oceanVol) * 0.45, curve = new Float32Array(64);
+      const tOcean = Math.max(tGong1 + 5, tEnd - 180), tFull = Math.min(tOcean + 45, tEnd - 40);
+      for (let i = 0; i < 64; i++) { const x = i / 63; curve[i] = v * x * x * (3 - 2 * x); } // weich einblenden
       og.gain.setValueAtTime(0, ctx.currentTime);
-      og.gain.setValueCurveAtTime(curve, tSwell, tClose - tSwell);
-      if (cfg.sleep) { // bleibt leise und verebbt mit dem Ende
-        og.gain.setValueAtTime(peak * v, Math.max(tClose + 1, tEnd - 50));
-        og.gain.linearRampToValueAtTime(0, tEnd + 15);
-      } else {
-        og.gain.linearRampToValueAtTime(v, tEnd);
-        og.gain.setValueAtTime(v, tEnd + 6);
-        og.gain.linearRampToValueAtTime(0, tEnd + 20);
-      }
+      og.gain.setValueCurveAtTime(curve, tOcean, tFull - tOcean);
+      og.gain.setValueAtTime(v, Math.max(tFull + 0.1, tEnd - 30));
+      og.gain.linearRampToValueAtTime(0, tEnd + 15);
       const s = ctx.createBufferSource(); s.buffer = this.ocean(); s.loop = true; s.connect(og);
-      s.start(tSwell, Math.random() * 25); s.stop(tEnd + 21);
+      s.start(tOcean, Math.random() * 25); s.stop(tEnd + 16);
       nodes.push(s);
     }
 
@@ -1565,7 +1562,7 @@ function update() {
     hint.textContent = session.guided ? session.title : "Gong – die Meditation beginnt.";
     if (!session.guided) setTimeout(() => { if (session) hint.textContent = ""; }, 6000);
   }
-  if (!session.swellSeen && now >= s.tSwell) { session.swellSeen = true; hint.textContent = "Das Meer kündigt das Ende an."; }
+  if (!session.swellSeen && now >= s.tSwell) { session.swellSeen = true; if (!session.guided) hint.textContent = "Das Meer kündigt das Ende an."; }
 
   elPhase.textContent = phase; elPhase.className = cls;
   const txt = fmt(remain);
