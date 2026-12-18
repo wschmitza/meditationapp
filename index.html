@@ -185,7 +185,7 @@ svg.icon { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-w
   padding:
     calc(env(safe-area-inset-top) + 8px)
     max(env(safe-area-inset-right), 20px)
-    calc(env(safe-area-inset-bottom) + 24px)
+    calc(env(safe-area-inset-bottom) + 10px)
     max(env(safe-area-inset-left), 20px);
   max-width: 640px;
   margin: 0 auto;
@@ -221,6 +221,11 @@ main {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 28px;
   padding: 12px 0;
+}
+
+@media (max-height: 620px) { /* kleine iPhones: Platz für die untere Leiste */
+  main { gap: 18px; padding: 4px 0; }
+  .stage { width: min(72vw, 42vh, 330px) !important; }
 }
 
 /* ---------- Die Schale (Start/Stopp) ---------- */
@@ -358,7 +363,35 @@ main {
 
 .hint { font-size: var(--text-footnote); color: var(--label-2); text-align: center; margin: 0; min-height: 1.3em; }
 
-.is-running .toolbar { opacity: 0.0; pointer-events: none; }
+.is-running .toolbar, .is-running .tabbar { opacity: 0.0; pointer-events: none; }
+
+/* ---------- Untere Leiste (wie iOS-Tableiste) ---------- */
+.tabbar {
+  justify-self: center;
+  display: flex; gap: 2px;
+  width: min(100%, 380px);
+  margin-top: 8px; padding: 5px;
+  border-radius: 999px;
+  border: 0.5px solid var(--glass-border);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.08);
+  transition: opacity 0.6s ease;
+}
+.tab-btn {
+  flex: 1;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-height: 52px; padding: 4px 6px;
+  border: 0; border-radius: 999px;
+  background: none; color: var(--label);
+  font: inherit; font-size: 0.6875rem; font-weight: 500;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.15s ease-out, transform 0.15s ease-out;
+}
+.tab-btn .icon { color: var(--accent-text); }
+.tab-btn:active { background: var(--fill-2); transform: scale(0.96); }
 [hidden] { display: none !important; }
 
 /* ---------- Sheet: Einstellungen ---------- */
@@ -387,6 +420,36 @@ dialog.sheet::backdrop { background: rgba(15, 23, 42, 0.32); animation: fade-in 
   @keyframes sheet-in { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
   @keyframes sheet-out { to { transform: translateY(24px); opacity: 0; } }
 }
+/* Geführte Meditation: ganze Seite, schiebt sich von rechts herein (iOS-Navigation) */
+dialog.sheet.page {
+  margin: 0; inset: 0;
+  width: 100%; max-width: none;
+  height: 100%; max-height: none;
+  border-radius: 0;
+  box-shadow: -12px 0 32px rgba(0, 0, 0, 0.14);
+}
+dialog.sheet.page[open] { animation: page-in 0.42s var(--ease); }
+dialog.sheet.page.closing { animation: page-out 0.3s ease-in forwards; }
+dialog.sheet.page.dragged, dialog.sheet.page.closing.dragged { animation: none; }
+dialog.sheet.page::backdrop { background: rgba(15, 23, 42, 0.14); }
+@keyframes page-in { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes page-out { to { transform: translateX(100%); } }
+.app { transition: transform 0.42s var(--ease); }
+.app.behind { transform: translateX(-22%); }
+.page .sheet-header { padding-top: calc(env(safe-area-inset-top) + 4px); }
+.page .sheet-header, .page .sheet-body { width: 100%; max-width: 640px; margin: 0 auto; }
+.page .sheet-body { flex: 1; outline: none; }
+.back-btn {
+  grid-column: 1; justify-self: start;
+  display: inline-flex; align-items: center; gap: 0;
+  min-height: 44px; padding: 0 8px 0 0; margin-left: -6px;
+  border: 0; background: none;
+  color: var(--accent-text);
+  font: inherit; font-size: 1.0625rem;
+  cursor: pointer;
+}
+.back-btn .icon { transform: scaleX(-1); width: 26px; height: 26px; stroke-width: 2.2; }
+
 .sheet-header {
   position: relative;
   padding: 8px 16px 4px;
@@ -656,7 +719,7 @@ input[type="range"]::-moz-range-thumb {
   @keyframes glow-still { 0%, 60% { box-shadow: var(--bowl-shadow), inset 0 0 0 3px var(--accent); } 100% { box-shadow: var(--bowl-shadow), inset 0 0 0 1px var(--bowl-edge); } }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .icon-btn { background: var(--bg-cell); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .icon-btn, .tabbar { background: var(--bg-cell); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 </style>
 </head>
@@ -681,17 +744,6 @@ input[type="range"]::-moz-range-thumb {
 <div class="app" id="app">
   <header class="toolbar">
     <h1 class="app-title">Stille</h1>
-    <div class="toolbar-actions">
-      <button class="icon-btn" id="openGuided" type="button" aria-label="Geführte Meditation" aria-haspopup="dialog">
-        <svg class="icon" aria-hidden="true"><use href="#i-leaf"/></svg>
-      </button>
-      <button class="icon-btn" id="openHistory" type="button" aria-label="Verlauf" aria-haspopup="dialog">
-        <svg class="icon" aria-hidden="true"><use href="#i-history"/></svg>
-      </button>
-      <button class="icon-btn" id="openSettings" type="button" aria-label="Einstellungen" aria-haspopup="dialog">
-        <svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>
-      </button>
-    </div>
   </header>
 
   <main>
@@ -738,6 +790,18 @@ input[type="range"]::-moz-range-thumb {
     <p class="hint" id="hint" aria-live="polite"></p>
     <button class="note-btn" id="addNote" type="button" hidden>Notiz hinzufügen</button>
   </main>
+
+  <nav class="tabbar" aria-label="Menü">
+    <button class="tab-btn" id="openGuided" type="button" aria-haspopup="dialog">
+      <svg class="icon" aria-hidden="true"><use href="#i-leaf"/></svg><span>Geführt</span>
+    </button>
+    <button class="tab-btn" id="openHistory" type="button" aria-haspopup="dialog">
+      <svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><span>Verlauf</span>
+    </button>
+    <button class="tab-btn" id="openSettings" type="button" aria-haspopup="dialog">
+      <svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span>Einstellungen</span>
+    </button>
+  </nav>
 </div>
 
 <dialog class="sheet" id="settings" aria-labelledby="settingsTitle">
@@ -811,13 +875,14 @@ input[type="range"]::-moz-range-thumb {
   </div>
 </dialog>
 
-<dialog class="sheet" id="guided" aria-labelledby="guidedTitle">
+<dialog class="sheet page" id="guided" aria-labelledby="guidedTitle">
   <div class="sheet-header">
-    <span class="grabber" aria-hidden="true"></span>
+    <button class="back-btn" id="closeGuided" type="button" aria-label="Zurück">
+      <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg><span>Zurück</span>
+    </button>
     <h2 class="sheet-title" id="guidedTitle">Geführte Meditation</h2>
-    <button class="done-btn" id="closeGuided" type="button">Fertig</button>
   </div>
-  <div class="sheet-body">
+  <div class="sheet-body" tabindex="-1" autofocus>
     <h3 class="section-header" id="medHeader">Meditation</h3>
     <div role="radiogroup" aria-labelledby="medHeader" id="medGroup">
       <ul class="med-list" id="medList"></ul>
@@ -1764,7 +1829,8 @@ function closeSheet(d) {
   if (d.classList.contains("dragged")) {
     // aus der aktuellen Wischposition heraus nach unten gleiten
     d.style.transition = "transform 0.24s ease-in";
-    requestAnimationFrame(() => { d.style.transform = "translateY(110%)"; });
+    const away = d.classList.contains("page") ? "translateX(110%)" : "translateY(110%)";
+    requestAnimationFrame(() => { d.style.transform = away; });
     d.addEventListener("transitionend", done, { once: true });
   } else {
     d.addEventListener("animationend", done, { once: true });
@@ -1822,6 +1888,53 @@ function enableSheet(d, close) {
   window.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse" && d.open) move(e.clientY, e); });
   window.addEventListener("pointerup", (e) => { if (e.pointerType === "mouse") end(); });
   // Nach einem Wischen kein versehentliches Antippen einer Zeile
+  d.addEventListener("click", (e) => { if (suppressClick) { e.stopPropagation(); e.preventDefault(); } }, true);
+}
+
+// Seite von rechts: nach rechts wischen (an jeder Stelle) führt zurück – wie in iOS-Navigationen.
+function enablePage(d, close) {
+  const app = $("app");
+  let g = null, suppressClick = false;
+  d.addEventListener("cancel", (e) => { e.preventDefault(); close(); });
+  const begin = (x, y, target) => {
+    if (target.closest('input[type="range"], textarea')) { g = null; return; }
+    g = { x0: x, y0: y, dragging: false, off: 0, lastX: x, lastT: performance.now(), v: 0 };
+  };
+  const move = (x, y, ev) => {
+    if (!g) return;
+    const dx = x - g.x0, dy = y - g.y0;
+    if (!g.dragging) {
+      if (dx > 8 && dx > Math.abs(dy) * 1.2) {
+        g.dragging = true; g.x0 = x;
+        d.classList.add("dragged"); d.style.transition = "none"; app.style.transition = "none";
+      } else if (Math.abs(dy) > 8 || dx < -8) { g = null; return; }
+      else return;
+    }
+    if (ev.cancelable) ev.preventDefault();
+    g.off = Math.max(0, x - g.x0);
+    const now = performance.now(), dt = Math.max(1, now - g.lastT);
+    g.v = 0.8 * ((x - g.lastX) / dt) + 0.2 * g.v; g.lastX = x; g.lastT = now;
+    d.style.transform = `translateX(${g.off}px)`;
+    const w = d.clientWidth || 1;
+    app.style.transform = `translateX(${-22 * (1 - g.off / w)}%)`;
+  };
+  const end = () => {
+    if (!g) return;
+    const st = g; g = null;
+    if (!st.dragging) return;
+    suppressClick = true; setTimeout(() => { suppressClick = false; }, 350);
+    app.style.transition = ""; app.style.transform = "";
+    if (st.off > d.clientWidth * 0.35 || (st.v > 0.35 && st.off > 40)) { close(); return; }
+    d.style.transition = "transform 0.3s cubic-bezier(0.32, 0.72, 0, 1)";
+    d.style.transform = "";
+    setTimeout(() => { if (!g) { d.style.transition = ""; d.classList.remove("dragged"); } }, 320);
+  };
+  d.addEventListener("touchstart", (e) => { if (e.touches.length === 1) begin(e.touches[0].clientX, e.touches[0].clientY, e.target); else g = null; }, { passive: true });
+  d.addEventListener("touchmove", (e) => move(e.touches[0].clientX, e.touches[0].clientY, e), { passive: false });
+  d.addEventListener("touchend", end); d.addEventListener("touchcancel", end);
+  d.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse" && e.button === 0) begin(e.clientX, e.clientY, e.target); });
+  window.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse" && d.open) move(e.clientX, e.clientY, e); });
+  window.addEventListener("pointerup", (e) => { if (e.pointerType === "mouse") end(); });
   d.addEventListener("click", (e) => { if (suppressClick) { e.stopPropagation(); e.preventDefault(); } }, true);
 }
 
@@ -1886,19 +1999,19 @@ $("voiceList").addEventListener("click", (e) => {
   Guided.prefetch(settings.guided, settings.voice);
   if (!session) renderIdle();
 });
-function openGuided() { buildGuided(); gdlg.querySelector(".sheet-body").scrollTop = 0; gdlg.showModal(); }
+function openGuided() { buildGuided(); gdlg.querySelector(".sheet-body").scrollTop = 0; gdlg.showModal(); $("app").classList.add("behind"); }
 $("musicToggle").addEventListener("click", () => {
   settings.music = !settings.music; store.save(settings);
   $("musicToggle").setAttribute("aria-checked", String(settings.music));
   if (settings.music) Guided.prefetch(settings.guided, settings.voice);
   if (!session) renderIdle();
 });
-function closeGuided() { Sound.ctx && Sound.stopPreview(); closeSheet(gdlg); }
+function closeGuided() { Sound.ctx && Sound.stopPreview(); $("app").classList.remove("behind"); closeSheet(gdlg); }
 $("openGuided").addEventListener("click", openGuided);
 $("guidedOpen").addEventListener("click", openGuided);
 $("closeGuided").addEventListener("click", closeGuided);
 $("guidedOff").addEventListener("click", () => { Haptics.tap(); selectMeditation(null); });
-enableSheet(gdlg, closeGuided);
+enablePage(gdlg, closeGuided);
 
 /* =========================================================
    Verlauf – schlicht: keine Serien, keine Abzeichen

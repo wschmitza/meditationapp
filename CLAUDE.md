@@ -9,7 +9,11 @@
 - Großer runder Start/Stopp-Button („Beginnen“ / „Tippen zum Beenden“), Fortschrittsring.
 - Ablauf: 1 Min. „Ankommen“ → Gong → Meditation (3–90 Min., Stepper auf dem Hauptscreen)
   → letzte Minute schwillt Meeresrauschen an (kubische Kurve) → Gong → Rauschen klingt in ca. 20 s aus.
-- Geführte Meditationen (Blatt-Knopf links in der Toolbar, Sheet `#guided`): 3 Meditationen
+- Navigation (18.12.2026 auf Wunsch): Knöpfe Geführt/Verlauf/Einstellungen in einer unteren Leiste
+  (`nav.tabbar`, Glas-Kapsel mit Symbol + Beschriftung), oben nur der Titel. Geführte Meditationen öffnen
+  als ganze Seite von rechts (`dialog.sheet.page`, „‹ Zurück“, nach rechts wischen schließt, `enablePage()`,
+  Hauptseite rückt per `.app.behind` leicht nach links). Einstellungen und Verlauf bleiben Sheets von unten.
+- Geführte Meditationen (Blatt-Knopf in der unteren Leiste, Seite `#guided`): 3 Meditationen
   („Ankommen im Atem“ = Pusteblume, „Reise durch den Körper“ = Farn, „Sanft in den Schlaf“ = Lavendel + Mondsichel; Linien-Motive aus `tools/motifs.py`,
   als `MOTIF` in index.html) × 4 ElevenLabs-Stimmen (Elias, Thomas, Lana, Kathy). Auswahl in
   `settings.guided` (null = Timer) und `settings.voice`; Hauptscreen zeigt dann statt Stepper eine Leiste
