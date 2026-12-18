@@ -76,7 +76,8 @@
   (Text `#6D28D9`) / Salbei `#059669` (Text `#047857`);
   dunkel `#0F172A` / Karte `#192134` / Text `#F1F5F9` / sekundär `#94A3B8` / Lavendel `#A78BFA`
   (Text `#C4B5FD`) / Salbei `#34D399`.
-- Serif für Display (New York / ui-serif), Systemschrift sonst. Alle Textkontraste ≥ 4,5:1.
+- Display-Schrift SF Pro Rounded (`ui-rounded`, 18.12.2026 auf Wunsch statt New York), Systemschrift (SF Pro) sonst.
+  Alle Textkontraste ≥ 4,5:1.
 
 ## macOS-App (`macos/`)
 Entschieden: native SwiftUI-App (nicht Tauri). Die PWA bleibt unverändert.
