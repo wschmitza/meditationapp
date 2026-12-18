@@ -1119,11 +1119,13 @@ const Sound = {
     const dead = this.ctx && (this.ctx.state === "closed" || this.ctx.state === "interrupted");
     const young = this.ctx && !this.stale && !dead && performance.now() - this.born < 1000;
     if (this.ctx && !this.session && !young && (fresh || this.stale || dead)) {
+      // alten Kontext sofort schließen: zwei gleichzeitig laufende Kontexte können auf iOS knistern
       const old = this.ctx; this.ctx = null; this.preview = null; this.previewToken = null;
-      setTimeout(() => { try { old.close(); } catch (e) {} }, 1500); // Ausblenden zu Ende laufen lassen
+      this.stopKeepAlive(); try { old.close(); } catch (e) {}
     }
     this.stale = false;
-    this.wakeSession();
+    const wake = !this.ctx || this.ctx.state !== "running";
+    this.sessionType(); // vor dem Anlegen des Kontexts
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       const ctx = new AC({ latencyHint: "playback" });
@@ -1132,6 +1134,7 @@ const Sound = {
       ctx.onstatechange = () => { if (ctx === this.ctx && ctx.state === "interrupted" && !this.session) this.stale = true; };
       this.ctx = ctx; this.born = performance.now();
     }
+    if (wake) this.wakeSession(this.ctx.sampleRate); // nur wenn nötig, nicht bei jedem Antippen
     if (this.ctx.state !== "running") this.ctx.resume().catch(() => {});
     this.keepAlive();
     // winziger stiller Puffer: gibt die Ausgabe im Fingertipp frei
@@ -1143,23 +1146,29 @@ const Sound = {
   },
   // iOS-Audiositzung (wieder) aktivieren: Wiedergabe-Kategorie setzen und ein stilles
   // <audio>-Element abspielen – das holt die Sitzung zuverlässig zurück, auch nach langer Pause.
-  wakeSession() {
+  sessionType() {
     try {
       const as = navigator.audioSession;
       if (as) { if (as.state && as.state !== "active") as.type = "auto"; as.type = "playback"; }
     } catch (e) {}
+  },
+  wakeSession(rate) {
     try {
-      if (!this.keeper) {
-        const n = 4410, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+      // stilles WAV mit derselben Abtastrate wie der Audiokontext: ein abweichendes (z. B. 44,1 statt
+      // 48 kHz) schaltet auf iOS die Hardware um, und die Klänge werden knisternd umgerechnet
+      rate = Math.round(rate || 48000);
+      if (!this.keeper || this.keeperRate !== rate) {
+        const n = Math.round(rate / 10), buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
         const w = (o, str) => { for (let i = 0; i < str.length; i++) v.setUint8(o + i, str.charCodeAt(i)); };
         w(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); w(8, "WAVEfmt "); v.setUint32(16, 16, true);
-        v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 44100, true);
-        v.setUint32(28, 88200, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+        v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true);
+        v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
         w(36, "data"); v.setUint32(40, n * 2, true);
         const el = document.createElement("audio");
         el.src = URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
         el.setAttribute("playsinline", ""); el.preload = "auto"; el.volume = 0;
-        this.keeper = el;
+        if (this.keeper) URL.revokeObjectURL(this.keeper.src);
+        this.keeper = el; this.keeperRate = rate;
       }
       this.keeper.currentTime = 0;
       const p = this.keeper.play(); if (p && p.catch) p.catch(() => {});
@@ -1194,6 +1203,8 @@ const Sound = {
   },
   ocean() { return this.oceanBuf || (this.oceanBuf = renderOcean(this.ctx)); },
   vol(v) { return Math.pow(v / 100, 1.6); }, // wahrnehmungsnahe Kurve
+  // Lana ist in allen Aufnahmen ca. 3 dB leiser als die anderen Stimmen (gemessen, LUFS) → angleichen
+  voiceTrim(id) { return id === "lana" ? 1.4 : 1; },
 
   stopPreview() {
     this.previewToken = null;
@@ -1242,7 +1253,7 @@ const Sound = {
     let buf;
     try { buf = await Guided.voice(ctx, id); } catch (e) { return; }
     if (this.previewToken !== token) return; // inzwischen etwas anderes angetippt
-    const gain = ctx.createGain(); gain.gain.value = this.vol(volume); gain.connect(ctx.destination);
+    const gain = ctx.createGain(); gain.gain.value = this.vol(volume) * this.voiceTrim(id); gain.connect(ctx.destination);
     const src = ctx.createBufferSource(); src.buffer = buf; src.connect(gain);
     src.start(ctx.currentTime + 0.03);
     this.preview = { src, gain };
@@ -1265,7 +1276,7 @@ const Sound = {
     gong(tGong1);
     if (!cfg.sleep) gong(tEnd); // Einschlafen: kein Schlussgong
 
-    const vg = ctx.createGain(); vg.gain.value = this.vol(cfg.voiceVol); vg.connect(master);
+    const vg = ctx.createGain(); vg.gain.value = this.vol(cfg.voiceVol) * this.voiceTrim(cfg.voice); vg.connect(master);
     const pre = 0.04;
     for (const it of plan.items) {
       const s = ctx.createBufferSource(); s.buffer = cfg.buf; s.connect(vg);
@@ -1612,7 +1623,7 @@ async function start() {
     const plan = guidedPlan(med, settings.voice);
     times = Sound.scheduleGuided({
       buf, plan, sleep: !!med.sleep, bowl: settings.bowl, gongVol: settings.gongVol,
-      oceanVol: settings.oceanVol, voiceVol: settings.voiceVol,
+      oceanVol: settings.oceanVol, voiceVol: settings.voiceVol, voice: settings.voice,
       musicBuf, music: musicFor(med.id), musicVol: settings.musicVol,
     });
     planned = Math.round(plan.tEnd / 60);
