@@ -12,7 +12,8 @@
 - Navigation (18.12.2026 auf Wunsch): Knöpfe Geführt/Verlauf/Einstellungen in einer unteren Leiste
   (`nav.tabbar`, Glas-Kapsel mit Symbol + Beschriftung), oben nur der Titel. Geführte Meditationen öffnen
   als ganze Seite von rechts (`dialog.sheet.page`, „‹ Zurück“, nach rechts wischen schließt, `enablePage()`,
-  Hauptseite rückt per `.app.behind` leicht nach links). Einstellungen und Verlauf bleiben Sheets von unten.
+  Hauptseite rückt per `.app.behind` leicht nach links; Wischen per rAF, `.swiping` schaltet Unschärfe ab,
+  Restweg mit Fingertempo 170–380 ms). Einstellungen und Verlauf bleiben Sheets von unten.
 - Geführte Meditationen (Blatt-Knopf in der unteren Leiste, Seite `#guided`): 3 Meditationen
   („Ankommen im Atem“ = Pusteblume, „Reise durch den Körper“ = Farn, „Sanft in den Schlaf“ = Lavendel + Mondsichel; Linien-Motive aus `tools/motifs.py`,
   als `MOTIF` in index.html) × 4 ElevenLabs-Stimmen (Elias, Thomas, Lana, Kathy). Auswahl in

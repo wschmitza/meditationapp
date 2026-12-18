@@ -1,6 +1,6 @@
 // Offline-Fähigkeit mit "Netzwerk zuerst" für die Seite selbst:
 // Online kommt immer die neueste Version, offline die zuletzt gespeicherte.
-const CACHE = "stille-v12";
+const CACHE = "stille-v13";
 const AUDIO = "stille-audio-v1"; // Sprachdateien: unveränderlich, bleiben über Updates erhalten
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon.svg",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];

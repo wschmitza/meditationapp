@@ -435,6 +435,10 @@ dialog.sheet.page::backdrop { background: rgba(15, 23, 42, 0.14); }
 @keyframes page-in { from { transform: translateX(100%); } to { transform: none; } }
 @keyframes page-out { to { transform: translateX(100%); } }
 .app { transition: transform 0.42s var(--ease); }
+/* Während des Wischens: eigene Ebenen, keine teuren Unschärfe-Effekte im bewegten Bild */
+.swiping .app, .swiping dialog.sheet.page { will-change: transform; }
+.swiping .tabbar, .swiping .guided-pill { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--bg-cell); }
+dialog.sheet.page::backdrop { opacity: var(--dim, 1); }
 .app.behind { transform: translateX(-22%); }
 .page .sheet-header { padding-top: calc(env(safe-area-inset-top) + 4px); }
 .page .sheet-header, .page .sheet-body { width: 100%; max-width: 640px; margin: 0 auto; }
@@ -862,7 +866,7 @@ input[type="range"]::-moz-range-thumb {
     </ul>
     <p class="section-footer">Beim Loslassen hörst du eine Probe. Die Gesamtlautstärke regelst du mit den Lautstärketasten deines Geräts.</p>
 
-    <h3 class="section-header">Ablauf</h3>
+    <h3 class="section-header">Ablauf der nicht geführten Meditation</h3>
     <div class="list">
       <ol class="flow">
         <li><span class="t">0:00</span><span>Ankommen – eine Minute Stille</span></li>
@@ -1814,7 +1818,7 @@ applyTheme();
 
 function openSettings() { buildBowlList(); dlg.showModal(); }
 /* ---------- Sheets (Einstellungen, Verlauf) ---------- */
-function closeSheet(d) {
+function closeSheet(d, instant) {
   if (!d.open || d.classList.contains("closing")) return;
   d.classList.add("closing");
   let finished = false;
@@ -1825,7 +1829,7 @@ function closeSheet(d) {
     d.style.transition = ""; d.style.transform = "";
     d.dispatchEvent(new Event("sheetclosed"));
   };
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return done();
+  if (instant || matchMedia("(prefers-reduced-motion: reduce)").matches) return done();
   if (d.classList.contains("dragged")) {
     // aus der aktuellen Wischposition heraus nach unten gleiten
     d.style.transition = "transform 0.24s ease-in";
@@ -1892,10 +1896,20 @@ function enableSheet(d, close) {
 }
 
 // Seite von rechts: nach rechts wischen (an jeder Stelle) führt zurück – wie in iOS-Navigationen.
+// Flüssig: Bewegung je Bildschirmbild (rAF), Seite und Hauptseite gleiten mit gleicher Kurve,
+// Restweg beim Loslassen mit der Fingergeschwindigkeit.
 function enablePage(d, close) {
-  const app = $("app");
-  let g = null, suppressClick = false;
+  const app = $("app"), root = document.documentElement;
+  const SHIFT = 0.22, EASE = "cubic-bezier(0.25, 0.9, 0.3, 1)";
+  let g = null, suppressClick = false, raf = 0;
   d.addEventListener("cancel", (e) => { e.preventDefault(); close(); });
+  const paint = () => {
+    raf = 0; if (!g) return;
+    const w = d.clientWidth || 1, f = Math.min(1, g.off / w);
+    d.style.transform = `translate3d(${g.off}px,0,0)`;
+    app.style.transform = `translate3d(${(-SHIFT * (1 - f) * 100).toFixed(2)}%,0,0)`;
+    d.style.setProperty("--dim", (1 - f).toFixed(3));
+  };
   const begin = (x, y, target) => {
     if (target.closest('input[type="range"], textarea')) { g = null; return; }
     g = { x0: x, y0: y, dragging: false, off: 0, lastX: x, lastT: performance.now(), v: 0 };
@@ -1904,30 +1918,46 @@ function enablePage(d, close) {
     if (!g) return;
     const dx = x - g.x0, dy = y - g.y0;
     if (!g.dragging) {
-      if (dx > 8 && dx > Math.abs(dy) * 1.2) {
-        g.dragging = true; g.x0 = x;
-        d.classList.add("dragged"); d.style.transition = "none"; app.style.transition = "none";
+      if (dx > 6 && dx > Math.abs(dy) * 1.2) {
+        g.dragging = true; g.x0 = x - dx; // Seite folgt dem Finger ohne Sprung
+        root.classList.add("swiping"); d.classList.add("dragged");
+        d.style.transition = "none"; app.style.transition = "none";
       } else if (Math.abs(dy) > 8 || dx < -8) { g = null; return; }
       else return;
     }
     if (ev.cancelable) ev.preventDefault();
     g.off = Math.max(0, x - g.x0);
-    const now = performance.now(), dt = Math.max(1, now - g.lastT);
-    g.v = 0.8 * ((x - g.lastX) / dt) + 0.2 * g.v; g.lastX = x; g.lastT = now;
-    d.style.transform = `translateX(${g.off}px)`;
-    const w = d.clientWidth || 1;
-    app.style.transform = `translateX(${-22 * (1 - g.off / w)}%)`;
+    const now = performance.now(), dt = now - g.lastT;
+    if (dt > 0) { g.v = 0.7 * ((x - g.lastX) / dt) + 0.3 * g.v; g.lastX = x; g.lastT = now; }
+    if (!raf) raf = requestAnimationFrame(paint);
   };
   const end = () => {
     if (!g) return;
     const st = g; g = null;
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
     if (!st.dragging) return;
     suppressClick = true; setTimeout(() => { suppressClick = false; }, 350);
-    app.style.transition = ""; app.style.transform = "";
-    if (st.off > d.clientWidth * 0.35 || (st.v > 0.35 && st.off > 40)) { close(); return; }
-    d.style.transition = "transform 0.3s cubic-bezier(0.32, 0.72, 0, 1)";
-    d.style.transform = "";
-    setTimeout(() => { if (!g) { d.style.transition = ""; d.classList.remove("dragged"); } }, 320);
+    const w = d.clientWidth || 1;
+    if (performance.now() - st.lastT > 100) st.v = 0; // Finger stand still
+    const leave = st.off > w * 0.4 || (st.v > 0.3 && st.off > 30);
+    const rest = leave ? w - st.off : st.off;
+    const speed = Math.max(Math.abs(st.v), leave ? 1.2 : 0.9); // px/ms
+    const ms = Math.round(Math.min(380, Math.max(170, rest / speed)));
+    const tr = `transform ${ms}ms ${EASE}`;
+    d.style.transition = tr; app.style.transition = tr;
+    requestAnimationFrame(() => {
+      d.style.transform = leave ? `translate3d(${w}px,0,0)` : "translate3d(0,0,0)";
+      app.style.transform = leave ? "translate3d(0,0,0)" : `translate3d(${-SHIFT * 100}%,0,0)`;
+      d.style.setProperty("--dim", leave ? "0" : "1");
+    });
+    setTimeout(() => {
+      root.classList.remove("swiping");
+      d.style.removeProperty("--dim");
+      if (leave) { close(true); return; }
+      d.style.transition = ""; d.style.transform = ""; d.classList.remove("dragged");
+      app.style.transition = "none"; app.style.transform = ""; // Klasse .behind hält dieselbe Lage
+      requestAnimationFrame(() => { app.style.transition = ""; });
+    }, ms + 20);
   };
   d.addEventListener("touchstart", (e) => { if (e.touches.length === 1) begin(e.touches[0].clientX, e.touches[0].clientY, e.target); else g = null; }, { passive: true });
   d.addEventListener("touchmove", (e) => move(e.touches[0].clientX, e.touches[0].clientY, e), { passive: false });
@@ -2006,7 +2036,11 @@ $("musicToggle").addEventListener("click", () => {
   if (settings.music) Guided.prefetch(settings.guided, settings.voice);
   if (!session) renderIdle();
 });
-function closeGuided() { Sound.ctx && Sound.stopPreview(); $("app").classList.remove("behind"); closeSheet(gdlg); }
+function closeGuided(instant) {
+  Sound.ctx && Sound.stopPreview();
+  const app = $("app"); app.classList.remove("behind"); app.style.transition = ""; app.style.transform = "";
+  closeSheet(gdlg, instant === true);
+}
 $("openGuided").addEventListener("click", openGuided);
 $("guidedOpen").addEventListener("click", openGuided);
 $("closeGuided").addEventListener("click", closeGuided);
