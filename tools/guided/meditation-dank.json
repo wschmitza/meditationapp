@@ -1,0 +1,91 @@
+{
+  "titel": "Dankbarkeit",
+  "dauer_ziel_min": 15,
+  "hinweis": "Jeder Abschnitt wird einzeln gesprochen. 'pause' ist die Stille danach in Sekunden. Ein ' | ' im Text erzeugt eine kurze Atempause (1,8 s) innerhalb des Abschnitts.",
+  "abschnitte": [
+    {
+      "text": "Willkommen. In dieser Meditation richten wir den Blick auf das, was schon da ist. | Auf das, wofür wir dankbar sein können.",
+      "pause": 5
+    },
+    {
+      "text": "Setz dich bequem hin, aufrecht und gelöst. | Wenn du magst, schließe die Augen.",
+      "pause": 7
+    },
+    {
+      "text": "Atme tief ein. | Und lang aus. | Noch einmal. Ein. | Und aus.",
+      "pause": 10
+    },
+    {
+      "text": "Lass den Atem nun von selbst fließen. Spüre, wie er dich trägt. | Ohne dass du etwas tun musst.",
+      "pause": 20
+    },
+    {
+      "text": "Schon dieser Atem ist ein Geschenk. Er begleitet dich seit deinem ersten Tag. | Jeden Moment.",
+      "pause": 25
+    },
+    {
+      "text": "Spüre deinen Körper. Die Füße, die dich tragen. Die Hände, die so vieles für dich tun. | Sag ihnen innerlich danke.",
+      "pause": 35
+    },
+    {
+      "text": "Nun denke an den heutigen Tag oder an gestern. | Gab es einen kleinen Moment, der gut war? | Ein warmes Getränk. Ein Lichtstrahl. Ein freundliches Wort.",
+      "pause": 15
+    },
+    {
+      "text": "Bleib bei diesem Moment. Lass ihn noch einmal lebendig werden. | Die Farben. Die Geräusche. Wie es sich angefühlt hat.",
+      "pause": 45
+    },
+    {
+      "text": "Dankbarkeit muss nicht groß sein. | Oft wohnt sie in den kleinen Dingen, die wir sonst übersehen.",
+      "pause": 30
+    },
+    {
+      "text": "Denke jetzt an einen Menschen, für den du dankbar bist. | Jemand, der dich begleitet, unterstützt oder einfach froh macht.",
+      "pause": 12
+    },
+    {
+      "text": "Stell dir sein Gesicht vor. Vielleicht ein Lächeln. | Und sag ihm innerlich: | Danke, dass es dich gibt.",
+      "pause": 50
+    },
+    {
+      "text": "Spüre, was in dir geschieht, wenn du daran denkst. Vielleicht Wärme im Brustkorb. | Vielleicht Weite. | Lass es einfach da sein.",
+      "pause": 40
+    },
+    {
+      "text": "Nun denke an etwas, das selbstverständlich scheint. Ein Dach über dem Kopf. Sauberes Wasser. Ein Bett am Abend. | Vieles davon ist für viele Menschen nicht selbstverständlich.",
+      "pause": 45
+    },
+    {
+      "text": "Vielleicht gibt es auch eine schwierige Erfahrung, aus der etwas Gutes gewachsen ist. Eine Einsicht. Eine Kraft, die du vorher nicht kanntest. | Du musst sie nicht schönreden. | Nur sehen, was sie dir auch gegeben hat.",
+      "pause": 55
+    },
+    {
+      "text": "Wenn Gedanken abschweifen, ist das in Ordnung. Kehre freundlich zurück. | Zu dem, wofür du dankbar bist.",
+      "pause": 45
+    },
+    {
+      "text": "Lass nun alle Bilder los und ruhe in diesem Gefühl. | Einfach nur Dankbarkeit. | Atemzug für Atemzug.",
+      "pause": 70
+    },
+    {
+      "text": "Langsam kommen wir zum Ende dieser Meditation.",
+      "pause": 5,
+      "ausklang": true
+    },
+    {
+      "text": "Wähle eine Sache, für die du heute besonders dankbar bist. | Nimm sie mit in deinen Tag.",
+      "pause": 12,
+      "ausklang": true
+    },
+    {
+      "text": "Vielleicht magst du heute jemandem danke sagen. | Mit einem Wort oder einer kleinen Geste.",
+      "pause": 8,
+      "ausklang": true
+    },
+    {
+      "text": "Bewege sanft deine Finger und Zehen. | Und wenn du bereit bist, öffne langsam die Augen.",
+      "pause": 6,
+      "ausklang": true
+    }
+  ]
+}

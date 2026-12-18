@@ -1,0 +1,111 @@
+{
+  "titel": "Güte und Mitgefühl",
+  "dauer_ziel_min": 15,
+  "hinweis": "Jeder Abschnitt wird einzeln gesprochen. 'pause' ist die Stille danach in Sekunden. Ein ' | ' im Text erzeugt eine kurze Atempause (1,8 s) innerhalb des Abschnitts.",
+  "abschnitte": [
+    {
+      "text": "Willkommen. Diese Meditation lädt dich ein, Freundlichkeit zu üben. | Dir selbst gegenüber und anderen.",
+      "pause": 5
+    },
+    {
+      "text": "Setz dich bequem hin. Lass die Schultern sinken. | Wenn du magst, schließe die Augen.",
+      "pause": 7
+    },
+    {
+      "text": "Atme ein paar Mal ruhig ein und aus. | Spüre, wie der Atem kommt. | Und wieder geht.",
+      "pause": 12
+    },
+    {
+      "text": "Lege, wenn es sich gut anfühlt, eine Hand auf dein Herz. Spüre die Wärme deiner Hand. | Den sanften Druck.",
+      "pause": 15
+    },
+    {
+      "text": "Wir beginnen mit dir selbst. Das fällt vielen am schwersten. | Und es ist genau der richtige Anfang.",
+      "pause": 8
+    },
+    {
+      "text": "Sprich innerlich mit mir, in deinem eigenen Tempo. | Möge es mir gut gehen.",
+      "pause": 8
+    },
+    {
+      "text": "Möge ich sicher und geborgen sein.",
+      "pause": 8
+    },
+    {
+      "text": "Möge ich gesund sein. | Möge ich mit Leichtigkeit leben.",
+      "pause": 10
+    },
+    {
+      "text": "Wiederhole diese Sätze nun still für dich. Du musst nichts Besonderes fühlen. | Es genügt, den Wunsch zu schicken.",
+      "pause": 65
+    },
+    {
+      "text": "Wenn Widerstand auftaucht oder Leere, ist das in Ordnung. Auch das darf da sein. | Bleib freundlich mit dir.",
+      "pause": 35
+    },
+    {
+      "text": "Denke nun an einen Menschen, der dir gutgetan hat. Jemand, bei dem dir das Herz aufgeht. | Stell dir vor, er sitzt dir gegenüber.",
+      "pause": 12
+    },
+    {
+      "text": "Schick ihm deine guten Wünsche. | Mögest du glücklich sein. | Mögest du sicher und geborgen sein. | Mögest du gesund sein und mit Leichtigkeit leben.",
+      "pause": 60
+    },
+    {
+      "text": "Vielleicht spürst du ein Lächeln. Eine Wärme. | Lass sie sich ausbreiten.",
+      "pause": 25
+    },
+    {
+      "text": "Nun denke an einen Menschen, den du kaum kennst. Jemand aus der Nachbarschaft, aus dem Laden, von der Straße. | Auch er wünscht sich, glücklich zu sein. Genau wie du.",
+      "pause": 12
+    },
+    {
+      "text": "Mögest du glücklich sein. | Mögest du sicher sein. | Mögest du gesund sein und mit Leichtigkeit leben.",
+      "pause": 55
+    },
+    {
+      "text": "Wenn du magst, denke jetzt an einen Menschen, mit dem es schwierig ist. Wähle niemanden, der dich zu sehr aufwühlt. | Nur jemanden, bei dem es ein wenig hakt.",
+      "pause": 12
+    },
+    {
+      "text": "Auch dieser Mensch möchte nicht leiden. | Versuche, ihm vorsichtig dasselbe zu wünschen. | Mögest du Frieden finden.",
+      "pause": 60
+    },
+    {
+      "text": "Wird es zu viel, kehre einfach zu dir selbst zurück. Zur Hand auf deinem Herzen. | Du kannst später weitergehen.",
+      "pause": 30
+    },
+    {
+      "text": "Und nun lass deine Güte weiter werden. Zu allen Menschen in deiner Stadt. | In deinem Land. | Zu allen Lebewesen auf dieser Erde.",
+      "pause": 12
+    },
+    {
+      "text": "Mögen alle Wesen glücklich sein. | Mögen alle Wesen sicher sein. | Mögen alle Wesen in Frieden leben.",
+      "pause": 75
+    },
+    {
+      "text": "Ruhe noch einen Moment in diesem Gefühl. Ganz ohne Worte. | Nur Wohlwollen.",
+      "pause": 75
+    },
+    {
+      "text": "Langsam kommen wir zum Ende dieser Meditation.",
+      "pause": 5,
+      "ausklang": true
+    },
+    {
+      "text": "Nimm noch einmal deine Hand auf dem Herzen wahr. | Und schick dir selbst ein letztes Mal einen freundlichen Gedanken.",
+      "pause": 12,
+      "ausklang": true
+    },
+    {
+      "text": "Nimm diese Freundlichkeit mit in deinen Tag. | Zu den Menschen, denen du begegnest.",
+      "pause": 8,
+      "ausklang": true
+    },
+    {
+      "text": "Wenn du bereit bist, öffne langsam die Augen.",
+      "pause": 6,
+      "ausklang": true
+    }
+  ]
+}

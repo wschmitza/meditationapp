@@ -103,6 +103,8 @@ if __name__ == "__main__":
     import sys
     print("DANDELION=" + dandelion())
     print("FERN=" + fern())
+    print("LOTUS=" + lotus())
+    print("CAIRN=" + cairn())
 
 
 def lavender():
@@ -154,4 +156,48 @@ def lavender():
     # zwei schmale Blätter am Grund
     out.append('<path class="m-fill" d="M117 100C104 90 94 88 84 80C96 94 106 98 117 100Z"/>')
     out.append('<path class="m-fill" d="M121 98C134 90 142 90 152 84C142 96 132 98 121 98Z"/>')
+    return "".join(out)
+
+def lotus():
+    """Lotusblüte auf dem Wasser – für die Metta-Meditation."""
+    cx, by = 168, 74
+    out = []
+    def petal(angle, length, width, cls="m-fill"):
+        # Blütenblatt als zwei Bézierkurven von der Basis zur Spitze, um 'angle' (Grad, 0 = oben) gedreht
+        a = math.radians(angle)
+        tx, ty = cx + length * math.sin(a), by - length * math.cos(a)
+        nx, ny = math.cos(a), math.sin(a)
+        c1 = (cx + 0.45 * (tx - cx) + width * nx, by + 0.45 * (ty - by) + width * ny)
+        c2 = (cx + 0.45 * (tx - cx) - width * nx, by + 0.45 * (ty - by) - width * ny)
+        return (f'<path class="{cls}" d="M{cx} {by}Q{f(c1[0])} {f(c1[1])} {f(tx)} {f(ty)}'
+                f'Q{f(c2[0])} {f(c2[1])} {cx} {by}Z"/>')
+    for ang, ln, w in [(-78, 34, 9), (78, 34, 9), (-52, 42, 11), (52, 42, 11), (-24, 50, 12), (24, 50, 12)]:
+        out.append(petal(ang, ln, w))
+    out.append(petal(0, 56, 13))
+    # Wasserlinien
+    out.append(f'<g class="m-line" stroke-width="0.9" stroke-opacity="0.7">'
+               f'<path d="M{cx-58} {by+8}C{cx-40} {by+4} {cx-22} {by+12} {cx-4} {by+8}"/>'
+               f'<path d="M{cx+6} {by+8}C{cx+24} {by+4} {cx+42} {by+12} {cx+60} {by+8}"/>'
+               f'<path d="M{cx-34} {by+18}C{cx-16} {by+14} {cx+14} {by+22} {cx+36} {by+17}" stroke-opacity="0.45"/></g>')
+    for x, y, r in [(cx - 46, 22, 1.1), (cx + 50, 28, 0.9), (cx + 30, 12, 0.7)]:
+        out.append(f'<circle class="m-dot" cx="{x}" cy="{y}" r="{r}" opacity="0.6"/>')
+    return "".join(out)
+
+
+def cairn():
+    """Kleiner Steinturm – für die kurze Pause."""
+    cx, gy = 166, 92
+    stones = [(44, 12, 0), (34, 10, -3), (25, 8.5, 2), (17, 7, -1), (10, 5.5, 1)]  # Halbachsen, Versatz
+    out, y = [], gy
+    for rx, ry, dx in stones:
+        y -= ry
+        out.append(f'<ellipse class="m-fill" cx="{cx + dx}" cy="{f(y)}" rx="{rx/2:.1f}" ry="{ry/2*1.0:.1f}"/>'
+                   .replace(f'rx="{rx/2:.1f}"', f'rx="{f(rx/2*1.6)}"').replace(f'ry="{ry/2*1.0:.1f}"', f'ry="{f(ry*0.62)}"'))
+        y -= ry * 0.2
+    out.append(f'<path class="m-line" d="M{cx-70} {gy}C{cx-30} {gy-2} {cx+30} {gy+2} {cx+70} {gy}" stroke-width="0.9" stroke-opacity="0.7"/>')
+    # Grashalme
+    out.append(f'<g class="m-line" stroke-width="0.9"><path d="M{cx+44} {gy}Q{cx+46} {gy-10} {cx+52} {gy-16}"/>'
+               f'<path d="M{cx+48} {gy}Q{cx+50} {gy-8} {cx+46} {gy-14}"/><path d="M{cx-48} {gy}Q{cx-50} {gy-9} {cx-56} {gy-13}"/></g>')
+    for x, yy, r in [(cx + 34, 30, 1.0), (cx - 40, 40, 0.8)]:
+        out.append(f'<circle class="m-dot" cx="{x}" cy="{yy}" r="{r}" opacity="0.6"/>')
     return "".join(out)

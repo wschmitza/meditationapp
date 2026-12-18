@@ -14,8 +14,9 @@
   als ganze Seite von rechts (`dialog.sheet.page`, „‹ Zurück“, nach rechts wischen schließt, `enablePage()`,
   Hauptseite rückt per `.app.behind` leicht nach links; Wischen per rAF, `.swiping` schaltet Unschärfe ab,
   Restweg mit Fingertempo 170–380 ms). Einstellungen und Verlauf bleiben Sheets von unten.
-- Geführte Meditationen (Blatt-Knopf in der unteren Leiste, Seite `#guided`): 3 Meditationen
-  („Ankommen im Atem“ = Pusteblume, „Reise durch den Körper“ = Farn, „Sanft in den Schlaf“ = Lavendel + Mondsichel; Linien-Motive aus `tools/motifs.py`,
+- Geführte Meditationen (Blatt-Knopf in der unteren Leiste, Seite `#guided`): 5 Meditationen in der Reihenfolge
+  „Ankommen im Atem“ (Pusteblume), „Kurze Pause“ (`pause`, 5 Min., Steinturm), „Reise durch den Körper“ (Farn),
+  „Güte und Mitgefühl“ (`metta`, 15 Min., Lotus), „Sanft in den Schlaf“ (Lavendel + Mondsichel); Linien-Motive aus `tools/motifs.py`,
   als `MOTIF` in index.html) × 4 ElevenLabs-Stimmen (Elias, Thomas, Lana, Kathy). Auswahl in
   `settings.guided` (null = Timer) und `settings.voice`; Hauptscreen zeigt dann statt Stepper eine Leiste
   (`#guidedPill`, × = zurück zum Timer). Stimme hat eigenen Lautstärkeregler (`voiceVol`).
@@ -100,5 +101,11 @@ Entschieden: native SwiftUI-App (nicht Tauri). Die PWA bleibt unverändert.
 - ElevenLabs: Starter-Abo, Schlüssel als Netzwerk-Secret für api.elevenlabs.io in der Cloud-Umgebung
   „Standard“ (Header xi-api-key). Max. 2 gleichzeitige Anfragen. Verbrauch zuletzt ca. 13.000 von 40.000
   (Musik ~750 Credits/Min., Zähler bucht Musik verzögert). Stimm-IDs stehen in `tools/build_guided.py`.
-- Offen/Ideen: macOS-App auf Gong-Änderungen und ggf. geführte Meditationen nachziehen; weitere
-  Meditationen (z. B. Metta, 5-Min.-Pause); Musik optional auch im stillen Timer.
+- 18.12.2026: Metta und Kurze Pause mit allen 4 Stimmen + eigener Musik (Metta G-Dur warm, Pause C-Dur luftig)
+  erzeugt. OFFEN: „Dankbarkeit“ (`tools/guided/meditation-dank.json`, ca. 15 Min., 2.197 Zeichen) – Skript fertig,
+  Erzeugung nach dem ElevenLabs-Reset am 17.01.2027 (Kontingent reichte nicht). Dann: build_guided.py NUR mit
+  dem neuen Skript aufrufen (el_cache ist nicht im Repo, sonst werden alte Meditationen neu bezahlt), Einträge aus
+  tools/guided_manifest.json in GUIDED einfügen, Musik erzeugen (ElevenLabs Music, `music_v1`, 180 s,
+  force_instrumental) + make_music_loop.py, Motiv in tools/motifs.py, MED_INFO/MOTIF/MUSIC/Farben ergänzen,
+  Pausen auf ~15 Min. abstimmen.
+- macOS-App vom Nutzer zurückgestellt (18.12.2026). Idee: Musik optional auch im stillen Timer.

@@ -1,0 +1,45 @@
+{
+  "titel": "Kurze Pause",
+  "dauer_ziel_min": 5,
+  "hinweis": "Jeder Abschnitt wird einzeln gesprochen. 'pause' ist die Stille danach in Sekunden. Ein ' | ' im Text erzeugt eine kurze Atempause (1,8 s) innerhalb des Abschnitts.",
+  "abschnitte": [
+    {
+      "text": "Willkommen zu einer kurzen Pause. Für die nächsten Minuten darfst du alles andere beiseitelegen.",
+      "pause": 4
+    },
+    {
+      "text": "Setz oder stell dich bequem hin. | Wenn du magst, schließe die Augen.",
+      "pause": 5
+    },
+    {
+      "text": "Atme tief ein. | Und lass mit einem langen Ausatmen los. | Noch einmal. | Ein. | Und aus.",
+      "pause": 10
+    },
+    {
+      "text": "Spüre deine Füße auf dem Boden. | Deine Schultern. Lass sie ein wenig sinken.",
+      "pause": 15
+    },
+    {
+      "text": "Lass den Atem nun von selbst fließen. Beobachte ihn nur. | Ein. | Und aus.",
+      "pause": 45
+    },
+    {
+      "text": "Wenn Gedanken an das Kommende auftauchen, lass sie für diesen Moment ziehen. | Sie warten auf dich. | Jetzt ist Pause.",
+      "pause": 45
+    },
+    {
+      "text": "Bleib einfach hier. | Atemzug für Atemzug.",
+      "pause": 70
+    },
+    {
+      "text": "Langsam kommen wir zum Ende dieser kurzen Pause.",
+      "pause": 4,
+      "ausklang": true
+    },
+    {
+      "text": "Atme noch einmal tief ein. | Und aus. | Nimm diese Ruhe mit, in das, was jetzt kommt.",
+      "pause": 6,
+      "ausklang": true
+    }
+  ]
+}
