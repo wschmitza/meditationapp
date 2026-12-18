@@ -74,7 +74,7 @@ def encode(samples, path, title):
         w.writeframes((np.clip(samples, -1, 1) * 32767).astype(np.int16).tobytes())
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw),
                     "-af", "highpass=f=60,aecho=0.9:0.6:45|75:0.08|0.05",
-                    "-ar", str(SR), "-ac", "1", "-c:a", "libmp3lame", "-b:a", "64k",
+                    "-ar", str(SR), "-ac", "1", "-c:a", "libmp3lame", "-b:a", "96k",
                     "-metadata", f"title={title}", "-metadata", "comment=Stimme KI-generiert (ElevenLabs)",
                     str(path)], check=True)
     raw.unlink()

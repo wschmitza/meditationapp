@@ -1203,8 +1203,25 @@ const Sound = {
   },
   ocean() { return this.oceanBuf || (this.oceanBuf = renderOcean(this.ctx)); },
   vol(v) { return Math.pow(v / 100, 1.6); }, // wahrnehmungsnahe Kurve
-  // Lana ist in allen Aufnahmen ca. 3 dB leiser als die anderen Stimmen (gemessen, LUFS) → angleichen
-  voiceTrim(id) { return id === "lana" ? 1.4 : 1; },
+  // Stimmen auf gemeinsame Lautheit (ca. −23 LUFS) anheben: die Aufnahmen liegen bei −28 bis −32 LUFS
+  // (gemessen, Mittel aller Meditationen: Elias −30,2, Thomas −28,5, Lana −32,0, Kathy −27,8)
+  VOICE_NORM: { elias: 2.29, thomas: 1.88, lana: 2.82, kathy: 1.74 },
+  voiceTrim(id) { return this.VOICE_NORM[id] || 2; },
+  // Stimmkette: wärmer (leichte Anhebung um 300 Hz, Höhen ab ca. 5 kHz sanft abgesenkt – mildert
+  // die metallischen MP3-Artefakte), danach Lautstärke. Gibt den Eingangsknoten zurück.
+  voiceChain(ctx, id, volume, dest) {
+    const warm = ctx.createBiquadFilter(); warm.type = "peaking"; warm.frequency.value = 300; warm.Q.value = 0.8; warm.gain.value = 2.5;
+    const soft = ctx.createBiquadFilter(); soft.type = "highshelf"; soft.frequency.value = 5000; soft.gain.value = -4;
+    const g = ctx.createGain(); g.gain.value = this.vol(volume) * this.voiceTrim(id);
+    warm.connect(soft); soft.connect(g); g.connect(dest);
+    return { input: warm, gain: g };
+  },
+  // Schutz vor Übersteuern, wenn Stimme, Gong und Musik zusammentreffen (greift nur bei Spitzen)
+  limiter(ctx) {
+    const c = ctx.createDynamicsCompressor();
+    c.threshold.value = -3; c.knee.value = 0; c.ratio.value = 20; c.attack.value = 0.002; c.release.value = 0.15;
+    c.connect(ctx.destination); return c;
+  },
 
   stopPreview() {
     this.previewToken = null;
@@ -1235,7 +1252,7 @@ const Sound = {
     src.start(t, m.pad + 20); src.stop(t + 7.1);
     this.preview = { src, gain };
   },
-  musicLevel(volume) { return 0.5 * this.vol(volume); }, // deutlich unter der Stimme
+  musicLevel(volume) { return 0.7 * this.vol(volume); }, // deutlich unter der (angehobenen) Stimme
   previewOcean(volume) {
     const ctx = this.ensure(); this.stopPreview();
     const gain = ctx.createGain(), t = ctx.currentTime + 0.03, v = this.vol(volume);
@@ -1253,8 +1270,8 @@ const Sound = {
     let buf;
     try { buf = await Guided.voice(ctx, id); } catch (e) { return; }
     if (this.previewToken !== token) return; // inzwischen etwas anderes angetippt
-    const gain = ctx.createGain(); gain.gain.value = this.vol(volume) * this.voiceTrim(id); gain.connect(ctx.destination);
-    const src = ctx.createBufferSource(); src.buffer = buf; src.connect(gain);
+    const chain = this.voiceChain(ctx, id, volume, this.limiter(ctx)), gain = chain.gain;
+    const src = ctx.createBufferSource(); src.buffer = buf; src.connect(chain.input);
     src.start(ctx.currentTime + 0.03);
     this.preview = { src, gain };
   },
@@ -1266,7 +1283,7 @@ const Sound = {
     const tGong1 = t0 + G_GONG, tEnd = t0 + plan.tEnd;
     const tClose = t0 + plan.tClosing, tSwell = Math.max(tGong1 + 5, tClose - 40);
 
-    const master = ctx.createGain(); master.connect(ctx.destination);
+    const master = ctx.createGain(); master.connect(this.limiter(ctx));
     const nodes = [];
     const gong = (t) => {
       const g = ctx.createGain(); g.gain.value = this.vol(cfg.gongVol); g.connect(master);
@@ -1276,7 +1293,7 @@ const Sound = {
     gong(tGong1);
     if (!cfg.sleep) gong(tEnd); // Einschlafen: kein Schlussgong
 
-    const vg = ctx.createGain(); vg.gain.value = this.vol(cfg.voiceVol) * this.voiceTrim(cfg.voice); vg.connect(master);
+    const vg = this.voiceChain(ctx, cfg.voice, cfg.voiceVol, master).input;
     const pre = 0.04;
     for (const it of plan.items) {
       const s = ctx.createBufferSource(); s.buffer = cfg.buf; s.connect(vg);

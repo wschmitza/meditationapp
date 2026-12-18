@@ -55,7 +55,11 @@
   belebt den Ton wieder (pointerdown-Handler). Auf dem iPhone am 17.12.2026 bestätigt (Langzeit beobachten).
   18.12.2026 Knistern gemeldet → stilles WAV in Kontext-Abtastrate, nur bei neuem/stehendem Kontext,
   alter Kontext sofort zu (auf dem iPhone am 18.12.2026 bestätigt: Knistern weg). Lana ist ca. 3 dB leiser aufgenommen →
-  `Sound.voiceTrim()` hebt sie um Faktor 1,4 an.
+  angeglichen. 18.12.2026 Stimmen „blechern“ und zu leise gemeldet: Ursache 64-kbit/s-MP3 (zweite
+  Kompression, el_cache fehlt → nicht verlustfrei neu kodierbar) und −28…−32 LUFS. Jetzt: `VOICE_NORM`
+  hebt alle Stimmen auf ca. −23 LUFS, `voiceChain()` = Wärme (+2,5 dB @ 300 Hz) + Höhen −4 dB ab 5 kHz,
+  `limiter()` (DynamicsCompressor −3 dB) im Master geführter Sitzungen und der Stimmprobe, Musik 0,7 × vol().
+  Neue Aufnahmen mit 96 kbit/s (build_guided.py); bestehende ggf. beim nächsten Kontingent neu erzeugen.
   Ausführlich, mit Vorgaben für eine spätere native iOS-App: `docs/ios-audio.md` (bei iOS-Umbau zuerst lesen).
 - Verlauf (Knopf links neben den Einstellungen, eigenes Sheet): bewusst schlicht, ohne Serien oder Abzeichen.
   `localStorage` „stille.history.v1“: `{id, start, planned, meditated (s nach dem 1. Gong), completed, note}`.
