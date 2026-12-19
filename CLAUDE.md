@@ -41,6 +41,9 @@
   Zweitstück wählbar (18.12.2026 auf Wunsch): „Restful Resonance“ (vom Nutzer geliefert, ElevenLabs, 4 Min.,
   Schleife 36–206 s → 160 s, `audio/music/resonance.mp3`, `MUSIC_ALT`), Auswahl unter dem Musik-Schalter
   (`#trackList`, `settings.musicTrack` "own"|"resonance", Antippen = Probehören); `musicFor(medId)` löst auf.
+  Musik auch im stillen Timer (19.12.2026 auf Wunsch): gleicher Schalter (`settings.music`, zusätzlich
+  `#musicToggle2` im Einstellungs-Sheet), Stück = Zweitstück falls gewählt, sonst Atem-Musik (`musicFor(null)`);
+  `Sound.timerMusic()`: Einsatz wie bei geführten, tritt ab Anschwellen des Meeresrauschens über ≤ 30 s zurück.
   Musik-Prompts: ruhige Ambient-Pads ohne Drums/Melodie/Gesang (Atem D-Dur luftig, Körper F-Dur erdig,
   Schlaf As-Dur sehr leise). Nutzer fand eigene Synthese-Fläche „gruselig/dystopisch“ → nicht verwenden.
 - Gong: Nachklang gekürzt (`BOWL_DECAY` 0,55, Länge 0,6 × `dur`, 3 s Ausblendung) und Grundeinstellung
@@ -129,4 +132,4 @@ Entschieden: native SwiftUI-App (nicht Tauri). Die PWA bleibt unverändert.
   tools/guided_manifest.json in GUIDED einfügen, Musik erzeugen (ElevenLabs Music, `music_v1`, 180 s,
   force_instrumental) + make_music_loop.py, Motiv in tools/motifs.py, MED_INFO/MOTIF/MUSIC/Farben ergänzen,
   Pausen auf ~15 Min. abstimmen.
-- macOS-App vom Nutzer zurückgestellt (18.12.2026). Idee: Musik optional auch im stillen Timer.
+- macOS-App vom Nutzer zurückgestellt (18.12.2026). Musik im stillen Timer seit 19.12.2026 umgesetzt.

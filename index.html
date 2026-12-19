@@ -836,6 +836,15 @@ input[type="range"]::-moz-range-thumb {
     <ul class="list" role="radiogroup" aria-labelledby="bowlHeader" id="bowlList"></ul>
     <p class="section-footer">Tippe auf eine Schale, um sie auszuwählen und anzuhören.</p>
 
+    <h3 class="section-header">Hintergrundmusik</h3>
+    <ul class="list">
+      <li><button class="row" id="musicToggle2" type="button" role="switch" aria-checked="true">
+        <span class="row-text"><span class="row-title">Hintergrundmusik</span><span class="row-sub">Im Timer und in geführten Meditationen</span></span>
+        <span class="switch" aria-hidden="true"></span>
+      </button></li>
+    </ul>
+    <p class="section-footer">Setzt nach dem ersten Gong leise ein. Das Stück wählst du auf der Seite „Geführt“.</p>
+
     <h3 class="section-header">Lautstärke</h3>
     <ul class="list">
       <li class="row-static">
@@ -877,8 +886,8 @@ input[type="range"]::-moz-range-thumb {
     <div class="list">
       <ol class="flow">
         <li><span class="t">0:00</span><span>Ankommen – 20 Sekunden Stille, um dich zurechtzusetzen</span></li>
-        <li><span class="t">0:20</span><span>Gong – die Meditation beginnt</span></li>
-        <li><span class="t">Letzte Min.</span><span>Meeresrauschen schwillt langsam an</span></li>
+        <li><span class="t">0:20</span><span>Gong – die Meditation beginnt, danach setzt leise die Musik ein (wenn eingeschaltet)</span></li>
+        <li><span class="t">Letzte Min.</span><span>Die Musik tritt zurück, Meeresrauschen schwillt langsam an</span></li>
         <li><span class="t">Ende</span><span>Gong – Rauschen klingt aus</span></li>
       </ol>
     </div>
@@ -1344,6 +1353,25 @@ const Sound = {
     return { t0, tGong1, tEnd, tSwell, tDone: tEnd + 20 };
   },
 
+  // Hintergrundmusik im stillen Timer: nach dem ersten Gong einblenden, mit dem Meeresrauschen zurücktreten
+  timerMusic(ctx, master, cfg, tGong1, tSwell, tEnd, nodes) {
+    if (!cfg.musicBuf || !(cfg.musicVol > 0)) return;
+    const m = cfg.music, mg = ctx.createGain(), v = this.musicLevel(cfg.musicVol);
+    const tIn = tGong1 + bowlSeconds(BOWLS.find(b => b.id === cfg.bowl) || BOWLS[0]) * 0.7 + 2;
+    if (tEnd - tIn < 20) return; // sehr kurze Sitzung: keine Musik
+    const tFade = Math.max(tIn + 13, Math.min(tSwell, tEnd - 15)), tOut = Math.min(tEnd - 1, tFade + 30);
+    mg.gain.setValueAtTime(0, ctx.currentTime);
+    mg.gain.setValueAtTime(0, tIn);
+    mg.gain.linearRampToValueAtTime(v, tIn + 12);
+    mg.gain.setValueAtTime(v, tFade);
+    mg.gain.linearRampToValueAtTime(0, tOut);
+    mg.connect(master);
+    const s = ctx.createBufferSource(); s.buffer = cfg.musicBuf; s.connect(mg);
+    s.loop = true; s.loopStart = m.pad; s.loopEnd = m.pad + m.loop;
+    s.start(tIn, m.pad); s.stop(tOut + 0.5);
+    nodes.push(s);
+  },
+
   /* plant eine ganze Sitzung; gibt Zeitpunkte (Audio-Uhr) zurück */
   schedule(cfg) {
     const ctx = this.ensure(); this.stopPreview();
@@ -1375,6 +1403,7 @@ const Sound = {
       s.start(tSwell, Math.random() * 25); s.stop(tEnd + 21);
       nodes.push(s);
     }
+    this.timerMusic(ctx, master, cfg, tGong1, tSwell, tEnd, nodes);
     this.session = { master, nodes };
     return { t0, tGong1, tEnd, tSwell, tDone: tEnd + 20 };
   },
@@ -1416,7 +1445,8 @@ const MUSIC = {
 };
 /* Wählbares Zweitstück (ElevenLabs, vom Nutzer geliefert), für alle Meditationen gleich */
 const MUSIC_ALT = { resonance: { file: "audio/music/resonance.mp3", pad: 1, loop: 160 } };
-const musicFor = (medId) => MUSIC_ALT[settings.musicTrack] || MUSIC[medId];
+// ohne Meditation (stiller Timer): gewähltes Zweitstück, sonst die luftige Atem-Musik
+const musicFor = (medId) => MUSIC_ALT[settings.musicTrack] || MUSIC[medId] || MUSIC.atem;
 
 const medById = (id) => GUIDED.meditations.find(m => m.id === id);
 const voiceById = (id) => GUIDED.voices.find(v => v.id === id);
@@ -1646,9 +1676,17 @@ async function start() {
     planned = Math.round(plan.tEnd / 60);
     title = `${med.title} · ${voiceById(settings.voice).name}`;
   } else {
+    let musicBuf = null;
+    if (settings.music) {
+      starting = true;
+      const slow = setTimeout(() => { if (starting) elSub.textContent = "Musik wird geladen …"; }, 300);
+      try { musicBuf = await Guided.music(Sound.ctx, null); } catch (e) { musicBuf = null; } // ohne Musik weiter
+      clearTimeout(slow); starting = false;
+    }
     times = Sound.schedule({
       arrive: ARRIVE, meditate: settings.minutes * 60,
       bowl: settings.bowl, gongVol: settings.gongVol, oceanVol: settings.oceanVol,
+      musicBuf, music: musicFor(null), musicVol: settings.musicVol,
     });
     planned = settings.minutes;
   }
@@ -1862,7 +1900,7 @@ if (settings.theme !== "light" && settings.theme !== "dark") {
 }
 applyTheme();
 
-function openSettings() { buildBowlList(); dlg.showModal(); }
+function openSettings() { buildBowlList(); $("musicToggle2").setAttribute("aria-checked", String(!!settings.music)); dlg.showModal(); }
 /* ---------- Sheets (Einstellungen, Verlauf) ---------- */
 function closeSheet(d, instant) {
   if (!d.open || d.classList.contains("closing")) return;
@@ -2087,9 +2125,15 @@ $("trackList").addEventListener("click", (e) => {
   Sound.previewMusic(settings.guided || GUIDED.meditations[0].id, settings.musicVol);
   Guided.prefetch(settings.guided, settings.voice);
 });
-$("musicToggle").addEventListener("click", () => {
+function toggleMusic() {
   settings.music = !settings.music; store.save(settings);
-  $("musicToggle").setAttribute("aria-checked", String(settings.music)); syncTracks();
+  for (const id of ["musicToggle", "musicToggle2"]) $(id).setAttribute("aria-checked", String(settings.music));
+  syncTracks();
+  if (settings.music) fetch(musicFor(settings.guided).file).catch(() => {}); // für den Offline-Cache
+}
+$("musicToggle2").addEventListener("click", toggleMusic);
+$("musicToggle").addEventListener("click", () => {
+  toggleMusic();
   if (settings.music) Guided.prefetch(settings.guided, settings.voice);
   if (!session) renderIdle();
 });
