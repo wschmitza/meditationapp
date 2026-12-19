@@ -1,6 +1,6 @@
 // Offline-Fähigkeit mit "Netzwerk zuerst" für die Seite selbst:
 // Online kommt immer die neueste Version, offline die zuletzt gespeicherte.
-const CACHE = "stille-v31";
+const CACHE = "stille-v32";
 const AUDIO = "stille-audio-v3"; // Sprachdateien: unveränderlich, bleiben über Updates erhalten
 // Neu kodierte Stimmdateien (96 statt 64 kbit/s): v2 = Metta + Kurze Pause, v3 = Ankommen im Atem.
 // Ältere Audio-Caches werden übernommen, nur die ersetzten Dateien neu geladen.

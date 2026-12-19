@@ -1465,7 +1465,7 @@ const Sound = {
     // Hintergrundmusik: erst wenn der Gong verklungen ist, sanft einblenden; zum Schluss zurücktreten
     if (cfg.musicBuf && cfg.musicVol > 0) {
       const m = cfg.music, mg = ctx.createGain(), v = this.musicLevel(cfg.musicVol);
-      const tIn = tGong1 + bowlSeconds(BOWLS.find(b => b.id === cfg.bowl) || BOWLS[0]) * 0.7 + 2;
+      const tIn = tGong1 + bowlSeconds(BOWLS.find(b => b.id === cfg.bowl) || BOWLS[0]) + 1; // erst wenn der Gong ganz verklungen ist
       mg.gain.setValueAtTime(0, ctx.currentTime);
       mg.gain.setValueAtTime(0, tIn);
       mg.gain.linearRampToValueAtTime(v, tIn + 12);
@@ -1496,7 +1496,7 @@ const Sound = {
   timerMusic(ctx, master, cfg, tGong1, tSwell, tEnd, nodes) {
     if (!cfg.musicBuf || !(cfg.musicVol > 0)) return;
     const m = cfg.music, mg = ctx.createGain(), v = this.musicLevel(cfg.musicVol);
-    const tIn = tGong1 + bowlSeconds(BOWLS.find(b => b.id === cfg.bowl) || BOWLS[0]) * 0.7 + 2;
+    const tIn = tGong1 + bowlSeconds(BOWLS.find(b => b.id === cfg.bowl) || BOWLS[0]) + 1; // erst wenn der Gong ganz verklungen ist
     if (tEnd - tIn < 20) return; // sehr kurze Sitzung: keine Musik
     const tFade = Math.max(tIn + 13, Math.min(tSwell, tEnd - 15)), tOut = Math.min(tEnd - 1, tFade + 30);
     mg.gain.setValueAtTime(0, ctx.currentTime);
