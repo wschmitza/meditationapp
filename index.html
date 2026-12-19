@@ -322,6 +322,19 @@ main {
 
 /* ---------- Dauer (aufgabenbezogen, daher auf dem Hauptscreen) ---------- */
 .controls { min-height: 104px; display: grid; place-items: center; width: 100%; }
+.controls > .stepper:not([hidden]) + .music-chip { margin-top: 10px; }
+/* dezenter Hinweis im Timer: Musik an/aus, antippen schaltet um */
+.music-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 32px; padding: 4px 14px; border: 0; border-radius: 999px;
+  background: var(--fill-2); color: var(--label-2);
+  font: inherit; font-size: var(--text-footnote); cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.music-chip .icon { width: 16px; height: 16px; }
+.music-chip[aria-checked="true"] { color: var(--accent-text); }
+.music-chip[aria-checked="false"] .icon { opacity: 0.6; }
+.music-chip:active { opacity: 0.6; }
 .stepper { display: flex; align-items: center; gap: 20px; }
 .step-btn {
   width: 48px; height: 48px;
@@ -749,6 +762,7 @@ input[type="range"]::-moz-range-thumb {
   <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></symbol>
   <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/><path d="M12 7.5V12l3 2"/></symbol>
   <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5.5l11-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol>
   <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0 2 1 2 1"/><path d="M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0 2 1 2 1"/><path d="M2 7c2-2 4-2 6 0s4 2 6 0 4-2 6 0 2 1 2 1"/></symbol>
 </svg>
@@ -785,6 +799,9 @@ input[type="range"]::-moz-range-thumb {
           <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
         </button>
       </div>
+      <button class="music-chip" id="musicChip" type="button" role="switch" aria-checked="true">
+        <svg class="icon" aria-hidden="true"><use href="#i-music"/></svg><span id="musicChipText">Mit Hintergrundmusik</span>
+      </button>
       <div class="guided-pill" id="guidedPill" hidden>
         <button class="gp-main" id="guidedOpen" type="button" aria-haspopup="dialog">
           <span class="gp-art" id="gpArt" aria-hidden="true"></span>
@@ -909,7 +926,7 @@ input[type="range"]::-moz-range-thumb {
       <ul class="list med-none">
         <li><button class="row" id="medNone" type="button" role="radio" aria-checked="true">
           <svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg>
-          <span class="row-text"><span class="row-title">Ohne Anleitung</span><span class="row-sub">Stille mit Timer und Gong</span></span>
+          <span class="row-text"><span class="row-title">Ohne Anleitung</span><span class="row-sub" id="medNoneSub">Stille mit Timer und Gong</span></span>
         </button></li>
       </ul>
     </div>
@@ -1581,6 +1598,7 @@ function renderIdle() {
   $("shorter").disabled = settings.minutes === DURATIONS[0];
   $("longer").disabled = settings.minutes === DURATIONS[DURATIONS.length - 1];
   $("stepper").hidden = !!med; $("guidedPill").hidden = !med; $("timeline").hidden = true;
+  $("musicChip").hidden = !!med; syncMusicUI();
   bar.setAttribute("stroke-dasharray", "0 1000"); bar.setAttribute("opacity", "0"); bar.classList.remove("ending");
   hint.textContent = "";
 }
@@ -1697,7 +1715,7 @@ async function start() {
   elMain.className = "bowl-main";
   elSub.textContent = "Tippen zum Beenden";
   bowlBtn.setAttribute("aria-label", "Meditation beenden");
-  $("stepper").hidden = true; $("guidedPill").hidden = true; $("timeline").hidden = false;
+  $("stepper").hidden = true; $("guidedPill").hidden = true; $("musicChip").hidden = true; $("timeline").hidden = false;
   hint.textContent = med ? "" : "Komm zur Ruhe. Nach einer Minute ertönt der Gong.";
   setTimeout(() => { if (session && !session.gong1Seen) hint.textContent = ""; }, 8000);
   loop();
@@ -2125,13 +2143,21 @@ $("trackList").addEventListener("click", (e) => {
   Sound.previewMusic(settings.guided || GUIDED.meditations[0].id, settings.musicVol);
   Guided.prefetch(settings.guided, settings.voice);
 });
+// alle Stellen, die den Musik-Zustand zeigen, auf einen Stand bringen
+function syncMusicUI() {
+  const on = !!settings.music;
+  for (const id of ["musicToggle", "musicToggle2", "musicChip"]) $(id).setAttribute("aria-checked", String(on));
+  $("musicChipText").textContent = on ? "Mit Hintergrundmusik" : "Ohne Musik";
+  $("musicChip").setAttribute("aria-label", on ? "Hintergrundmusik ist an. Tippen zum Ausschalten." : "Hintergrundmusik ist aus. Tippen zum Einschalten.");
+  $("medNoneSub").textContent = on ? "Timer und Gong, mit leiser Hintergrundmusik" : "Stille mit Timer und Gong";
+}
 function toggleMusic() {
   settings.music = !settings.music; store.save(settings);
-  for (const id of ["musicToggle", "musicToggle2"]) $(id).setAttribute("aria-checked", String(settings.music));
-  syncTracks();
+  syncMusicUI(); syncTracks();
   if (settings.music) fetch(musicFor(settings.guided).file).catch(() => {}); // für den Offline-Cache
 }
 $("musicToggle2").addEventListener("click", toggleMusic);
+$("musicChip").addEventListener("click", () => { toggleMusic(); if (!session) renderIdle(); });
 $("musicToggle").addEventListener("click", () => {
   toggleMusic();
   if (settings.music) Guided.prefetch(settings.guided, settings.voice);

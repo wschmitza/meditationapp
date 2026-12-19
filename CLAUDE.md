@@ -44,6 +44,9 @@
   Musik auch im stillen Timer (19.12.2026 auf Wunsch): gleicher Schalter (`settings.music`, zusätzlich
   `#musicToggle2` im Einstellungs-Sheet), Stück = Zweitstück falls gewählt, sonst Atem-Musik (`musicFor(null)`);
   `Sound.timerMusic()`: Einsatz wie bei geführten, tritt ab Anschwellen des Meeresrauschens über ≤ 30 s zurück.
+  Hinweis im Timer (19.12.2026 auf Wunsch): Kapsel `#musicChip` unter dem Stepper („♪ Mit Hintergrundmusik“ /
+  „Ohne Musik“), Antippen schaltet um; „Ohne Anleitung“ auf der Seite Geführt zeigt Musik im Untertitel
+  (`#medNoneSub`). Alle Musik-Anzeigen über `syncMusicUI()`.
   Musik-Prompts: ruhige Ambient-Pads ohne Drums/Melodie/Gesang (Atem D-Dur luftig, Körper F-Dur erdig,
   Schlaf As-Dur sehr leise). Nutzer fand eigene Synthese-Fläche „gruselig/dystopisch“ → nicht verwenden.
 - Gong: Nachklang gekürzt (`BOWL_DECAY` 0,55, Länge 0,6 × `dur`, 3 s Ausblendung) und Grundeinstellung
