@@ -876,8 +876,8 @@ input[type="range"]::-moz-range-thumb {
     <h3 class="section-header">Ablauf der nicht geführten Meditation</h3>
     <div class="list">
       <ol class="flow">
-        <li><span class="t">0:00</span><span>Ankommen – eine Minute Stille</span></li>
-        <li><span class="t">1:00</span><span>Gong – die Meditation beginnt</span></li>
+        <li><span class="t">0:00</span><span>Ankommen – 20 Sekunden Stille, um dich zurechtzusetzen</span></li>
+        <li><span class="t">0:20</span><span>Gong – die Meditation beginnt</span></li>
         <li><span class="t">Letzte Min.</span><span>Meeresrauschen schwillt langsam an</span></li>
         <li><span class="t">Ende</span><span>Gong – Rauschen klingt aus</span></li>
       </ol>
@@ -1497,7 +1497,7 @@ const Guided = {
    Einstellungen (lokal gespeichert)
    ========================================================= */
 const DURATIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 20, 25, 30, 40, 45, 60, 75, 90]; // bis 15 minutenweise
-const ARRIVE = 60;
+const ARRIVE = 20; // Ankommen vor dem ersten Gong (19.12.2026 von 60 auf 20 s, Nutzer-Feedback)
 const store = {
   key: "stille.settings.v1",
   load() {
@@ -1544,7 +1544,7 @@ function renderIdle() {
     $("gpTitle").textContent = med.title;
     $("gpSub").textContent = `${v.name} · ${min} Min.${settings.music ? " · mit Musik" : ""}`;
   } else {
-    elSub.textContent = `${settings.minutes} Min. + 1 Min. Ankommen`;
+    elSub.textContent = `${settings.minutes} Min. + 20 s Ankommen`;
     bowlBtn.setAttribute("aria-label", `Meditation beginnen, ${settings.minutes} Minuten`);
   }
   $("durationValue").textContent = `${settings.minutes} Min.`;

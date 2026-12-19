@@ -7,7 +7,7 @@
 
 ## Funktion
 - Großer runder Start/Stopp-Button („Beginnen“ / „Tippen zum Beenden“), Fortschrittsring.
-- Ablauf: 1 Min. „Ankommen“ → Gong → Meditation (Stepper: 1–15 Min. minutenweise, dann 20/25/30/40/45/60/75/90)
+- Ablauf: 20 s „Ankommen“ (`ARRIVE`, 19.12.2026 nach Fremdfeedback von 60 s verkürzt; macOS-App noch 60 s) → Gong → Meditation (Stepper: 1–15 Min. minutenweise, dann 20/25/30/40/45/60/75/90)
   → letzte Minute (bei < 3 Min. ein Drittel der Zeit) schwillt Meeresrauschen an (kubische Kurve) → Gong → Rauschen klingt in ca. 20 s aus.
 - Navigation (18.12.2026 auf Wunsch): Knöpfe Geführt/Verlauf/Einstellungen in einer unteren Leiste
   (`nav.tabbar`, Glas-Kapsel mit Symbol + Beschriftung), oben nur der Titel. Geführte Meditationen öffnen
