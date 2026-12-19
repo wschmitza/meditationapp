@@ -119,7 +119,7 @@ Entschieden: native SwiftUI-App (nicht Tauri). Die PWA bleibt unverändert.
   in .gitignore), Musik-Rohstücke und vom Nutzer gelieferte Dateien unter `tools/originals/` (README dort).
   Cloud-Umgebungen werden gelöscht – was nur dort liegt, ist verloren (so geschehen mit Körper/Schlaf).
 
-## Stand der letzten Sitzung (18.12.2026) – mögliche nächste Schritte
+## Stand der letzten Sitzung (19.12.2026) – mögliche nächste Schritte
 - 18.12.2026 auf dem iPhone abgenommen: untere Leiste, Seite „Geführt“ von rechts (Wischen geglättet),
   eindeutige Ablauf-Überschriften, Timer 1–15 Min. minutenweise, Schalter „Dunkles Design“, Ton-Fix.
 - Nutzer hat geführte Meditationen, Einschlafmeditation und Musik gewünscht und (bis auf die Musik,
@@ -135,4 +135,6 @@ Entschieden: native SwiftUI-App (nicht Tauri). Die PWA bleibt unverändert.
   tools/guided_manifest.json in GUIDED einfügen, Musik erzeugen (ElevenLabs Music, `music_v1`, 180 s,
   force_instrumental) + make_music_loop.py, Motiv in tools/motifs.py, MED_INFO/MOTIF/MUSIC/Farben ergänzen,
   Pausen auf ~15 Min. abstimmen.
-- macOS-App vom Nutzer zurückgestellt (18.12.2026). Musik im stillen Timer seit 19.12.2026 umgesetzt.
+- 19.12.2026 auf dem iPhone abgenommen: 20 s Ankommen, Musik im stillen Timer, Musik-Hinweis (`#musicChip`),
+  Knistern weg; lautere/wärmere Stimmen und 96-kbit/s-Neukodierung ohne Beanstandung.
+- macOS-App vom Nutzer zurückgestellt (18.12.2026).
