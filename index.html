@@ -841,27 +841,6 @@ input[type="range"]::-moz-range-thumb {
     <button class="done-btn" id="closeSettings" type="button">Fertig</button>
   </div>
   <div class="sheet-body">
-    <h3 class="section-header">Darstellung</h3>
-    <ul class="list">
-      <li><button class="row" id="darkToggle" type="button" role="switch" aria-checked="false">
-        <span class="row-text"><span class="row-title">Dunkles Design</span></span>
-        <span class="switch" aria-hidden="true"></span>
-      </button></li>
-    </ul>
-
-    <h3 class="section-header" id="bowlHeader">Klangschale</h3>
-    <ul class="list" role="radiogroup" aria-labelledby="bowlHeader" id="bowlList"></ul>
-    <p class="section-footer">Tippe auf eine Schale, um sie auszuwählen und anzuhören.</p>
-
-    <h3 class="section-header">Hintergrundmusik</h3>
-    <ul class="list">
-      <li><button class="row" id="musicToggle2" type="button" role="switch" aria-checked="true">
-        <span class="row-text"><span class="row-title">Hintergrundmusik</span><span class="row-sub">Im Timer und in geführten Meditationen</span></span>
-        <span class="switch" aria-hidden="true"></span>
-      </button></li>
-    </ul>
-    <p class="section-footer">Setzt nach dem ersten Gong leise ein. Das Stück wählst du auf der Seite „Geführt“.</p>
-
     <h3 class="section-header">Lautstärke</h3>
     <ul class="list">
       <li class="row-static">
@@ -899,6 +878,43 @@ input[type="range"]::-moz-range-thumb {
     </ul>
     <p class="section-footer">Beim Loslassen hörst du eine Probe. Die Gesamtlautstärke regelst du mit den Lautstärketasten deines Geräts.</p>
 
+    <h3 class="section-header">Hintergrundmusik</h3>
+    <ul class="list">
+      <li><button class="row" id="musicToggle" type="button" role="switch" aria-checked="true">
+        <span class="row-text"><span class="row-title">Hintergrundmusik</span><span class="row-sub">Im Timer und in geführten Meditationen</span></span>
+        <span class="switch" aria-hidden="true"></span>
+      </button></li>
+    </ul>
+    <ul class="list track-list" role="radiogroup" aria-label="Musikstück" id="trackList">
+      <li><button class="row" type="button" role="radio" data-id="own" aria-checked="true">
+        <svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg>
+        <span class="row-text"><span class="row-title">Passend zur Meditation</span><span class="row-sub">Eigene Klangfläche je Meditation</span></span>
+        <svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg>
+      </button></li>
+      <li><button class="row" type="button" role="radio" data-id="resonance" aria-checked="false">
+        <svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg>
+        <span class="row-text"><span class="row-title">Restful Resonance</span><span class="row-sub">Sanfte Klänge, für alle Meditationen gleich</span></span>
+        <svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg>
+      </button></li>
+    </ul>
+    <p class="section-footer">Setzt nach dem ersten Gong leise ein und tritt zum Schluss zurück. Tippe auf ein Stück, um es auszuwählen und anzuhören.</p>
+
+    <h3 class="section-header" id="voiceHeader">Stimme</h3>
+    <ul class="list" role="radiogroup" aria-labelledby="voiceHeader" id="voiceList"></ul>
+    <p class="section-footer">Tippe auf eine Stimme, um sie auszuwählen und anzuhören. Sie gilt für alle geführten Meditationen.</p>
+
+    <h3 class="section-header" id="bowlHeader">Klangschale</h3>
+    <ul class="list" role="radiogroup" aria-labelledby="bowlHeader" id="bowlList"></ul>
+    <p class="section-footer">Tippe auf eine Schale, um sie auszuwählen und anzuhören.</p>
+
+    <h3 class="section-header">Darstellung</h3>
+    <ul class="list">
+      <li><button class="row" id="darkToggle" type="button" role="switch" aria-checked="false">
+        <span class="row-text"><span class="row-title">Dunkles Design</span></span>
+        <span class="switch" aria-hidden="true"></span>
+      </button></li>
+    </ul>
+
     <h3 class="section-header">Ablauf der nicht geführten Meditation</h3>
     <div class="list">
       <ol class="flow">
@@ -931,30 +947,7 @@ input[type="range"]::-moz-range-thumb {
       </ul>
     </div>
 
-    <h3 class="section-header" id="voiceHeader">Stimme</h3>
-    <ul class="list" role="radiogroup" aria-labelledby="voiceHeader" id="voiceList"></ul>
-    <p class="section-footer">Tippe auf eine Stimme, um sie auszuwählen und anzuhören.</p>
-
-    <h3 class="section-header">Klang</h3>
-    <ul class="list">
-      <li><button class="row" id="musicToggle" type="button" role="switch" aria-checked="true">
-        <span class="row-text"><span class="row-title">Hintergrundmusik</span><span class="row-sub">Leise Musik unter der Stimme</span></span>
-        <span class="switch" aria-hidden="true"></span>
-      </button></li>
-    </ul>
-    <ul class="list track-list" role="radiogroup" aria-label="Musikstück" id="trackList">
-      <li><button class="row" type="button" role="radio" data-id="own" aria-checked="true">
-        <svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg>
-        <span class="row-text"><span class="row-title">Passend zur Meditation</span><span class="row-sub">Eigene Klangfläche je Meditation</span></span>
-        <svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg>
-      </button></li>
-      <li><button class="row" type="button" role="radio" data-id="resonance" aria-checked="false">
-        <svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg>
-        <span class="row-text"><span class="row-title">Restful Resonance</span><span class="row-sub">Sanfte Klänge, für alle Meditationen gleich</span></span>
-        <svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg>
-      </button></li>
-    </ul>
-    <p class="section-footer">Die Musik setzt ein, wenn der erste Gong verklungen ist, und tritt zum Schluss zurück. Tippe auf ein Stück, um es auszuwählen und anzuhören. Lautstärke in den Einstellungen.</p>
+    <p class="section-footer">Stimme, Hintergrundmusik und Lautstärke stellst du in den Einstellungen ein.</p>
 
     <h3 class="section-header">Ablauf der geführten Meditation</h3>
     <div class="list">
@@ -1918,7 +1911,20 @@ if (settings.theme !== "light" && settings.theme !== "dark") {
 }
 applyTheme();
 
-function openSettings() { buildBowlList(); $("musicToggle2").setAttribute("aria-checked", String(!!settings.music)); dlg.showModal(); }
+function buildVoiceList() {
+  const vl = $("voiceList"); vl.innerHTML = "";
+  for (const v of GUIDED.voices) {
+    const li = document.createElement("li");
+    li.innerHTML = `
+      <button class="row" type="button" role="radio" aria-checked="${v.id === settings.voice}" data-id="${v.id}">
+        <svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg>
+        <span class="row-text"><span class="row-title">${v.name}</span><span class="row-sub">${v.sub}</span></span>
+        <svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg>
+      </button>`;
+    vl.append(li);
+  }
+}
+function openSettings() { buildBowlList(); buildVoiceList(); syncMusicUI(); syncTracks(); dlg.querySelector(".sheet-body").scrollTop = 0; dlg.showModal(); }
 /* ---------- Sheets (Einstellungen, Verlauf) ---------- */
 function closeSheet(d, instant) {
   if (!d.open || d.classList.contains("closing")) return;
@@ -2095,19 +2101,6 @@ function buildGuided() {
     ul.append(li);
   }
   $("medNone").setAttribute("aria-checked", String(!settings.guided));
-  $("musicToggle").setAttribute("aria-checked", String(!!settings.music));
-  syncTracks();
-  const vl = $("voiceList"); vl.innerHTML = "";
-  for (const v of GUIDED.voices) {
-    const li = document.createElement("li");
-    li.innerHTML = `
-      <button class="row" type="button" role="radio" aria-checked="${v.id === settings.voice}" data-id="${v.id}">
-        <svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg>
-        <span class="row-text"><span class="row-title">${v.name}</span><span class="row-sub">${v.sub}</span></span>
-        <svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg>
-      </button>`;
-    vl.append(li);
-  }
 }
 function selectMeditation(id) {
   settings.guided = id; store.save(settings);
@@ -2124,10 +2117,6 @@ $("voiceList").addEventListener("click", (e) => {
   const row = e.target.closest(".row"); if (!row) return;
   settings.voice = row.dataset.id; store.save(settings);
   $("voiceList").querySelectorAll(".row").forEach(r => r.setAttribute("aria-checked", String(r === row)));
-  $("medList").querySelectorAll(".med-card").forEach(c => {
-    const m = medById(c.dataset.id);
-    c.querySelector(".med-meta").textContent = `${guidedMinutes(m, settings.voice)} Min. · ${MED_INFO[m.id].tag}`;
-  });
   Sound.previewVoice(settings.voice, settings.voiceVol);
   Guided.prefetch(settings.guided, settings.voice);
   if (!session) renderIdle();
@@ -2146,7 +2135,7 @@ $("trackList").addEventListener("click", (e) => {
 // alle Stellen, die den Musik-Zustand zeigen, auf einen Stand bringen
 function syncMusicUI() {
   const on = !!settings.music;
-  for (const id of ["musicToggle", "musicToggle2", "musicChip"]) $(id).setAttribute("aria-checked", String(on));
+  for (const id of ["musicToggle", "musicChip"]) $(id).setAttribute("aria-checked", String(on));
   $("musicChipText").textContent = on ? "Mit Hintergrundmusik" : "Ohne Musik";
   $("musicChip").setAttribute("aria-label", on ? "Hintergrundmusik ist an. Tippen zum Ausschalten." : "Hintergrundmusik ist aus. Tippen zum Einschalten.");
   $("medNoneSub").textContent = on ? "Timer und Gong, mit leiser Hintergrundmusik" : "Stille mit Timer und Gong";
@@ -2156,7 +2145,6 @@ function toggleMusic() {
   syncMusicUI(); syncTracks();
   if (settings.music) fetch(musicFor(settings.guided).file).catch(() => {}); // für den Offline-Cache
 }
-$("musicToggle2").addEventListener("click", toggleMusic);
 $("musicChip").addEventListener("click", () => { toggleMusic(); if (!session) renderIdle(); });
 $("musicToggle").addEventListener("click", () => {
   toggleMusic();

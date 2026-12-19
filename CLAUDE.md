@@ -35,14 +35,13 @@
   Hintergrundmusik (ElevenLabs Music, je Meditation eigenes Stück, `audio/music/<med>.mp3`): nahtlose
   135-s-Schleife mit 1 s Polster vorn/hinten (`tools/make_music_loop.py`, Quellen: 3-Min.-Stücke,
   Mittelteil 15–160 s, 10 s Überblendung); App spielt `loopStart = pad`, `loopEnd = pad + loop` (`MUSIC`).
-  Schalter im Sheet (`settings.music`, Standard an), Regler „Hintergrundmusik“ (`musicVol`, 50 %,
+  Schalter in den Einstellungen (`settings.music`, Standard an), Regler „Hintergrundmusik“ (`musicVol`, 50 %,
   Pegel = 0,5 × vol()). Einsatz erst nach dem Gong: `tIn = Gong + 0,7 × Schalendauer + 2 s`, 12 s
   Einblenden; normal ab Schlussabschnitt bis kurz vor dem Schlussgong ausblenden, Schlaf: verebbt mit Rauschen.
   Zweitstück wählbar (18.12.2026 auf Wunsch): „Restful Resonance“ (vom Nutzer geliefert, ElevenLabs, 4 Min.,
-  Schleife 36–206 s → 160 s, `audio/music/resonance.mp3`, `MUSIC_ALT`), Auswahl unter dem Musik-Schalter
+  Schleife 36–206 s → 160 s, `audio/music/resonance.mp3`, `MUSIC_ALT`), Auswahl unter dem Musik-Schalter in den Einstellungen
   (`#trackList`, `settings.musicTrack` "own"|"resonance", Antippen = Probehören); `musicFor(medId)` löst auf.
-  Musik auch im stillen Timer (19.12.2026 auf Wunsch): gleicher Schalter (`settings.music`, zusätzlich
-  `#musicToggle2` im Einstellungs-Sheet), Stück = Zweitstück falls gewählt, sonst Atem-Musik (`musicFor(null)`);
+  Musik auch im stillen Timer (19.12.2026 auf Wunsch): gleicher Schalter (`settings.music`), Stück = Zweitstück falls gewählt, sonst Atem-Musik (`musicFor(null)`);
   `Sound.timerMusic()`: Einsatz wie bei geführten, tritt ab Anschwellen des Meeresrauschens über ≤ 30 s zurück.
   Hinweis im Timer (19.12.2026 auf Wunsch): Kapsel `#musicChip` unter dem Stepper („♪ Mit Hintergrundmusik“ /
   „Ohne Musik“), Antippen schaltet um; „Ohne Anleitung“ auf der Seite Geführt zeigt Musik im Untertitel
@@ -83,8 +82,11 @@
   Knopf liegt eine unsichtbare `<label class="haptic-hit">`, verbunden mit einem versteckten
   `<input type="checkbox" switch>`; der echte Fingertipp legt ihn um (Haptik) und ruft `btn.click()` auf.
   Kein `label.click()` aus dem Code: zählt seit iOS 26.5 nicht mehr (WebKit-Bug 309082).
-- Einstellungen (Sheet, nach unten wischen von überall schließt es):
-  Darstellung: Schalter „Dunkles Design“ (18.12.2026, „System“ entfernt; alte Werte einmalig nach Gerät gesetzt), Lautstärken Stimme/Musik/Gong/Meer, 5 Klangschalen (Tibetisch 136 Hz, Himalaya 220 Hz, Zen 98 Hz,
+- Einstellungen (Sheet, nach unten wischen von überall schließt es). Reihenfolge seit 19.12.2026 (auf Wunsch,
+  „alles in die Einstellungen“): Lautstärke (Stimme/Musik/Gong/Meer) → Hintergrundmusik (`#musicToggle` + `#trackList`)
+  → Stimme (`#voiceList`, `buildVoiceList()`) → Klangschale → Darstellung → Ablauf. Die Seite „Geführt“ enthält nur noch
+  Meditationen + „Ohne Anleitung“, Hinweis auf die Einstellungen und den Ablauf.
+  Darstellung: Schalter „Dunkles Design“ (18.12.2026, „System“ entfernt; alte Werte einmalig nach Gerät gesetzt), 5 Klangschalen (Tibetisch 136 Hz, Himalaya 220 Hz, Zen 98 Hz,
   Kristall 261,6 Hz, Japanische Rin 587 Hz) mit Probehören, Lautstärke Gong und Meeresrauschen.
 - Klänge werden synthetisiert, keine Audiodateien: `renderBowl()` (additive Synthese, inharmonische
   Teiltöne, je zwei verstimmte Sinus für Schwebung, Klöppel-Rauschen) und `renderOcean()`
