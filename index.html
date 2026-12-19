@@ -926,7 +926,7 @@ input[type="range"]::-moz-range-thumb {
       </button>
       <ul class="opts" role="radiogroup" aria-label="Klangkulisse" id="ambList" hidden></ul>
     </div>
-    <p class="section-footer">Naturklänge, auch zusammen mit der Musik. Setzen schon beim Ankommen ein und klingen zum Schluss aus. In der Liste spielt jedes Antippen eine Hörprobe.</p>
+    <p class="section-footer">Naturklänge oder Rauschen, auch zusammen mit der Musik. Setzen schon beim Ankommen ein und klingen zum Schluss aus. In der Liste spielt jedes Antippen eine Hörprobe.</p>
 
     <div class="list disclose" id="voiceBox">
       <button class="row disc-row" type="button" id="voiceDisc" aria-expanded="false" aria-controls="voiceList">
@@ -1111,6 +1111,33 @@ function renderBowl(ctx, p) {
    Meeresrauschen – gefiltertes Rauschen mit Wellenhüllkurven,
    nahtlos geschleift (30 s, 3 s Überblendung)
    ========================================================= */
+/* Rauschen für die Klangkulisse: 20 s Stereo, nahtlos (Ende in den Anfang überblendet), Pegel wie die Naturklänge */
+function renderNoise(ctx, kind) {
+  const sr = ctx.sampleRate, n = 20 * sr, x = Math.round(sr), buf = ctx.createBuffer(2, n, sr);
+  const target = { white: 0.04, pink: 0.063, brown: 0.07 }[kind]; // White etwas leiser, es klingt sonst scharf
+  for (let c = 0; c < 2; c++) {
+    const raw = new Float32Array(n + x);
+    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0, br = 0;
+    for (let i = 0; i < raw.length; i++) {
+      const w = Math.random() * 2 - 1;
+      if (kind === "pink") { // Paul Kellet
+        b0 = 0.99886 * b0 + w * 0.0555179; b1 = 0.99332 * b1 + w * 0.0750759; b2 = 0.969 * b2 + w * 0.153852;
+        b3 = 0.8665 * b3 + w * 0.3104856; b4 = 0.55 * b4 + w * 0.5329522; b5 = -0.7616 * b5 - w * 0.016898;
+        raw[i] = b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362; b6 = w * 0.115926;
+      } else if (kind === "brown") { br = (br + 0.02 * w) * 0.998; raw[i] = br; }
+      else raw[i] = w;
+    }
+    const d = buf.getChannelData(c);
+    for (let i = 0; i < n; i++) d[i] = raw[i];
+    for (let i = 0; i < x; i++) { // Schluss (n…n+x) gleitend in den Anfang: kein Knacken an der Schleife
+      const f = i / x; d[i] = raw[i] * Math.sqrt(f) + raw[n + i] * Math.sqrt(1 - f);
+    }
+    let e = 0; for (let i = 0; i < n; i++) e += d[i] * d[i];
+    const g = target / Math.sqrt(e / n);
+    for (let i = 0; i < n; i++) d[i] *= g;
+  }
+  return buf;
+}
 function renderOcean(ctx) {
   const sr = ctx.sampleRate, loopS = 30, xfS = 3;
   const loopN = Math.floor(sr * loopS), xfN = Math.floor(sr * xfS), N = loopN + xfN;
@@ -1331,7 +1358,7 @@ const Sound = {
     gain.gain.setValueAtTime(v, t + 6.5); gain.gain.linearRampToValueAtTime(0, t + 8.5);
     gain.connect(ctx.destination);
     const src = ctx.createBufferSource(); src.buffer = amb.bed; src.connect(gain);
-    src.start(t, AMB_PAD); src.stop(t + 8.6);
+    src.start(t, amb.pad); src.stop(t + 8.6);
     if (amb.birds.length) {
       const g = ctx.createGain(); g.gain.value = 0.4; g.connect(gain);
       const b = ctx.createBufferSource(); b.buffer = amb.birds[Math.floor(Math.random() * amb.birds.length)];
@@ -1349,11 +1376,11 @@ const Sound = {
     ag.gain.linearRampToValueAtTime(0, tOut);
     ag.connect(master);
     // zwei gegeneinander versetzte, minimal verstimmte Schleifen: der 18-s-Takt verschwimmt
-    for (const [rate, off, g] of [[1, 0, 0.75], [0.985, AMB_LOOP / 2, 0.5]]) {
+    for (const [rate, off, g] of [[1, 0, 0.75], [0.985, amb.loop / 2, 0.5]]) {
       const gg = ctx.createGain(); gg.gain.value = g; gg.connect(ag);
       const s = ctx.createBufferSource(); s.buffer = amb.bed; s.connect(gg);
-      s.loop = true; s.loopStart = AMB_PAD; s.loopEnd = AMB_PAD + AMB_LOOP; s.playbackRate.value = rate;
-      s.start(tIn, AMB_PAD + off); s.stop(tOut + 0.5);
+      s.loop = true; s.loopStart = amb.pad; s.loopEnd = amb.pad + amb.loop; s.playbackRate.value = rate;
+      s.start(tIn, amb.pad + off); s.stop(tOut + 0.5);
       nodes.push(s);
     }
     const a = AMBIENCE[amb.id];
@@ -1637,10 +1664,15 @@ const Guided = {
   },
   async ambience(ctx, id) {
     const a = AMBIENCE[id]; if (!a) return null;
+    if (a.noise) {
+      if (!this.noiseBufs) this.noiseBufs = {};
+      const bed = this.noiseBufs[id] || (this.noiseBufs[id] = renderNoise(ctx, a.noise));
+      return { id, bed, birds: [], pad: 0, loop: bed.duration };
+    }
     const bed = await this.ambFile(ctx, a.file);
     const birds = a.birds ? (await Promise.allSettled(BIRDS.map(u => this.ambFile(ctx, u))))
       .filter(r => r.status === "fulfilled").map(r => r.value) : [];
-    return { id, bed, birds };
+    return { id, bed, birds, pad: AMB_PAD, loop: AMB_LOOP };
   },
   voice(ctx, id) {
     if (!this.voiceBufs.has(id)) {
@@ -1665,6 +1697,13 @@ const AMBIENCE = {
            file: "audio/ambience/regen.mp3", birds: null },
   wald:  { name: "Waldmorgen", sub: "Wind in den Blättern, Vogelgesang", short: "Wald", dat: "Waldklängen",
            file: "audio/ambience/wald.mp3", birds: [6, 18] },
+  // Rauschen: in der App erzeugt (renderNoise), keine Datei
+  pink:  { name: "Pink Noise", sub: "Weich und ausgewogen, wie gleichmäßiger Regen. Gut zum Meditieren und Einschlafen",
+           short: "Pink Noise", dat: "Pink Noise", noise: "pink", birds: null },
+  brown: { name: "Brown Noise", sub: "Tief und dumpf, wie ein ferner Wasserfall. Besonders beruhigend zum Einschlafen",
+           short: "Brown Noise", dat: "Brown Noise", noise: "brown", birds: null },
+  white: { name: "White Noise", sub: "Hell und zischend, wie ein Ventilator. Überdeckt Störgeräusche, wirkt aber schnell scharf",
+           short: "White Noise", dat: "White Noise", noise: "white", birds: null },
 };
 const AMB_PAD = 1, AMB_LOOP = 18;
 const BIRDS = ["vogel1", "vogel2", "vogel3"].map(n => `audio/ambience/${n}.mp3`);

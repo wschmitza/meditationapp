@@ -55,6 +55,9 @@
   Stereo, Tonhöhe) vorab auf der Audio-Uhr. Einsatz ab Sitzungsbeginn (auch beim Ankommen), 8 s Einblenden;
   Timer: tritt ab Anschwellen des Meeres über 30 s zurück; geführt: mit den Schlussworten aus, Schlaf: bis +15 s.
   Kapsel `#musicChip` zeigt „Musik · Wald“ bzw. „Ohne Musik · Regen“.
+  Dazu (19.12.2026 auf Wunsch) Pink/Brown/White Noise in derselben Liste, Erklärung im Untertitel des Eintrags;
+  in der App erzeugt (`renderNoise()`, 20 s Stereo, Ende in den Anfang überblendet, RMS −24/−23/−28 dBFS),
+  keine Dateien; `Guided.ambience()` liefert `pad`/`loop` je Klang.
   Musik-Prompts: ruhige Ambient-Pads ohne Drums/Melodie/Gesang (Atem D-Dur luftig, Körper F-Dur erdig,
   Schlaf As-Dur sehr leise). Nutzer fand eigene Synthese-Fläche „gruselig/dystopisch“ → nicht verwenden.
 - Gong: Nachklang gekürzt (`BOWL_DECAY` 0,55, Länge 0,6 × `dur`, 3 s Ausblendung) und Grundeinstellung
