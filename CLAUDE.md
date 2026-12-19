@@ -84,8 +84,11 @@
   Kein `label.click()` aus dem Code: zählt seit iOS 26.5 nicht mehr (WebKit-Bug 309082).
 - Einstellungen (Sheet, nach unten wischen von überall schließt es). Reihenfolge seit 19.12.2026 (auf Wunsch,
   „alles in die Einstellungen“): Lautstärke (Stimme/Musik/Gong/Meer) → Hintergrundmusik (`#musicToggle` + `#trackList`)
-  → Stimme (`#voiceList`, `buildVoiceList()`) → Klangschale → Darstellung → Ablauf. Die Seite „Geführt“ enthält nur noch
-  Meditationen + „Ohne Anleitung“, Hinweis auf die Einstellungen und den Ablauf.
+  → Stimme (`#voiceList`, `buildVoiceList()`) → Klangschale → Darstellung → Ablauf. Stimme und Klangschale sind
+  aufklappbar (`.list.disclose`, Kopfzeile `#voiceDisc`/`#bowlDisc` mit aktueller Wahl, `setDisclosure()`, beim Öffnen zu).
+  Die Seite „Geführt“ enthält nur noch Meditationen + „Ohne Anleitung“, eine Zeile „Stimme: <Name> ›“ (`#guidedVoice`,
+  öffnet die Einstellungen über der Seite mit aufgeklappter Stimmenliste, `openSettings("voice")`; `syncGuidedVoice()`
+  aktualisiert Name und Dauern) und den Ablauf.
   Darstellung: Schalter „Dunkles Design“ (18.12.2026, „System“ entfernt; alte Werte einmalig nach Gerät gesetzt), 5 Klangschalen (Tibetisch 136 Hz, Himalaya 220 Hz, Zen 98 Hz,
   Kristall 261,6 Hz, Japanische Rin 587 Hz) mit Probehören, Lautstärke Gong und Meeresrauschen.
 - Klänge werden synthetisiert, keine Audiodateien: `renderBowl()` (additive Synthese, inharmonische

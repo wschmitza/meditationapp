@@ -539,6 +539,16 @@ dialog.sheet.page::backdrop { opacity: var(--dim, 1); }
 .row[aria-checked="true"] .row-title { font-weight: 600; }
 .row .play { color: var(--label-2); }
 .track-list { margin-top: 12px; }
+.list.disclose { margin-top: 26px; }
+.opts { margin: 0; padding: 0; list-style: none; }
+.opts > li .row::before {
+  content: ""; position: absolute; top: 0; left: 16px; right: 0; height: 0.5px; background: var(--separator);
+}
+.opts > li .row { padding-left: 16px; }
+.row-value { color: var(--label-2); font-size: var(--text-body); text-align: right; }
+.disc-row .chev { color: var(--label-2); transition: transform 0.2s ease; }
+.disc-row[aria-expanded="true"] .chev { transform: rotate(90deg); }
+.opts:not([hidden]) { animation: fade-in 0.2s ease; }
 
 .row-static {
   position: relative;
@@ -674,6 +684,7 @@ input[type="range"]::-moz-range-thumb {
 .med-meta { font-size: var(--text-footnote); color: var(--label-2); }
 .med-desc { font-size: var(--text-subhead); color: var(--label-2); line-height: 1.4; margin-top: 3px; }
 .med-none { margin-top: 14px; }
+.voice-link { margin-top: 26px; }
 
 .guided-pill {
   display: flex; align-items: center; gap: 2px; padding: 6px;
@@ -899,13 +910,25 @@ input[type="range"]::-moz-range-thumb {
     </ul>
     <p class="section-footer">Setzt nach dem ersten Gong leise ein und tritt zum Schluss zurück. Tippe auf ein Stück, um es auszuwählen und anzuhören.</p>
 
-    <h3 class="section-header" id="voiceHeader">Stimme</h3>
-    <ul class="list" role="radiogroup" aria-labelledby="voiceHeader" id="voiceList"></ul>
-    <p class="section-footer">Tippe auf eine Stimme, um sie auszuwählen und anzuhören. Sie gilt für alle geführten Meditationen.</p>
+    <div class="list disclose" id="voiceBox">
+      <button class="row disc-row" type="button" id="voiceDisc" aria-expanded="false" aria-controls="voiceList">
+        <span class="row-text"><span class="row-title">Stimme</span></span>
+        <span class="row-value" id="voiceValue"></span>
+        <svg class="icon chev" aria-hidden="true"><use href="#i-chevron"/></svg>
+      </button>
+      <ul class="opts" role="radiogroup" aria-label="Stimme" id="voiceList" hidden></ul>
+    </div>
+    <p class="section-footer">Gilt für alle geführten Meditationen. In der Liste spielt jedes Antippen eine Hörprobe.</p>
 
-    <h3 class="section-header" id="bowlHeader">Klangschale</h3>
-    <ul class="list" role="radiogroup" aria-labelledby="bowlHeader" id="bowlList"></ul>
-    <p class="section-footer">Tippe auf eine Schale, um sie auszuwählen und anzuhören.</p>
+    <div class="list disclose" id="bowlBox">
+      <button class="row disc-row" type="button" id="bowlDisc" aria-expanded="false" aria-controls="bowlList">
+        <span class="row-text"><span class="row-title">Klangschale</span></span>
+        <span class="row-value" id="bowlValue"></span>
+        <svg class="icon chev" aria-hidden="true"><use href="#i-chevron"/></svg>
+      </button>
+      <ul class="opts" role="radiogroup" aria-label="Klangschale" id="bowlList" hidden></ul>
+    </div>
+    <p class="section-footer">Gong am Anfang und am Ende. In der Liste spielt jedes Antippen eine Hörprobe.</p>
 
     <h3 class="section-header">Darstellung</h3>
     <ul class="list">
@@ -947,7 +970,14 @@ input[type="range"]::-moz-range-thumb {
       </ul>
     </div>
 
-    <p class="section-footer">Stimme, Hintergrundmusik und Lautstärke stellst du in den Einstellungen ein.</p>
+    <ul class="list voice-link">
+      <li><button class="row disc-row" type="button" id="guidedVoice" aria-haspopup="dialog">
+        <span class="row-text"><span class="row-title">Stimme</span></span>
+        <span class="row-value" id="guidedVoiceValue"></span>
+        <svg class="icon chev" aria-hidden="true"><use href="#i-chevron"/></svg>
+      </button></li>
+    </ul>
+    <p class="section-footer">Antippen öffnet die Einstellungen. Dort findest du auch Hintergrundmusik und Lautstärke.</p>
 
     <h3 class="section-header">Ablauf der geführten Meditation</h3>
     <div class="list">
@@ -1869,6 +1899,7 @@ function buildBowlList() {
 }
 $("bowlList").addEventListener("click", (e) => {
   const row = e.target.closest(".row"); if (!row) return;
+  $("bowlValue").textContent = BOWLS.find(b => b.id === row.dataset.id).name;
   settings.bowl = row.dataset.id; store.save(settings);
   $("bowlList").querySelectorAll(".row").forEach(r => r.setAttribute("aria-checked", String(r === row)));
   Sound.previewBowl(settings.bowl, settings.gongVol);
@@ -1924,7 +1955,24 @@ function buildVoiceList() {
     vl.append(li);
   }
 }
-function openSettings() { buildBowlList(); buildVoiceList(); syncMusicUI(); syncTracks(); dlg.querySelector(".sheet-body").scrollTop = 0; dlg.showModal(); }
+// Aufklappbare Abschnitte (Stimme, Klangschale): zu zeigen nur die aktuelle Wahl
+function setDisclosure(id, open) {
+  $(id + "Disc").setAttribute("aria-expanded", String(open));
+  $(id + "List").hidden = !open;
+}
+for (const id of ["voice", "bowl"]) {
+  $(id + "Disc").addEventListener("click", () => setDisclosure(id, $(id + "List").hidden));
+}
+function voiceName(id) { return (GUIDED.voices.find(v => v.id === id) || GUIDED.voices[0]).name; }
+function openSettings(focus) {
+  buildBowlList(); buildVoiceList(); syncMusicUI(); syncTracks();
+  $("voiceValue").textContent = voiceName(settings.voice);
+  $("bowlValue").textContent = (BOWLS.find(b => b.id === settings.bowl) || BOWLS[0]).name;
+  setDisclosure("voice", focus === "voice"); setDisclosure("bowl", false);
+  const body = dlg.querySelector(".sheet-body"); body.scrollTop = 0;
+  dlg.showModal();
+  if (focus === "voice") requestAnimationFrame(() => { body.scrollTop += $("voiceBox").getBoundingClientRect().top - body.getBoundingClientRect().top - 16; });
+}
 /* ---------- Sheets (Einstellungen, Verlauf) ---------- */
 function closeSheet(d, instant) {
   if (!d.open || d.classList.contains("closing")) return;
@@ -2077,7 +2125,7 @@ function enablePage(d, close) {
 }
 
 function closeSettings() { Sound.ctx && Sound.stopPreview(); closeSheet(dlg); }
-$("openSettings").addEventListener("click", openSettings);
+$("openSettings").addEventListener("click", () => openSettings());
 $("closeSettings").addEventListener("click", closeSettings);
 enableSheet(dlg, closeSettings);
 
@@ -2117,11 +2165,22 @@ $("voiceList").addEventListener("click", (e) => {
   const row = e.target.closest(".row"); if (!row) return;
   settings.voice = row.dataset.id; store.save(settings);
   $("voiceList").querySelectorAll(".row").forEach(r => r.setAttribute("aria-checked", String(r === row)));
+  $("voiceValue").textContent = voiceName(settings.voice);
+  syncGuidedVoice();
   Sound.previewVoice(settings.voice, settings.voiceVol);
   Guided.prefetch(settings.guided, settings.voice);
   if (!session) renderIdle();
 });
-function openGuided() { buildGuided(); gdlg.querySelector(".sheet-body").scrollTop = 0; gdlg.showModal(); $("app").classList.add("behind"); }
+// Seite „Geführt“: gewählte Stimme und davon abhängige Dauern
+function syncGuidedVoice() {
+  $("guidedVoiceValue").textContent = voiceName(settings.voice);
+  $("medList").querySelectorAll(".med-card").forEach(c => {
+    const m = medById(c.dataset.id);
+    c.querySelector(".med-meta").textContent = `${guidedMinutes(m, settings.voice)} Min. · ${MED_INFO[m.id].tag}`;
+  });
+}
+$("guidedVoice").addEventListener("click", () => openSettings("voice"));
+function openGuided() { buildGuided(); syncGuidedVoice(); gdlg.querySelector(".sheet-body").scrollTop = 0; gdlg.showModal(); $("app").classList.add("behind"); }
 function syncTracks() {
   const tl = $("trackList"); tl.hidden = !settings.music;
   tl.querySelectorAll(".row").forEach(r => r.setAttribute("aria-checked", String(r.dataset.id === settings.musicTrack)));
