@@ -36,7 +36,7 @@
   135-s-Schleife mit 1 s Polster vorn/hinten (`tools/make_music_loop.py`, Quellen: 3-Min.-Stücke,
   Mittelteil 15–160 s, 10 s Überblendung); App spielt `loopStart = pad`, `loopEnd = pad + loop` (`MUSIC`).
   Schalter in den Einstellungen (`settings.music`, Standard an), Regler „Hintergrundmusik“ (`musicVol`, 50 %,
-  Pegel = 0,5 × vol()). Einsatz erst nach dem Gong: `tIn = Gong + 0,7 × Schalendauer + 2 s`, 12 s
+  Pegel = 0,5 × vol()). Einsatz erst nach dem Gong: `tIn = Gong + Schalendauer + 1 s` (19.12.2026: Gong ganz verklungen, vorher 0,7 × + 2 s überlappte), 12 s
   Einblenden; normal ab Schlussabschnitt bis kurz vor dem Schlussgong ausblenden, Schlaf: verebbt mit Rauschen.
   Zweitstück wählbar (18.12.2026 auf Wunsch): „Restful Resonance“ (vom Nutzer geliefert, ElevenLabs, 4 Min.,
   Schleife 36–206 s → 160 s, `audio/music/resonance.mp3`, `MUSIC_ALT`), Auswahl unter dem Musik-Schalter in den Einstellungen
