@@ -871,6 +871,14 @@ input[type="range"]::-moz-range-thumb {
         </div>
       </li>
       <li class="row-static">
+        <div class="slider-head"><label for="volAmb">Klangkulisse</label><output id="volAmbOut" for="volAmb">50 %</output></div>
+        <div class="slider-row">
+          <svg class="icon" aria-hidden="true"><use href="#i-vol-low"/></svg>
+          <input type="range" id="volAmb" min="0" max="100" step="1" value="50">
+          <svg class="icon" aria-hidden="true"><use href="#i-leaf"/></svg>
+        </div>
+      </li>
+      <li class="row-static">
         <div class="slider-head"><label for="volGong">Gong</label><output id="volGongOut" for="volGong">55 %</output></div>
         <div class="slider-row">
           <svg class="icon" aria-hidden="true"><use href="#i-vol-low"/></svg>
@@ -909,6 +917,16 @@ input[type="range"]::-moz-range-thumb {
       </button></li>
     </ul>
     <p class="section-footer">Setzt nach dem ersten Gong leise ein und tritt zum Schluss zurück. Tippe auf ein Stück, um es auszuwählen und anzuhören.</p>
+
+    <div class="list disclose" id="ambBox">
+      <button class="row disc-row" type="button" id="ambDisc" aria-expanded="false" aria-controls="ambList">
+        <span class="row-text"><span class="row-title">Klangkulisse</span></span>
+        <span class="row-value" id="ambValue"></span>
+        <svg class="icon chev" aria-hidden="true"><use href="#i-chevron"/></svg>
+      </button>
+      <ul class="opts" role="radiogroup" aria-label="Klangkulisse" id="ambList" hidden></ul>
+    </div>
+    <p class="section-footer">Naturklänge, auch zusammen mit der Musik. Setzen schon beim Ankommen ein und klingen zum Schluss aus. In der Liste spielt jedes Antippen eine Hörprobe.</p>
 
     <div class="list disclose" id="voiceBox">
       <button class="row disc-row" type="button" id="voiceDisc" aria-expanded="false" aria-controls="voiceList">
@@ -1302,6 +1320,57 @@ const Sound = {
     this.preview = { src, gain };
   },
   musicLevel(volume) { return 0.7 * this.vol(volume); }, // deutlich unter der (angehobenen) Stimme
+  ambienceLevel(volume) { return 0.6 * this.vol(volume); },
+  async previewAmbience(id, volume) {
+    const ctx = this.ensure(); this.stopPreview();
+    const token = {}; this.previewToken = token;
+    let amb; try { amb = await Guided.ambience(ctx, id); } catch (e) { return; }
+    if (!amb || this.previewToken !== token) return;
+    const gain = ctx.createGain(), t = ctx.currentTime + 0.03, v = this.ambienceLevel(volume);
+    gain.gain.setValueAtTime(0, t); gain.gain.linearRampToValueAtTime(v, t + 1.2);
+    gain.gain.setValueAtTime(v, t + 6.5); gain.gain.linearRampToValueAtTime(0, t + 8.5);
+    gain.connect(ctx.destination);
+    const src = ctx.createBufferSource(); src.buffer = amb.bed; src.connect(gain);
+    src.start(t, AMB_PAD); src.stop(t + 8.6);
+    if (amb.birds.length) {
+      const g = ctx.createGain(); g.gain.value = 0.4; g.connect(gain);
+      const b = ctx.createBufferSource(); b.buffer = amb.birds[Math.floor(Math.random() * amb.birds.length)];
+      b.connect(g); b.start(t + 2.2);
+    }
+    this.preview = { src, gain };
+  },
+  // Klangkulisse: Schleife ab tIn einblenden, ab tFade bis tOut ausblenden; Vogelrufe zufällig dazwischen
+  scheduleAmbience(ctx, master, amb, volume, tIn, tFade, tOut, nodes) {
+    if (!amb || !(volume > 0) || tOut - tIn < 12) return;
+    const ag = ctx.createGain(), v = this.ambienceLevel(volume);
+    ag.gain.setValueAtTime(0, ctx.currentTime); ag.gain.setValueAtTime(0, tIn);
+    ag.gain.linearRampToValueAtTime(v, tIn + 8);
+    ag.gain.setValueAtTime(v, Math.max(tIn + 8.1, tFade));
+    ag.gain.linearRampToValueAtTime(0, tOut);
+    ag.connect(master);
+    // zwei gegeneinander versetzte, minimal verstimmte Schleifen: der 18-s-Takt verschwimmt
+    for (const [rate, off, g] of [[1, 0, 0.75], [0.985, AMB_LOOP / 2, 0.5]]) {
+      const gg = ctx.createGain(); gg.gain.value = g; gg.connect(ag);
+      const s = ctx.createBufferSource(); s.buffer = amb.bed; s.connect(gg);
+      s.loop = true; s.loopStart = AMB_PAD; s.loopEnd = AMB_PAD + AMB_LOOP; s.playbackRate.value = rate;
+      s.start(tIn, AMB_PAD + off); s.stop(tOut + 0.5);
+      nodes.push(s);
+    }
+    const a = AMBIENCE[amb.id];
+    if (!a.birds || !amb.birds.length) return;
+    let t = tIn + 5 + Math.random() * 6, last = -1;
+    while (t < tFade - 4) {
+      let i; do { i = Math.floor(Math.random() * amb.birds.length); } while (amb.birds.length > 1 && i === last);
+      last = i;
+      const g = ctx.createGain(); g.gain.value = 0.18 + Math.random() * 0.3; g.connect(ag);
+      const s = ctx.createBufferSource(); s.buffer = amb.birds[i]; s.playbackRate.value = 0.94 + Math.random() * 0.12;
+      if (ctx.createStereoPanner) {
+        const pn = ctx.createStereoPanner(); pn.pan.value = (Math.random() * 2 - 1) * 0.7; s.connect(pn); pn.connect(g);
+      } else s.connect(g);
+      s.start(t); nodes.push(s);
+      t += a.birds[0] + Math.random() * (a.birds[1] - a.birds[0]);
+    }
+  },
   previewOcean(volume) {
     const ctx = this.ensure(); this.stopPreview();
     const gain = ctx.createGain(), t = ctx.currentTime + 0.03, v = this.vol(volume);
@@ -1389,6 +1458,9 @@ const Sound = {
       s.start(tIn, m.pad); s.stop(tStop);
       nodes.push(s);
     }
+    // Klangkulisse: von Anfang an; normal mit den Schlussworten ausblenden, beim Einschlafen mit dem Rauschen
+    if (cfg.sleep) this.scheduleAmbience(ctx, master, cfg.amb, cfg.ambVol, t0, Math.max(t0 + 9, tEnd - 60), tEnd + 15, nodes);
+    else this.scheduleAmbience(ctx, master, cfg.amb, cfg.ambVol, t0, tClose, tEnd - 1, nodes);
     this.session = { master, nodes };
     return { t0, tGong1, tEnd, tSwell, tDone: tEnd + 20 };
   },
@@ -1444,6 +1516,8 @@ const Sound = {
       nodes.push(s);
     }
     this.timerMusic(ctx, master, cfg, tGong1, tSwell, tEnd, nodes);
+    // Klangkulisse schon beim Ankommen, tritt wie die Musik zurück, wenn das Meer anschwillt
+    this.scheduleAmbience(ctx, master, cfg.amb, cfg.ambVol, t0, tSwell, Math.min(tEnd - 1, tSwell + 30), nodes);
     this.session = { master, nodes };
     return { t0, tGong1, tEnd, tSwell, tDone: tEnd + 20 };
   },
@@ -1552,6 +1626,22 @@ const Guided = {
     this.musicBuf = { url: m.file, buf };
     return buf;
   },
+  ambBufs: new Map(),
+  ambFile(ctx, url) {
+    if (!this.ambBufs.has(url)) {
+      const p = fetch(url).then(r => { if (!r.ok) throw new Error(); return r.arrayBuffer(); }).then(ab => decodeAudio(ctx, ab));
+      p.catch(() => this.ambBufs.delete(url));
+      this.ambBufs.set(url, p);
+    }
+    return this.ambBufs.get(url);
+  },
+  async ambience(ctx, id) {
+    const a = AMBIENCE[id]; if (!a) return null;
+    const bed = await this.ambFile(ctx, a.file);
+    const birds = a.birds ? (await Promise.allSettled(BIRDS.map(u => this.ambFile(ctx, u))))
+      .filter(r => r.status === "fulfilled").map(r => r.value) : [];
+    return { id, bed, birds };
+  },
   voice(ctx, id) {
     if (!this.voiceBufs.has(id)) {
       const p = fetch(`audio/voices/${id}.mp3`).then(r => { if (!r.ok) throw new Error(); return r.arrayBuffer(); })
@@ -1566,13 +1656,26 @@ const Guided = {
 /* =========================================================
    Einstellungen (lokal gespeichert)
    ========================================================= */
+/* Klangkulissen (ElevenLabs Sound Effects, tools/make_ambience.py): 18-s-Schleife mit 1 s Polster,
+   Vogelrufe als Einzelklänge, die zufällig verteilt werden (keine hörbare Wiederholung) */
+const AMBIENCE = {
+  bach:  { name: "Bach mit Vögeln", sub: "Murmelndes Wasser, vereinzelt Vogelrufe", short: "Bach", dat: "Bachrauschen",
+           file: "audio/ambience/bach.mp3", birds: [10, 26] },
+  regen: { name: "Sanfter Regen", sub: "Gleichmäßiger Regen auf Blättern", short: "Regen", dat: "Regen",
+           file: "audio/ambience/regen.mp3", birds: null },
+  wald:  { name: "Waldmorgen", sub: "Wind in den Blättern, Vogelgesang", short: "Wald", dat: "Waldklängen",
+           file: "audio/ambience/wald.mp3", birds: [6, 18] },
+};
+const AMB_PAD = 1, AMB_LOOP = 18;
+const BIRDS = ["vogel1", "vogel2", "vogel3"].map(n => `audio/ambience/${n}.mp3`);
 const DURATIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 20, 25, 30, 40, 45, 60, 75, 90]; // bis 15 minutenweise
 const ARRIVE = 20; // Ankommen vor dem ersten Gong (19.12.2026 von 60 auf 20 s, Nutzer-Feedback)
 const store = {
   key: "stille.settings.v1",
   load() {
     const d = { minutes: 20, bowl: "tibet", gongVol: 55, oceanVol: 60, theme: "system",
-                guided: null, voice: "elias", voiceVol: 85, music: true, musicTrack: "own", musicVol: 50 };
+                guided: null, voice: "elias", voiceVol: 85, music: true, musicTrack: "own", musicVol: 50,
+                ambience: "off", ambienceVol: 50 };
     try { return Object.assign(d, JSON.parse(localStorage.getItem(this.key) || "{}")); } catch (e) { return d; }
   },
   save(s) { try { localStorage.setItem(this.key, JSON.stringify(s)); } catch (e) {} },
@@ -1687,6 +1790,10 @@ function update() {
 function loop() { update(); rafId = requestAnimationFrame(loop); }
 
 let starting = false;
+async function loadAmbience() {
+  if (!AMBIENCE[settings.ambience]) return null;
+  try { return await Guided.ambience(Sound.ctx, settings.ambience); } catch (e) { return null; } // ohne Kulisse weiter
+}
 async function start() {
   if (starting) return;
   Sound.ensure(true);      // noch im Fingertipp: frischer Audiokontext, iOS gibt den Ton frei
@@ -1707,27 +1814,31 @@ async function start() {
     if (settings.music && musicFor(med.id)) {
       try { musicBuf = await Guided.music(Sound.ctx, med.id); } catch (e) { musicBuf = null; } // ohne Musik weiter
     }
+    const amb = await loadAmbience();
     starting = false;
     const plan = guidedPlan(med, settings.voice);
     times = Sound.scheduleGuided({
       buf, plan, sleep: !!med.sleep, bowl: settings.bowl, gongVol: settings.gongVol,
       oceanVol: settings.oceanVol, voiceVol: settings.voiceVol, voice: settings.voice,
-      musicBuf, music: musicFor(med.id), musicVol: settings.musicVol,
+      musicBuf, music: musicFor(med.id), musicVol: settings.musicVol, amb, ambVol: settings.ambienceVol,
     });
     planned = Math.round(plan.tEnd / 60);
     title = `${med.title} · ${voiceById(settings.voice).name}`;
   } else {
-    let musicBuf = null;
-    if (settings.music) {
+    let musicBuf = null, amb = null;
+    if (settings.music || AMBIENCE[settings.ambience]) {
       starting = true;
-      const slow = setTimeout(() => { if (starting) elSub.textContent = "Musik wird geladen …"; }, 300);
-      try { musicBuf = await Guided.music(Sound.ctx, null); } catch (e) { musicBuf = null; } // ohne Musik weiter
+      const slow = setTimeout(() => { if (starting) elSub.textContent = "Klänge werden geladen …"; }, 300);
+      if (settings.music) {
+        try { musicBuf = await Guided.music(Sound.ctx, null); } catch (e) { musicBuf = null; } // ohne Musik weiter
+      }
+      amb = await loadAmbience();
       clearTimeout(slow); starting = false;
     }
     times = Sound.schedule({
       arrive: ARRIVE, meditate: settings.minutes * 60,
       bowl: settings.bowl, gongVol: settings.gongVol, oceanVol: settings.oceanVol,
-      musicBuf, music: musicFor(null), musicVol: settings.musicVol,
+      musicBuf, music: musicFor(null), musicVol: settings.musicVol, amb, ambVol: settings.ambienceVol,
     });
     planned = settings.minutes;
   }
@@ -1739,7 +1850,7 @@ async function start() {
   elSub.textContent = "Tippen zum Beenden";
   bowlBtn.setAttribute("aria-label", "Meditation beenden");
   $("stepper").hidden = true; $("guidedPill").hidden = true; $("musicChip").hidden = true; $("timeline").hidden = false;
-  hint.textContent = med ? "" : "Komm zur Ruhe. Nach einer Minute ertönt der Gong.";
+  hint.textContent = med ? "" : "Komm zur Ruhe. Nach 20 Sekunden ertönt der Gong.";
   setTimeout(() => { if (session && !session.gong1Seen) hint.textContent = ""; }, 8000);
   loop();
   tickId = setInterval(update, 500); // falls rAF gedrosselt wird
@@ -1922,6 +2033,7 @@ function bindSlider(id, key, onRelease) {
 }
 bindSlider("volVoice", "voiceVol", (v) => Sound.previewVoice(settings.voice, v));
 bindSlider("volMusic", "musicVol", (v) => Sound.previewMusic(settings.guided || GUIDED.meditations[0].id, v));
+bindSlider("volAmb", "ambienceVol", (v) => Sound.previewAmbience(AMBIENCE[settings.ambience] ? settings.ambience : "bach", v));
 bindSlider("volGong", "gongVol", (v) => Sound.previewBowl(settings.bowl, v));
 bindSlider("volOcean", "oceanVol", (v) => Sound.previewOcean(v));
 
@@ -1960,7 +2072,34 @@ function setDisclosure(id, open) {
   $(id + "Disc").setAttribute("aria-expanded", String(open));
   $(id + "List").hidden = !open;
 }
-for (const id of ["voice", "bowl"]) {
+function buildAmbList() {
+  const ul = $("ambList"); ul.innerHTML = "";
+  const items = [["off", "Aus", "Nur Musik oder Stille"], ...Object.entries(AMBIENCE).map(([id, a]) => [id, a.name, a.sub])];
+  for (const [id, name, sub] of items) {
+    const li = document.createElement("li");
+    li.innerHTML = `
+      <button class="row" type="button" role="radio" aria-checked="${id === settings.ambience}" data-id="${id}">
+        <svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg>
+        <span class="row-text"><span class="row-title">${name}</span><span class="row-sub">${sub}</span></span>
+        ${id === "off" ? "" : '<svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg>'}
+      </button>`;
+    ul.append(li);
+  }
+  $("ambValue").textContent = AMBIENCE[settings.ambience] ? AMBIENCE[settings.ambience].name : "Aus";
+}
+$("ambList").addEventListener("click", (e) => {
+  const row = e.target.closest(".row"); if (!row) return;
+  settings.ambience = row.dataset.id; store.save(settings);
+  $("ambList").querySelectorAll(".row").forEach(r => r.setAttribute("aria-checked", String(r === row)));
+  $("ambValue").textContent = AMBIENCE[settings.ambience] ? AMBIENCE[settings.ambience].name : "Aus";
+  syncMusicUI();
+  if (AMBIENCE[settings.ambience]) {
+    Sound.previewAmbience(settings.ambience, settings.ambienceVol);
+    if (AMBIENCE[settings.ambience].birds) BIRDS.forEach(u => fetch(u).catch(() => {})); // für den Offline-Cache
+  } else Sound.ctx && Sound.stopPreview();
+  if (!session) renderIdle();
+});
+for (const id of ["voice", "bowl", "amb"]) {
   $(id + "Disc").addEventListener("click", () => setDisclosure(id, $(id + "List").hidden));
 }
 function voiceName(id) { return (GUIDED.voices.find(v => v.id === id) || GUIDED.voices[0]).name; }
@@ -1968,7 +2107,8 @@ function openSettings(focus) {
   buildBowlList(); buildVoiceList(); syncMusicUI(); syncTracks();
   $("voiceValue").textContent = voiceName(settings.voice);
   $("bowlValue").textContent = (BOWLS.find(b => b.id === settings.bowl) || BOWLS[0]).name;
-  setDisclosure("voice", focus === "voice"); setDisclosure("bowl", false);
+  buildAmbList();
+  setDisclosure("voice", focus === "voice"); setDisclosure("bowl", false); setDisclosure("amb", false);
   const body = dlg.querySelector(".sheet-body"); body.scrollTop = 0;
   dlg.showModal();
   if (focus === "voice") requestAnimationFrame(() => { body.scrollTop += $("voiceBox").getBoundingClientRect().top - body.getBoundingClientRect().top - 16; });
@@ -2195,9 +2335,11 @@ $("trackList").addEventListener("click", (e) => {
 function syncMusicUI() {
   const on = !!settings.music;
   for (const id of ["musicToggle", "musicChip"]) $(id).setAttribute("aria-checked", String(on));
-  $("musicChipText").textContent = on ? "Mit Hintergrundmusik" : "Ohne Musik";
+  const amb = AMBIENCE[settings.ambience];
+  $("musicChipText").textContent = amb ? `${on ? "Musik" : "Ohne Musik"} · ${amb.short}` : (on ? "Mit Hintergrundmusik" : "Ohne Musik");
   $("musicChip").setAttribute("aria-label", on ? "Hintergrundmusik ist an. Tippen zum Ausschalten." : "Hintergrundmusik ist aus. Tippen zum Einschalten.");
-  $("medNoneSub").textContent = on ? "Timer und Gong, mit leiser Hintergrundmusik" : "Stille mit Timer und Gong";
+  $("medNoneSub").textContent = amb ? `Timer und Gong, mit ${on ? "Musik und " : ""}${amb.dat}`
+    : (on ? "Timer und Gong, mit leiser Hintergrundmusik" : "Stille mit Timer und Gong");
 }
 function toggleMusic() {
   settings.music = !settings.music; store.save(settings);
