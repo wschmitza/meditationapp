@@ -1,22 +1,54 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
     <radialGradient id="bg" cx="30%" cy="20%" r="95%">
-      <stop offset="0" stop-color="#3B2A78"/>
-      <stop offset="0.55" stop-color="#1A2240"/>
-      <stop offset="1" stop-color="#0F172A"/>
+      <stop offset="0" stop-color="#76206C"/>
+      <stop offset="0.55" stop-color="#400F44"/>
+      <stop offset="1" stop-color="#1E0826"/>
     </radialGradient>
-    <linearGradient id="bowl" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#C4B5FD"/>
-      <stop offset="1" stop-color="#7C3AED"/>
+    <linearGradient id="gold" x1="124" y1="0" x2="388" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7A4E0E"/>
+      <stop offset="0.16" stop-color="#C08A2A"/>
+      <stop offset="0.3" stop-color="#FCE9A8"/>
+      <stop offset="0.4" stop-color="#E8B84A"/>
+      <stop offset="0.68" stop-color="#B07A1C"/>
+      <stop offset="0.88" stop-color="#8A5A12"/>
+      <stop offset="1" stop-color="#5E3A08"/>
     </linearGradient>
+    <linearGradient id="shade" x1="0" y1="262" x2="0" y2="394" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF6D8" stop-opacity=".25"/>
+      <stop offset="0.45" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#2A1400" stop-opacity=".45"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="124" y1="0" x2="388" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#B8862C"/>
+      <stop offset="0.3" stop-color="#FFF4C8"/>
+      <stop offset="0.55" stop-color="#F2CF72"/>
+      <stop offset="0.85" stop-color="#FFE9A6"/>
+      <stop offset="1" stop-color="#A8761E"/>
+    </linearGradient>
+    <linearGradient id="inner" x1="0" y1="248" x2="0" y2="276" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4A2C06"/>
+      <stop offset="0.6" stop-color="#8E5E16"/>
+      <stop offset="1" stop-color="#D9A845"/>
+    </linearGradient>
+    <radialGradient id="glint" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(196 300) rotate(-12) scale(16 52)">
+      <stop offset="0" stop-color="#FFFBEA" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#FFFBEA" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="256" cy="320" r="190" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F5C04A" stop-opacity=".1"/>
+      <stop offset="1" stop-color="#F5C04A" stop-opacity="0"/>
+    </radialGradient>
   </defs>
   <rect width="512" height="512" fill="url(#bg)"/>
-  <g fill="none" stroke="#A78BFA" stroke-linecap="round">
+  <circle cx="256" cy="320" r="190" fill="url(#glow)"/>
+  <g fill="none" stroke="#F2CF72" stroke-linecap="round">
     <path d="M150 196a150 60 0 0 1 212 0" stroke-width="6" opacity=".35"/>
     <path d="M180 168a110 46 0 0 1 152 0" stroke-width="6" opacity=".2"/>
   </g>
-  <path d="M124 262h264c0 78-59 132-132 132S124 340 124 262z" fill="url(#bowl)"/>
-  <ellipse cx="256" cy="262" rx="132" ry="22" fill="#DDD6FE"/>
-  <ellipse cx="256" cy="262" rx="112" ry="14" fill="#5B21B6" opacity=".55"/>
-  <path d="M206 408h100" stroke="#34D399" stroke-width="10" stroke-linecap="round"/>
+  <path d="M124 262h264c0 78-59 132-132 132S124 340 124 262z" fill="url(#gold)"/>
+  <path d="M124 262h264c0 78-59 132-132 132S124 340 124 262z" fill="url(#shade)"/>
+  <ellipse cx="196" cy="300" rx="16" ry="52" transform="rotate(-12 196 300)" fill="url(#glint)"/>
+  <ellipse cx="256" cy="262" rx="132" ry="22" fill="url(#rim)"/>
+  <ellipse cx="256" cy="262" rx="112" ry="14" fill="url(#inner)"/>
 </svg>

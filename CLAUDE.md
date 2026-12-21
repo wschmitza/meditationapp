@@ -109,6 +109,8 @@
   Parameter stehen im Array `BOWLS` in `index.html`.
 
 ## Design-Vorgaben (vom Nutzer gewünscht, beibehalten)
+- App-Icon (21.12.2026 auf Wunsch): goldene Klangschale (Metallverlauf + Glanzlicht) auf Purpur (`#76206C` → `#1E0826`),
+  ohne grünen Strich. Quelle `icons/icon.svg`; PNGs (PWA + `macos/…/AppIcon.appiconset`, dort abgerundet mit Schatten) daraus gerendert.
 - UX nach Apple HIG (Skill: github.com/dickwu/apple-design-skill).
 - Farben nach „UI/UX Pro Max“ (github.com/nextlevelbuilder/ui-ux-pro-max-skill):
   hell `#FAF5FF` / Karte `#FFFFFF` / Text `#0F172A` / sekundär `#475569` / Lavendel `#7C3AED`
