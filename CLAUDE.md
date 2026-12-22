@@ -90,6 +90,8 @@
   Geführte Sitzungen speichern zusätzlich `title` („Meditation · Stimme“).
   Statistik: diese Woche (ab Montag), gesamt, Anzahl; Liste nach Monaten; Notiz (speichert beim Tippen),
   Eintrag löschen und Verlauf löschen mit Rückfrage. Nach der Sitzung erscheint „Notiz hinzufügen“.
+  Tastatur nur auf Fingertipp (22.12.2026 auf Wunsch): Sheets fokussieren beim Öffnen `.sheet-body` (`tabindex="-1" autofocus`),
+  „Notiz hinzufügen“ klappt nur auf und scrollt, kein `focus()` auf Textfelder (iOS würde sonst die Tastatur öffnen).
 - Haptisches Feedback bei Start/Stopp und Plus/Minus: `navigator.vibrate` wo vorhanden. iPhone: über jedem
   Knopf liegt eine unsichtbare `<label class="haptic-hit">`, verbunden mit einem versteckten
   `<input type="checkbox" switch>`; der echte Fingertipp legt ihn um (Haptik) und ruft `btn.click()` auf.
