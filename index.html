@@ -520,7 +520,8 @@ body:has(dialog.sheet[open]:not(.page):not(.closing)) .app { transform: scale(0.
 .app.behind, body:has(dialog.sheet[open]) .app.behind { transform: translateX(-22%); }
 .page .sheet-header { padding-top: calc(env(safe-area-inset-top) + 4px); }
 .page .sheet-header, .page .sheet-body { width: 100%; max-width: 640px; margin: 0 auto; }
-.page .sheet-body { flex: 1; outline: none; }
+.page .sheet-body { flex: 1; }
+.sheet-body:focus { outline: none; } /* Fokusziel beim Öffnen, damit iOS kein Eingabefeld (Tastatur) ansteuert */
 .back-btn {
   grid-column: 1; justify-self: start;
   display: inline-flex; align-items: center; gap: 0;
@@ -929,7 +930,7 @@ input[type="range"]::-moz-range-thumb {
     <h2 class="sheet-title" id="settingsTitle">Einstellungen</h2>
     <button class="done-btn" id="closeSettings" type="button">Fertig</button>
   </div>
-  <div class="sheet-body">
+  <div class="sheet-body" tabindex="-1" autofocus>
     <h3 class="section-header">Lautstärke</h3>
     <ul class="list">
       <li class="row-static">
@@ -1095,7 +1096,7 @@ input[type="range"]::-moz-range-thumb {
     <h2 class="sheet-title" id="historyTitle">Verlauf</h2>
     <button class="done-btn" id="closeHistory" type="button">Fertig</button>
   </div>
-  <div class="sheet-body">
+  <div class="sheet-body" tabindex="-1" autofocus>
     <div class="stats" id="stats">
       <div class="stat"><span class="stat-value" id="statWeek">0 Min.</span><span class="stat-label">Diese Woche</span></div>
       <div class="stat"><span class="stat-value" id="statTotal">0 Min.</span><span class="stat-label">Gesamt</span></div>
@@ -2813,7 +2814,7 @@ function openHistory(expandId, focusNote) {
   if (focusNote && expandId) {
     const ta = $("note-" + expandId);
     if (ta) {
-      ta.focus({ preventScroll: true });
+      // Nur aufklappen und hinscrollen; die Tastatur kommt erst, wenn der Nutzer ins Feld tippt
       const body = hdlg.querySelector(".sheet-body"); // nur senkrecht im Sheet scrollen
       const r = ta.getBoundingClientRect(), br = body.getBoundingClientRect();
       body.scrollTop += (r.top - br.top) - body.clientHeight / 3;
