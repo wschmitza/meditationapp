@@ -120,6 +120,15 @@
 - Display-Schrift SF Pro Rounded (`ui-rounded`, 18.12.2026 auf Wunsch statt New York), Systemschrift (SF Pro) sonst.
   Alle Textkontraste ≥ 4,5:1.
 
+- 3D-Gestaltung (22.12.2026 auf Wunsch, „dezent“): EIN Licht von oben links für die ganze App. Tokens `--raised` (erhaben),
+  `--sunken` (vertieft), `--card-depth`, `--pebble`, `--pearl`; neue Bedienelemente damit bauen, keine eigenen Schatten.
+  Hauptknopf = Klangschale mit Wasser, WebGL-Shader im Modul `Schale` (index.html, keine Bibliothek): Gong → Wellen vom Rand,
+  Fingertipp → Wellen am Finger, Sitzung → Licht und Schatten (`.shade`) wandern von links nach rechts (`Schale.time`),
+  Ausklang → Wasser wogt und wird salbeigrün. Fortschritt = Perle (`#bead`) in der Rille (`.groove`).
+  Akku: max. 30 Bilder/s, Pause bei Sheet/Hintergrund/Schleier; „Bewegung reduzieren“ = Standbild; ohne WebGL alte CSS-Schale.
+  Geführt-Karten: Motiv + Schatten als zwei Ebenen, `parallax()` beim Scrollen. Farben im Shader so gewählt, dass der Text
+  auf dem Wasser in allen Zuständen ≥ 4,5:1 bleibt (gemessen; bei Änderungen erneut messen). Die macOS-App hat das NICHT.
+
 ## macOS-App (`macos/`)
 Entschieden: native SwiftUI-App (nicht Tauri). Die PWA bleibt unverändert.
 - `macos/Stille.xcodeproj` (Xcode 16+ Format, synchronisierter Ordner `macos/Stille/`), macOS 14+,

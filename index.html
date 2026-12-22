@@ -55,6 +55,17 @@
   --glass-bg: rgba(255, 255, 255, 0.6);
   --glass-border: rgba(255, 255, 255, 0.7);
 
+  /* Tiefe: EIN Licht von oben links. Erhaben = Glanzkante oben + Schatten nach unten rechts, vertieft = umgekehrt */
+  --cast: rgba(91, 33, 182, 0.24);          /* Schatten der Schale */
+  --contact: rgba(76, 29, 149, 0.30);
+  --raised: inset 1px 1.5px 1px rgba(255, 255, 255, 0.95), inset -1px -2px 3px rgba(91, 33, 182, 0.10),
+            1px 2px 3px rgba(76, 29, 149, 0.12), 4px 8px 16px rgba(76, 29, 149, 0.13);
+  --sunken: inset 1px 1.5px 3px rgba(76, 29, 149, 0.22), inset -1px -1px 1px rgba(255, 255, 255, 0.9);
+  --card-depth: inset 0 1px 0 #FFFFFF, 0 1px 2px rgba(76, 29, 149, 0.06), 2px 8px 20px rgba(76, 29, 149, 0.07);
+  --pebble: linear-gradient(145deg, #FFFFFF, #E6DAFB);
+  --vol-hi: rgba(255, 255, 255, 0.95);
+  --pearl: radial-gradient(circle at 34% 28%, #FFFFFF 0 22%, #F3ECFF 55%, #D9C9F7 100%);
+
   /* Motive der geführten Meditationen (nur Dekor) */
   --art-atem-1: #F3EAFE; --art-atem-2: #E9E0FA; --art-atem-glow: rgba(255, 255, 255, 0.85); --art-atem-ink: #6D28D9;
   --art-body-1: #E8F5EE; --art-body-2: #DCEFE6; --art-body-glow: rgba(255, 255, 255, 0.8);  --art-body-ink: #047857;
@@ -104,6 +115,16 @@
     --glass-bg: rgba(25, 33, 52, 0.6);
     --glass-border: rgba(255, 255, 255, 0.10);
 
+    --cast: rgba(0, 0, 0, 0.55);
+    --contact: rgba(0, 0, 0, 0.6);
+    --raised: inset 1px 1.5px 1px rgba(221, 214, 254, 0.20), inset -1px -2px 3px rgba(0, 0, 0, 0.28),
+              1px 2px 3px rgba(0, 0, 0, 0.35), 4px 8px 18px rgba(0, 0, 0, 0.35);
+    --sunken: inset 1px 1.5px 3px rgba(0, 0, 0, 0.55), inset -1px -1px 1px rgba(221, 214, 254, 0.10);
+    --card-depth: inset 0 1px 0 rgba(221, 214, 254, 0.08), 0 1px 2px rgba(0, 0, 0, 0.25), 2px 10px 24px rgba(0, 0, 0, 0.24);
+    --pebble: linear-gradient(145deg, #37406A, #1E2543);
+    --vol-hi: rgba(255, 255, 255, 0.42);
+    --motif-cast: #000000;
+
     --art-atem-1: #231C3F; --art-atem-2: #1B2240; --art-atem-glow: rgba(196, 181, 253, 0.16); --art-atem-ink: #C4B5FD;
     --art-body-1: #13302B; --art-body-2: #16273A; --art-body-glow: rgba(110, 231, 183, 0.12); --art-body-ink: #6EE7B7;
     --art-sleep-1: #181D3D; --art-sleep-2: #131A33; --art-sleep-glow: rgba(165, 180, 252, 0.14); --art-sleep-ink: #A5B4FC;
@@ -136,6 +157,16 @@
 
     --glass-bg: rgba(25, 33, 52, 0.6);
     --glass-border: rgba(255, 255, 255, 0.10);
+
+    --cast: rgba(0, 0, 0, 0.55);
+    --contact: rgba(0, 0, 0, 0.6);
+    --raised: inset 1px 1.5px 1px rgba(221, 214, 254, 0.20), inset -1px -2px 3px rgba(0, 0, 0, 0.28),
+              1px 2px 3px rgba(0, 0, 0, 0.35), 4px 8px 18px rgba(0, 0, 0, 0.35);
+    --sunken: inset 1px 1.5px 3px rgba(0, 0, 0, 0.55), inset -1px -1px 1px rgba(221, 214, 254, 0.10);
+    --card-depth: inset 0 1px 0 rgba(221, 214, 254, 0.08), 0 1px 2px rgba(0, 0, 0, 0.25), 2px 10px 24px rgba(0, 0, 0, 0.24);
+    --pebble: linear-gradient(145deg, #37406A, #1E2543);
+    --vol-hi: rgba(255, 255, 255, 0.42);
+    --motif-cast: #000000;
 
     --art-atem-1: #231C3F; --art-atem-2: #1B2240; --art-atem-glow: rgba(196, 181, 253, 0.16); --art-atem-ink: #C4B5FD;
     --art-body-1: #13302B; --art-body-2: #16273A; --art-body-glow: rgba(110, 231, 183, 0.12); --art-body-ink: #6EE7B7;
@@ -247,10 +278,29 @@ main {
   transform: rotate(-90deg);
   pointer-events: none;
 }
+.progress { overflow: visible; }
 .progress circle { fill: none; stroke-width: 3; }
 .progress .track { stroke: var(--track); }
 .progress .bar { stroke: var(--accent); stroke-linecap: round; transition: stroke 1s ease; }
 .progress .bar.ending { stroke: var(--sage); }
+/* Rille, in der die Perle als Zeiger läuft */
+.groove {
+  position: absolute; inset: -14px; border-radius: 50%; pointer-events: none;
+  background: var(--track); box-shadow: var(--sunken);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 10px), #000 calc(100% - 9.5px));
+  mask: radial-gradient(closest-side, transparent calc(100% - 10px), #000 calc(100% - 9.5px));
+}
+.progress .track { stroke: none; }
+.bead { position: absolute; inset: -9px; pointer-events: none; opacity: 0; transition: opacity 0.8s ease; }
+.is-running .bead { opacity: 1; }
+.bead i {
+  position: absolute; left: 50%; top: 0; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%;
+  background: var(--pearl); box-shadow: 1px 2px 4px rgba(15, 23, 42, 0.45);
+}
+/* Schatten der Schale: wandert mit dem Licht (transform, daher ohne Neuzeichnen) */
+.shade { position: absolute; border-radius: 50%; pointer-events: none; }
+.shade.cast { inset: -14%; background: radial-gradient(closest-side, var(--cast) 62%, transparent 100%); transform: translate(20px, 26px); }
+.shade.contact { inset: -4%; background: radial-gradient(closest-side, var(--contact) 90%, transparent 100%); transform: translate(3px, 4px); }
 
 .bowl {
   position: relative;
@@ -269,6 +319,10 @@ main {
   -webkit-user-select: none; user-select: none;
 }
 .bowl:active, .bowl.pressed { transform: scale(0.975); }
+.bowl canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; display: none; pointer-events: none; }
+.bowl > span { position: relative; }
+.bowl.gl { background: none; --bowl-shadow: 0 0 0 0 transparent; --bowl-edge: transparent; }
+.bowl.gl canvas { display: block; }
 .bowl::after {               /* innere Mulde – die Schale */
   content: "";
   position: absolute; inset: 9%;
@@ -332,7 +386,8 @@ main {
   -webkit-tap-highlight-color: transparent; touch-action: manipulation;
 }
 .music-chip .icon { width: 16px; height: 16px; }
-.music-chip[aria-checked="true"] { color: var(--accent-text); }
+.music-chip { transition: box-shadow 0.25s ease, background-color 0.25s ease; box-shadow: var(--sunken); } /* aus = eingelassen */
+.music-chip[aria-checked="true"] { color: var(--accent-text); background: var(--pebble); box-shadow: var(--raised); } /* an = erhaben */
 .music-chip[aria-checked="false"] .icon { opacity: 0.6; }
 .music-chip:active { opacity: 0.6; }
 .stepper { display: flex; align-items: center; gap: 20px; }
@@ -340,13 +395,14 @@ main {
   width: 48px; height: 48px;
   border-radius: 50%;
   border: 0;
-  background: var(--fill-2);
+  background: var(--pebble);
+  box-shadow: var(--raised);
   color: var(--accent-text);
   display: grid; place-items: center;
   cursor: pointer;
-  transition: transform 0.15s ease-out, opacity 0.15s ease-out;
+  transition: transform 0.15s ease-out, opacity 0.15s ease-out, box-shadow 0.15s ease-out;
 }
-.step-btn:active, .step-btn.pressed { transform: scale(0.92); }
+.step-btn:active, .step-btn.pressed { transform: scale(0.95); box-shadow: var(--sunken); }
 .haptic-wrap { position: relative; display: inline-grid; }
 .haptic-hit {
   position: absolute; inset: 0; z-index: 2;
@@ -395,7 +451,7 @@ main {
   background: var(--glass-bg);
   -webkit-backdrop-filter: blur(20px) saturate(160%);
   backdrop-filter: blur(20px) saturate(160%);
-  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.08);
+  box-shadow: var(--raised), 0 14px 34px rgba(15, 23, 42, 0.10);
   transition: opacity 0.6s ease;
 }
 .tab-btn {
@@ -410,7 +466,7 @@ main {
   transition: background-color 0.15s ease-out, transform 0.15s ease-out;
 }
 .tab-btn .icon { color: var(--accent-text); }
-.tab-btn:active { background: var(--fill-2); transform: scale(0.96); }
+.tab-btn:active { background: var(--fill-2); box-shadow: var(--sunken); transform: scale(0.97); }
 [hidden] { display: none !important; }
 
 /* ---------- Sheet: Einstellungen ---------- */
@@ -458,7 +514,10 @@ dialog.sheet.page::backdrop { background: rgba(15, 23, 42, 0.14); }
 .swiping .app, .swiping dialog.sheet.page { will-change: transform; }
 .swiping .tabbar, .swiping .guided-pill { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--bg-cell); }
 dialog.sheet.page::backdrop { opacity: var(--dim, 1); }
-.app.behind { transform: translateX(-22%); }
+/* Sheet von unten: der Hauptscreen tritt einen Schritt zurück */
+.app { transform-origin: 50% 40%; overflow-x: clip; } /* clip: Schatten der Schale darf nicht zum Querscrollen führen */
+body:has(dialog.sheet[open]:not(.page):not(.closing)) .app { transform: scale(0.94); }
+.app.behind, body:has(dialog.sheet[open]) .app.behind { transform: translateX(-22%); }
 .page .sheet-header { padding-top: calc(env(safe-area-inset-top) + 4px); }
 .page .sheet-header, .page .sheet-body { width: 100%; max-width: 640px; margin: 0 auto; }
 .page .sheet-body { flex: 1; outline: none; }
@@ -515,6 +574,7 @@ dialog.sheet.page::backdrop { opacity: var(--dim, 1); }
   background: var(--bg-cell);
   border-radius: var(--radius-lg);
   overflow: hidden;
+  box-shadow: var(--card-depth);
 }
 .row {
   position: relative;
@@ -571,6 +631,7 @@ input[type="range"] {
 input[type="range"]::-webkit-slider-runnable-track {
   height: 6px; border-radius: 999px;
   background: linear-gradient(to right, var(--accent) var(--pct), var(--track) var(--pct));
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.28);
 }
 input[type="range"]::-moz-range-track { height: 6px; border-radius: 999px; background: var(--track); }
 input[type="range"]::-moz-range-progress { height: 6px; border-radius: 999px; background: var(--accent); }
@@ -578,11 +639,11 @@ input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   width: 28px; height: 28px; margin-top: -11px;
   border-radius: 50%;
-  background: #FFFFFF;
+  background: var(--pearl);
   box-shadow: 0 0.5px 4px rgba(0, 0, 0, 0.12), 0 6px 13px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.06);
 }
 input[type="range"]::-moz-range-thumb {
-  width: 28px; height: 28px; border: 0; border-radius: 50%; background: #FFFFFF;
+  width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--pearl);
   box-shadow: 0 0.5px 4px rgba(0, 0, 0, 0.12), 0 6px 13px rgba(0, 0, 0, 0.12);
 }
 
@@ -606,7 +667,7 @@ input[type="range"]::-moz-range-thumb {
 .stat {
   display: flex; flex-direction: column; gap: 2px;
   padding: 12px; border-radius: var(--radius-md);
-  background: var(--bg-cell);
+  background: var(--bg-cell); box-shadow: var(--card-depth);
 }
 .stat-value { font-family: var(--font-display); font-size: var(--text-title-3); font-variant-numeric: tabular-nums; }
 .stat-label { font-size: var(--text-footnote); color: var(--label-2); }
@@ -660,7 +721,7 @@ input[type="range"]::-moz-range-thumb {
   position: relative; display: block; width: 100%; padding: 0; border: 0;
   text-align: left; font: inherit; color: inherit; cursor: pointer;
   background: var(--bg-cell); border-radius: var(--radius-lg); overflow: hidden;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  box-shadow: var(--card-depth);
   transition: transform 0.2s var(--ease);
   -webkit-tap-highlight-color: transparent;
 }
@@ -670,8 +731,14 @@ input[type="range"]::-moz-range-thumb {
   box-shadow: inset 0 0 0 2px transparent; transition: box-shadow 0.2s ease;
 }
 .med-card[aria-checked="true"]::after { box-shadow: inset 0 0 0 2px var(--accent); }
-.med-art { display: block; height: 128px; position: relative; }
-.med-art svg.motif { width: 100%; height: 100%; display: block; }
+.med-art { display: block; height: 128px; position: relative; overflow: hidden; box-shadow: inset 0 -8px 14px -10px rgba(15, 23, 42, 0.22); }
+.med-art svg.motif { position: absolute; inset: 0; width: 100%; height: 100%; display: block; transform: translate3d(0, var(--near, 0px), 0); }
+/* Schlagschatten des Motivs auf dem Papier; --near/--far setzt parallax() beim Scrollen */
+.med-art svg.motif-shadow { color: var(--motif-cast, currentColor); opacity: 0.3; filter: blur(2.5px); transform: translate3d(7px, calc(9px + var(--far, 0px)), 0); }
+.art-pause .m-fill { fill: url(#v-pause); fill-opacity: 1; }
+.art-metta .m-fill { fill: url(#v-metta); fill-opacity: 1; }
+.art-schlaf .m-fill-moon { fill: url(#v-schlaf); fill-opacity: 1; }
+.motif-shadow .m-fill, .motif-shadow .m-fill-moon { fill: currentColor; }
 .med-check {
   position: absolute; top: 12px; left: 12px; width: 28px; height: 28px; border-radius: 50%;
   display: grid; place-items: center; background: var(--accent); color: var(--bg);
@@ -709,11 +776,11 @@ input[type="range"]::-moz-range-thumb {
 .gp-x:active { background: var(--fill-2); }
 .switch {
   position: relative; flex-shrink: 0; width: 51px; height: 31px; border-radius: 999px;
-  background: var(--separator); transition: background 0.2s ease;
+  background: var(--separator); box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.25); transition: background 0.2s ease;
 }
 .switch::after {
   content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%;
-  background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2); transition: transform 0.25s var(--ease);
+  background: var(--pearl); box-shadow: 1px 2px 5px rgba(0, 0, 0, 0.28); transition: transform 0.25s var(--ease);
 }
 .row[aria-checked="true"] .switch { background: var(--sage); }
 .row[aria-checked="true"] .switch::after { transform: translateX(20px); }
@@ -753,7 +820,7 @@ input[type="range"]::-moz-range-thumb {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   .ripple { display: none; }
   .bowl.glow { animation: glow-still 4s ease-out !important; animation-duration: 4s !important; }
-  @keyframes glow-still { 0%, 60% { box-shadow: var(--bowl-shadow), inset 0 0 0 3px var(--accent); } 100% { box-shadow: var(--bowl-shadow), inset 0 0 0 1px var(--bowl-edge); } }
+  @keyframes glow-still { 0%, 60% { box-shadow: var(--bowl-shadow), 0 0 0 3px var(--accent); } 100% { box-shadow: var(--bowl-shadow), inset 0 0 0 1px var(--bowl-edge); } }
 }
 @media (prefers-reduced-transparency: reduce) {
   .icon-btn, .tabbar { background: var(--bg-cell); -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -762,6 +829,12 @@ input[type="range"]::-moz-range-thumb {
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- Volumen für Steine, Lotus und Mond: Licht von oben links -->
+  <defs>
+    <radialGradient id="v-pause" cx=".32" cy=".18" r=".95"><stop offset="0" style="stop-color:var(--vol-hi)"/><stop offset=".45" style="stop-color:var(--art-pause-ink);stop-opacity:.26"/><stop offset="1" style="stop-color:var(--art-pause-ink);stop-opacity:.62"/></radialGradient>
+    <radialGradient id="v-metta" cx=".35" cy=".1" r="1.05"><stop offset="0" style="stop-color:var(--vol-hi)"/><stop offset=".5" style="stop-color:var(--art-metta-ink);stop-opacity:.16"/><stop offset="1" style="stop-color:var(--art-metta-ink);stop-opacity:.42"/></radialGradient>
+    <radialGradient id="v-schlaf" cx=".25" cy=".2" r="1"><stop offset="0" style="stop-color:var(--vol-hi)"/><stop offset=".5" style="stop-color:var(--art-sleep-ink);stop-opacity:.24"/><stop offset="1" style="stop-color:var(--art-sleep-ink);stop-opacity:.58"/></radialGradient>
+  </defs>
   <!-- Icons im Stil von Lucide (ISC-Lizenz), 24er-Raster, Strichstärke 1,75 -->
   <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
   <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
@@ -786,11 +859,16 @@ input[type="range"]::-moz-range-thumb {
 
   <main>
     <div class="stage" id="stage">
+      <span class="shade cast" id="shadeCast" aria-hidden="true"></span>
+      <span class="shade contact" id="shadeContact" aria-hidden="true"></span>
+      <span class="groove" aria-hidden="true"></span>
       <svg class="progress" viewBox="0 0 100 100" aria-hidden="true">
         <circle class="track" cx="50" cy="50" r="48.5"/>
         <circle class="bar" id="bar" cx="50" cy="50" r="48.5" pathLength="1000" stroke-dasharray="0 1000" opacity="0"/>
       </svg>
+      <span class="bead" id="bead" aria-hidden="true"><i></i></span>
       <button class="bowl" id="bowl" type="button" aria-describedby="bowlSub">
+        <canvas id="water" aria-hidden="true"></canvas>
         <span class="bowl-phase" id="bowlPhase"></span>
         <span class="bowl-main word" id="bowlMain">Beginnen</span>
         <span class="bowl-sub" id="bowlSub"></span>
@@ -1734,6 +1812,7 @@ if (!settings.gongV2) { // alte Grundeinstellung 80 % war zu laut → einmalig a
    ========================================================= */
 const $ = (id) => document.getElementById(id);
 const app = $("app"), bowlBtn = $("bowl"), bar = $("bar"), stage = $("stage");
+const calmMQ = matchMedia("(prefers-reduced-motion: reduce)");
 const elPhase = $("bowlPhase"), elMain = $("bowlMain"), elSub = $("bowlSub"), hint = $("hint");
 
 function fmt(sec) {
@@ -1787,6 +1866,7 @@ function ripple(kind) {
   setTimeout(() => {
     const r2 = r.cloneNode(); stage.appendChild(r2); setTimeout(() => r2.remove(), 6000);
   }, 900);
+  Schale.gong();
   bowlBtn.classList.remove("glow"); void bowlBtn.offsetWidth; bowlBtn.classList.add("glow");
   if (navigator.vibrate) navigator.vibrate([60, 120, 60]); // wo verfügbar (nicht in iOS-Safari)
 }
@@ -1805,7 +1885,12 @@ function update() {
   const now = Sound.ctx.currentTime, s = session.times;
   const total = s.tEnd - s.t0;
   const frac = Math.min(1, Math.max(0, (now - s.t0) / total));
-  bar.setAttribute("stroke-dasharray", `${(frac * 1000).toFixed(1)} 1000`);
+  const dash = `${(frac * 1000).toFixed(1)} 1000`;
+  if (bar.getAttribute("stroke-dasharray") !== dash) { // nur neu zeichnen, wenn sich etwas bewegt
+    bar.setAttribute("stroke-dasharray", dash);
+    $("bead").style.transform = `rotate(${(frac * 360).toFixed(2)}deg)`;
+  }
+  Schale.time(frac, Math.min(1, Math.max(0, (now - s.tSwell) / (s.tEnd - s.tSwell))) * (session.guided ? 0.4 : 1));
   bar.setAttribute("opacity", frac > 0.002 ? "1" : "0");
 
   let phase, remain, cls = "bowl-phase";
@@ -1930,6 +2015,7 @@ function finish() {
 function endSession(keepAudio) {
   if (!keepAudio) Sound.session = null;
   Veil.reset();
+  Schale.rest();
   session = null;
   cancelAnimationFrame(rafId); clearInterval(tickId);
   releaseWakeLock();
@@ -1948,8 +2034,211 @@ const Veil = (() => {
   });
   return {
     arm(ms) { clearTimeout(armT); armT = setTimeout(on, ms); },
+    get dark() { return el.classList.contains("on"); },
     keep() { kept = el.classList.contains("on"); },
     reset() { clearTimeout(armT); clearTimeout(backT); if (!kept) off(); },
+  };
+})();
+
+/* ---------- Die Schale in 3D ----------
+   Blick von oben in eine Klangschale mit stillem Wasser, je Bildpunkt berechnet (WebGL, ohne Bibliothek).
+   Das Licht kommt wie überall von oben links; in der Sitzung wandert es langsam nach rechts, der Schatten mit.
+   Gong: Wellen laufen vom Rand zur Mitte. Fingertipp: Wellen am Finger. Ausklang: das Wasser beginnt zu wogen.
+   Akku: höchstens 30 Bilder/s; Pause bei verdecktem Bildschirm, offenem Sheet und dunklem Einschlafschleier.
+   „Bewegung reduzieren“: ein Standbild. Ohne WebGL bleibt die bisherige CSS-Schale. */
+const Schale = (() => {
+  const canvas = $("water"), cast = $("shadeCast"), contact = $("shadeContact");
+  const VERT = "attribute vec2 a; void main() { gl_Position = vec4(a, 0.0, 1.0); }";
+  const FRAG = `
+precision highp float;
+uniform vec2 uRes, uLight, uTilt;
+uniform float uT, uDark, uSwell;
+uniform vec4 uRip[5];               // x, y, Alter (s; < 0 = aus), Art (0 Finger, 1 Gong)
+const float LIP = 0.875, WATER = 0.775;
+
+float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+// Neigung der Wasseroberfläche
+vec2 waves(vec2 q) {
+  float a = 0.010 + 0.050 * uSwell, t = uT * (0.55 + 0.25 * uSwell);
+  vec2 g = a * vec2(0.8, 0.6) * cos(dot(q, vec2(4.0, 3.0)) + t)
+         + a * vec2(-0.5, 0.87) * cos(dot(q, vec2(-3.1, 5.4)) + t * 1.27 + 1.7)
+         + a * 0.7 * vec2(0.97, -0.26) * cos(dot(q, vec2(7.7, -2.1)) - t * 1.61 + 4.0);
+  for (int i = 0; i < 5; i++) {
+    vec4 r = uRip[i];
+    if (r.z < 0.0) continue;
+    if (r.w > 0.5) {                // Gong: Ringe vom Rand nach innen, klingen langsam aus
+      float d = WATER - length(q), front = r.z * 0.20;
+      float env = smoothstep(front, front - 0.22, d) * exp(-r.z * 0.42) * smoothstep(0.0, 0.16, length(q));
+      g += normalize(q + 1e-4) * 0.19 * env * cos(38.0 * d - r.z * 7.6);
+    } else {
+      vec2 v = q - r.xy; float d = length(v), x = d - r.z * 0.34;
+      g += v / (d + 0.03) * 0.20 * exp(-x * x * 70.0) * exp(-r.z * 1.1) * cos(34.0 * x);
+    }
+  }
+  return g;
+}
+void main() {
+  vec2 p = (gl_FragCoord.xy * 2.0 - uRes) / uRes.x;
+  float r = length(p), px = 2.0 / uRes.x;
+  vec3 L = normalize(vec3(uLight * 0.95, 0.80));
+  vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
+  vec3 glaze = mix(vec3(0.925, 0.890, 0.985), vec3(0.205, 0.225, 0.400), uDark);
+  vec3 shine = mix(vec3(1.0, 0.985, 0.95), vec3(0.86, 0.80, 1.0), uDark);
+  vec3 gold  = mix(vec3(0.93, 0.76, 0.44), vec3(0.95, 0.78, 0.47), uDark);
+
+  // Wandtiefe s: 0 = Lippe, 1 = Wasserlinie; die Mitte verschiebt sich mit der Blickneigung (Parallaxe)
+  float s = 0.0;
+  for (int i = 0; i < 3; i++) s = clamp((LIP - length(p - uTilt * s)) / (LIP - WATER), 0.0, 1.0);
+  vec2 q = p - uTilt * s;
+  float rq = length(q); vec2 dir = q / max(rq, 1e-4);
+
+  vec3 dusk = mix(vec3(0.835, 0.780, 0.950), vec3(0.45, 0.45, 0.62), uDark); // Farbe des Schattens
+
+  // Lippe: runder Wulst mit feinem Goldrand
+  float t = clamp((r - 0.9375) / 0.0625, -1.0, 1.0);
+  vec3 nl = vec3(normalize(p + 1e-5) * t * 0.95, sqrt(1.0 - 0.9 * t * t));
+  float dl = max(dot(nl, L), 0.0);
+  vec3 lip = mix(glaze * mix(dusk, vec3(1.07), smoothstep(0.1, 0.95, dl)), glaze * (0.35 + 1.05 * dl), uDark);
+  float crest = exp(-pow((r - 0.913) / 0.0085, 2.0));
+  lip = mix(lip, gold * (0.62 + mix(0.42, 0.62, uDark) * dl), crest * mix(0.60, 0.62, uDark));
+  lip += shine * pow(max(dot(nl, H), 0.0), 46.0) * mix(0.10, 0.42, uDark);
+
+  // Innenwand, leicht gehämmert
+  float ang = atan(q.y, q.x);
+  float ham = noise(vec2(cos(ang), sin(ang)) * 9.0 + rq * 14.0) - 0.5;
+  vec3 nw = normalize(vec3(-dir * (0.95 - 0.35 * s) + ham * 0.10, 0.42 + 0.35 * s));
+  float dw = max(dot(nw, L), 0.0);
+  // Schatten der Lippe: Strahl Richtung Licht verlässt die Öffnung oder nicht
+  float open = length(q + uLight * 0.20 * s);
+  float lit = 1.0 - smoothstep(LIP - 0.07, LIP + 0.09, open);
+  vec3 wall = mix(glaze * mix(dusk * 0.95, vec3(1.05), dw * lit), glaze * (0.28 + 1.10 * dw * lit), uDark);
+  wall += shine * pow(max(dot(nw, H), 0.0), 18.0) * mix(0.05, 0.16, uDark) * lit;
+
+  // Wasser
+  vec2 g = waves(q);
+  vec3 n = normalize(vec3(-g, 1.0));
+  vec2 b = q - g * 0.55;                                     // gebrochener Blick auf den Grund
+  float rb = length(b) / WATER;
+  vec3 deep = mix(vec3(0.905, 0.868, 0.985), vec3(0.070, 0.090, 0.190), uDark);
+  vec3 shal = mix(vec3(0.985, 0.972, 1.0), vec3(0.130, 0.155, 0.300), uDark);
+  vec3 sage = mix(vec3(0.880, 0.975, 0.945), vec3(0.060, 0.180, 0.200), uDark);
+  float toL = dot(b, uLight) / WATER;
+  vec3 water = mix(shal, deep, clamp(0.50 + 0.42 * toL + 0.25 * rb * rb, 0.0, 1.0));
+  water = mix(water, sage, 0.45 * uSwell);
+  water *= 1.0 - mix(0.012, 0.05, uDark) * exp(-pow((rb - 0.66) / 0.06, 2.0));  // Bodenkante unter Wasser
+  water *= mix(mix(dusk * 1.08, vec3(0.55), uDark), vec3(1.0), lit);
+  water += dot(-g, uLight) * mix(vec3(0.26, 0.26, 0.20) * (1.0 - 0.45 * uSwell), vec3(0.62, 0.60, 0.95), uDark);
+  vec2 refl = 0.35 * q + 2.0 * n.xy;                         // Spiegelung eines weichen Fensters
+  vec2 e = refl - uLight * 0.205;
+  e = vec2(dot(e, uLight), dot(e, vec2(-uLight.y, uLight.x)));
+  water += shine * exp(-dot(e * vec2(20.0, 8.0), e * vec2(20.0, 8.0))) * mix(0.10, 0.20, uDark);
+  float edge = (WATER - rq);
+  water += shine * exp(-pow((edge - 0.008) / 0.006, 2.0)) * (0.08 + 0.26 * max(-dot(dir, uLight), 0.0));
+  wall *= 1.0 - 0.22 * smoothstep(0.80, 1.0, s);
+
+  vec3 col = mix(wall, water, smoothstep(-px, px, edge));
+  col = mix(col, lip, smoothstep(LIP - px, LIP + px, r));
+  col += (hash(gl_FragCoord.xy) - 0.5) / 160.0;              // gegen Farbstufen
+  float al = 1.0 - smoothstep(1.0 - 2.0 * px, 1.0, r);
+  gl_FragColor = vec4(clamp(col, 0.0, 1.0) * al, al);
+}`;
+  const IDLE = 2.27, ARC = 1.45;       // Lichtwinkel in Ruhe (oben links) und Weg während der Sitzung
+  let gl = null, U = null, raf = 0, wait = 0, last = 0, t = 0;
+  let angle = IDLE, angleTo = IDLE, swell = 0, swellTo = 0, dark = 0, shaded = null;
+  const tilt = [0, 0], look = [0, 0];
+  let rips = [];
+
+  function init() {
+    gl = canvas.getContext("webgl", { alpha: true, antialias: false, depth: false, stencil: false, powerPreference: "low-power" });
+    if (!gl) return false;
+    const prog = gl.createProgram();
+    for (const [type, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]]) {
+      const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh); gl.attachShader(prog, sh);
+    }
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { gl = null; return false; }
+    gl.useProgram(prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const a = gl.getAttribLocation(prog, "a"); gl.enableVertexAttribArray(a);
+    gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+    U = {}; for (const n of ["uRes", "uLight", "uTilt", "uT", "uDark", "uSwell", "uRip"]) U[n] = gl.getUniformLocation(prog, n);
+    return true;
+  }
+  const isDark = () => document.documentElement.dataset.theme === "dark" ? 1 : 0;
+
+  function draw() {
+    const lx = Math.cos(angle), ly = Math.sin(angle);
+    if (shaded === null || Math.abs(angle - shaded) > 0.004) {
+      shaded = angle;
+      cast.style.transform = `translate(${(-lx * 30).toFixed(1)}px, ${(ly * 34).toFixed(1)}px)`;
+      contact.style.transform = `translate(${(-lx * 5).toFixed(1)}px, ${(ly * 5).toFixed(1)}px)`;
+    }
+    if (!gl || gl.isContextLost()) return;
+    const size = Math.round(bowlBtn.offsetWidth * Math.min(2, window.devicePixelRatio || 1));
+    if (!size) return;
+    if (canvas.width !== size) { canvas.width = canvas.height = size; gl.viewport(0, 0, size, size); }
+    const data = new Float32Array(20);
+    for (let i = 0; i < 5; i++) { const r = rips[i]; data.set(r ? [r.x, r.y, t - r.t, r.kind] : [0, 0, -1, 0], i * 4); }
+    gl.uniform2f(U.uRes, size, size); gl.uniform2f(U.uLight, lx, ly); gl.uniform2f(U.uTilt, tilt[0], tilt[1]);
+    gl.uniform1f(U.uT, t); gl.uniform1f(U.uDark, dark); gl.uniform1f(U.uSwell, swell);
+    gl.uniform4fv(U.uRip, data);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  const paused = () => document.hidden || Veil.dark || !!document.querySelector("dialog[open]");
+  function frame(now) {
+    raf = 0;
+    if (calmMQ.matches || document.hidden) return;           // visibilitychange weckt wieder auf
+    if (paused()) { wait = setTimeout(wake, 300); return; }
+    raf = requestAnimationFrame(frame);
+    if (now - last < 30) return;
+    const dt = Math.min(0.1, (now - last) / 1000); last = now; t += dt;
+    const k = 1 - Math.exp(-dt / 1.6), kl = 1 - Math.exp(-dt / 0.5);
+    angle += (angleTo - angle) * k; swell += (swellTo - swell) * k;
+    // Blick wandert kaum merklich, folgt außerdem Finger oder Maus
+    tilt[0] += (0.012 * Math.sin(t * 0.21) + look[0] - tilt[0]) * kl;
+    tilt[1] += (0.012 * Math.cos(t * 0.17) + look[1] - tilt[1]) * kl;
+    rips = rips.filter(r => t - r.t < (r.kind ? 12 : 5));
+    draw();
+  }
+  function wake() { clearTimeout(wait); if (!raf && !calmMQ.matches && !document.hidden) raf = requestAnimationFrame(frame); }
+  function still() { angle = angleTo; swell = swellTo; dark = isDark(); draw(); } // Standbild
+  function add(x, y, kind) {
+    if (!gl || calmMQ.matches) return;
+    rips.push({ x, y, kind, t }); if (rips.length > 5) rips.shift();
+  }
+  const at = (e) => {
+    const r = bowlBtn.getBoundingClientRect();
+    return [((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2];
+  };
+
+  bowlBtn.classList.toggle("gl", init());
+  dark = isDark();
+  canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); bowlBtn.classList.remove("gl"); });
+  canvas.addEventListener("webglcontextrestored", () => { bowlBtn.classList.toggle("gl", init()); canvas.width = 0; still(); });
+  stage.addEventListener("pointerdown", (e) => {
+    const [x, y] = at(e); if (Math.hypot(x, y) < 0.76) add(x, y, 0);
+    look[0] = x * 0.02; look[1] = y * 0.02;
+  }, { capture: true });
+  stage.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { const [x, y] = at(e); look[0] = x * 0.02; look[1] = y * 0.02; } });
+  for (const n of ["pointerup", "pointercancel", "pointerleave"]) stage.addEventListener(n, (e) => { if (n === "pointerleave" || e.pointerType !== "mouse") look[0] = look[1] = 0; });
+  document.addEventListener("visibilitychange", wake);
+  calmMQ.addEventListener("change", () => { rips = []; still(); wake(); });
+  new MutationObserver(still).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  new ResizeObserver(() => draw()).observe(bowlBtn);
+  still(); wake();
+
+  return {
+    gong() { add(0, 0, 1); },
+    time(frac, sea) {
+      angleTo = IDLE - ARC * frac; swellTo = sea;
+      if (calmMQ.matches && Math.abs(angleTo - angle) > 0.02) still();
+    },
+    rest() { angleTo = IDLE; swellTo = 0; if (calmMQ.matches) still(); },
   };
 })();
 
@@ -2316,7 +2605,7 @@ function buildGuided() {
     const info = MED_INFO[m.id], li = document.createElement("li");
     li.innerHTML = `
       <button class="med-card" type="button" role="radio" aria-checked="${m.id === settings.guided}" data-id="${m.id}">
-        <span class="med-art art-${m.id}">${motifSvg(m.id)}
+        <span class="med-art art-${m.id}">${motifSvg(m.id).replace('class="motif"', 'class="motif motif-shadow"')}${motifSvg(m.id)}
           <span class="med-check" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
         </span>
         <span class="med-text">
@@ -2359,7 +2648,22 @@ function syncGuidedVoice() {
   });
 }
 $("guidedVoice").addEventListener("click", () => openSettings("voice"));
-function openGuided() { buildGuided(); syncGuidedVoice(); gdlg.querySelector(".sheet-body").scrollTop = 0; gdlg.showModal(); $("app").classList.add("behind"); }
+function openGuided() { buildGuided(); syncGuidedVoice(); gdlg.querySelector(".sheet-body").scrollTop = 0; gdlg.showModal(); $("app").classList.add("behind"); parallax(); }
+// Tiefe beim Scrollen: Motiv (nah) und sein Schatten (fern) wandern verschieden schnell
+let parallaxRaf = 0;
+function parallax() {
+  parallaxRaf = 0;
+  if (calmMQ.matches) return;
+  const box = gdlg.querySelector(".sheet-body").getBoundingClientRect();
+  const arts = [...$("medList").querySelectorAll(".med-art")];
+  const pos = arts.map(a => { const r = a.getBoundingClientRect(); return (r.top + r.height / 2 - box.top) / box.height - 0.5; }); // erst lesen, dann schreiben
+  arts.forEach((a, i) => {
+    const f = Math.max(-0.7, Math.min(0.7, pos[i]));
+    a.style.setProperty("--near", (f * -7).toFixed(1) + "px");
+    a.style.setProperty("--far", (f * 7).toFixed(1) + "px");
+  });
+}
+gdlg.querySelector(".sheet-body").addEventListener("scroll", () => { if (!parallaxRaf) parallaxRaf = requestAnimationFrame(parallax); }, { passive: true });
 function syncTracks() {
   const tl = $("trackList"); tl.hidden = !settings.music;
   tl.querySelectorAll(".row").forEach(r => r.setAttribute("aria-checked", String(r.dataset.id === settings.musicTrack)));
