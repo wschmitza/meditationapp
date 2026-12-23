@@ -667,7 +667,8 @@ input[type="range"]::-moz-range-thumb {
   cursor: pointer;
   transition: transform 0.15s ease-out;
 }
-.note-btn:active { transform: scale(0.96); }
+.note-btn:active, .note-btn.pressed { transform: scale(0.96); }
+.end-wrap:has([hidden]) { display: none; }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
 .stat {
   display: flex; flex-direction: column; gap: 2px;
@@ -717,9 +718,9 @@ input[type="range"]::-moz-range-thumb {
 /* Einschlafen: Bildschirm fast schwarz (OLED-Pixel aus), Tippen hellt kurz auf */
 .night-veil {
   position: fixed; inset: 0; z-index: 50; background: #000; opacity: 0; pointer-events: none;
-  transition: opacity 6s ease; display: grid; align-items: end; justify-items: center;
+  transition: opacity 0.9s ease; display: grid; align-items: end; justify-items: center;
 }
-.night-veil.on { opacity: 0.94; pointer-events: auto; }
+.night-veil.on { transition-duration: 6s; opacity: 0.94; pointer-events: auto; }
 .night-veil p { margin: 0 0 calc(env(safe-area-inset-bottom) + 28px); color: #475569; font-size: var(--text-footnote); }
 .med-list { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
 .med-card {
@@ -928,6 +929,7 @@ input[type="range"]::-moz-range-thumb {
         <li id="tl-meditate">Meditation</li>
         <li id="tl-return">Ausklang</li>
       </ol>
+      <button class="note-btn" id="endBtn" type="button" hidden>Meditation beenden</button>
     </div>
     <p class="hint" id="hint" aria-live="polite"></p>
     <button class="note-btn" id="addNote" type="button" hidden>Notiz hinzufügen</button>
@@ -1076,7 +1078,7 @@ input[type="range"]::-moz-range-thumb {
         <li><span class="t">Ende</span><span>Gong – Rauschen klingt aus</span></li>
       </ol>
     </div>
-    <p class="section-footer">Während der Sitzung bleibt der Bildschirm an, damit iOS die Klänge nicht anhält.</p>
+    <p class="section-footer">Tippen auf die Schale hält an, nochmal Tippen setzt fort. Der Bildschirm bleibt an, damit iOS die Klänge nicht anhält; ab 10 Minuten wird er dunkel, Tippen hellt ihn auf.</p>
   </div>
 </dialog>
 
@@ -1477,22 +1479,52 @@ const Sound = {
     }
     this.preview = { src, gain };
   },
+  /* Fortsetzen nach einer Pause: Die ganze Sitzung wird neu geplant, ihr Anfang liegt dann in der Vergangenheit
+     (cfg.skip Sekunden). Deshalb laufen alle Verläufe und Klänge über diese zwei Helfer. */
+  // Pegelverlauf aus Stützpunkten [Zeit, Wert], dazwischen linear
+  line(ctx, param, pts) {
+    const now = ctx.currentTime;
+    let v = pts[0][1];
+    for (let i = 1; i < pts.length; i++) {
+      const [a, va] = pts[i - 1], [b, vb] = pts[i];
+      if (now >= b) v = vb; else if (now > a) v = va + (vb - va) * (now - a) / (b - a);
+    }
+    param.setValueAtTime(v, now);
+    if (pts[0][0] > now) param.setValueAtTime(v, pts[0][0]);
+    for (const [t, x] of pts) if (t > now) param.linearRampToValueAtTime(x, t);
+  },
+  // Klang ab Zeit t; Vergangenes wird übersprungen, Laufendes an der richtigen Stelle aufgenommen
+  play(ctx, s, nodes, t, off = 0, { len, stop } = {}) {
+    const now = ctx.currentTime, begin = Math.max(t, now);
+    if (stop !== undefined && stop <= now) return;
+    const past = (begin - t) * s.playbackRate.value;
+    if (s.loop) {
+      const a = s.loopStart, L = (s.loopEnd || s.buffer.duration) - a;
+      s.start(begin, past ? a + (off - a + past) % L : off);
+    } else {
+      if (past >= (len === undefined ? s.buffer.duration - off : len)) return;
+      if (len === undefined) s.start(begin, off + past); else s.start(begin, off + past, len - past);
+    }
+    if (stop !== undefined) s.stop(stop);
+    nodes.push(s);
+  },
+  // nach einer Pause weich wieder einsetzen
+  easeIn(ctx, master, skip) {
+    if (!skip) return;
+    master.gain.setValueAtTime(0, ctx.currentTime); master.gain.linearRampToValueAtTime(1, ctx.currentTime + 1.2);
+  },
   // Klangkulisse: Schleife ab tIn einblenden, ab tFade bis tOut ausblenden; Vogelrufe zufällig dazwischen
   scheduleAmbience(ctx, master, amb, volume, tIn, tFade, tOut, nodes) {
     if (!amb || !(volume > 0) || tOut - tIn < 12) return;
     const ag = ctx.createGain(), v = this.ambienceLevel(volume);
-    ag.gain.setValueAtTime(0, ctx.currentTime); ag.gain.setValueAtTime(0, tIn);
-    ag.gain.linearRampToValueAtTime(v, tIn + 8);
-    ag.gain.setValueAtTime(v, Math.max(tIn + 8.1, tFade));
-    ag.gain.linearRampToValueAtTime(0, tOut);
+    this.line(ctx, ag.gain, [[tIn, 0], [tIn + 8, v], [Math.max(tIn + 8.1, tFade), v], [tOut, 0]]);
     ag.connect(master);
     // zwei gegeneinander versetzte, minimal verstimmte Schleifen: der 18-s-Takt verschwimmt
     for (const [rate, off, g] of [[1, 0, 0.75], [0.985, amb.loop / 2, 0.5]]) {
       const gg = ctx.createGain(); gg.gain.value = g; gg.connect(ag);
       const s = ctx.createBufferSource(); s.buffer = amb.bed; s.connect(gg);
       s.loop = true; s.loopStart = amb.pad; s.loopEnd = amb.pad + amb.loop; s.playbackRate.value = rate;
-      s.start(tIn, amb.pad + off); s.stop(tOut + 0.5);
-      nodes.push(s);
+      this.play(ctx, s, nodes, tIn, amb.pad + off, { stop: tOut + 0.5 });
     }
     const a = AMBIENCE[amb.id];
     if (!a.birds || !amb.birds.length) return;
@@ -1505,7 +1537,7 @@ const Sound = {
       if (ctx.createStereoPanner) {
         const pn = ctx.createStereoPanner(); pn.pan.value = (Math.random() * 2 - 1) * 0.7; s.connect(pn); pn.connect(g);
       } else s.connect(g);
-      s.start(t); nodes.push(s);
+      this.play(ctx, s, nodes, t);
       t += a.birds[0] + Math.random() * (a.birds[1] - a.birds[0]);
     }
   },
@@ -1535,16 +1567,15 @@ const Sound = {
   /* geführte Sitzung: Gong, Sprachfragmente mit Pausen, Rauschen zum Ausklang, Gong */
   scheduleGuided(cfg) {
     const ctx = this.ensure(); this.stopPreview();
-    const t0 = ctx.currentTime + 0.15, plan = cfg.plan;
+    const skip = cfg.skip || 0, t0 = ctx.currentTime + 0.15 - skip, plan = cfg.plan;
     const tGong1 = t0 + G_GONG, tEnd = t0 + plan.tEnd;
     const tClose = t0 + plan.tClosing, tSwell = Math.max(tGong1 + 5, tClose - 40);
 
-    const master = ctx.createGain(); master.connect(this.limiter(ctx));
+    const master = ctx.createGain(); master.connect(this.limiter(ctx)); this.easeIn(ctx, master, skip);
     const nodes = [];
     const gong = (t) => {
       const g = ctx.createGain(); g.gain.value = this.vol(cfg.gongVol); g.connect(master);
-      const s = ctx.createBufferSource(); s.buffer = this.bowl(cfg.bowl); s.connect(g); s.start(t);
-      nodes.push(s);
+      const s = ctx.createBufferSource(); s.buffer = this.bowl(cfg.bowl); s.connect(g); this.play(ctx, s, nodes, t);
     };
     gong(tGong1);
     if (!cfg.sleep) gong(tEnd); // Einschlafen: kein Schlussgong
@@ -1553,48 +1584,33 @@ const Sound = {
     const pre = 0.04;
     for (const it of plan.items) {
       const s = ctx.createBufferSource(); s.buffer = cfg.buf; s.connect(vg);
-      s.start(t0 + it.t - pre, Math.max(0, it.off - pre), it.len + pre + 0.15);
-      nodes.push(s);
+      this.play(ctx, s, nodes, t0 + it.t - pre, Math.max(0, it.off - pre), { len: it.len + pre + 0.15 });
     }
 
     // Meeresrauschen nur beim Einschlafen: füllt die letzten ca. 3 Minuten und die lange Schlusspause,
     // verebbt dann mit dem Ende. Die übrigen geführten Meditationen enden ohne Rauschen.
     if (cfg.sleep && cfg.oceanVol > 0) {
       const og = ctx.createGain(); og.connect(master);
-      const v = this.vol(cfg.oceanVol) * 0.45, curve = new Float32Array(64);
+      const v = this.vol(cfg.oceanVol) * 0.45, curve = [];
       const tOcean = Math.max(tGong1 + 5, tEnd - 180), tFull = Math.min(tOcean + 45, tEnd - 40);
-      for (let i = 0; i < 64; i++) { const x = i / 63; curve[i] = v * x * x * (3 - 2 * x); } // weich einblenden
-      og.gain.setValueAtTime(0, ctx.currentTime);
-      og.gain.setValueCurveAtTime(curve, tOcean, tFull - tOcean);
-      og.gain.setValueAtTime(v, Math.max(tFull + 0.1, tEnd - 30));
-      og.gain.linearRampToValueAtTime(0, tEnd + 15);
+      for (let i = 0; i < 64; i++) { const x = i / 63; curve.push([tOcean + x * (tFull - tOcean), v * x * x * (3 - 2 * x)]); } // weich einblenden
+      this.line(ctx, og.gain, [...curve, [Math.max(tFull + 0.1, tEnd - 30), v], [tEnd + 15, 0]]);
       const s = ctx.createBufferSource(); s.buffer = this.ocean(); s.loop = true; s.connect(og);
-      s.start(tOcean, Math.random() * 25); s.stop(tEnd + 16);
-      nodes.push(s);
+      this.play(ctx, s, nodes, tOcean, Math.random() * 25, { stop: tEnd + 16 });
     }
 
     // Hintergrundmusik: erst wenn der Gong verklungen ist, sanft einblenden; zum Schluss zurücktreten
     if (cfg.musicBuf && cfg.musicVol > 0) {
       const m = cfg.music, mg = ctx.createGain(), v = this.musicLevel(cfg.musicVol);
       const tIn = tGong1 + bowlSeconds(BOWLS.find(b => b.id === cfg.bowl) || BOWLS[0]) + 1; // erst wenn der Gong ganz verklungen ist
-      mg.gain.setValueAtTime(0, ctx.currentTime);
-      mg.gain.setValueAtTime(0, tIn);
-      mg.gain.linearRampToValueAtTime(v, tIn + 12);
-      let tStop;
-      if (cfg.sleep) { // bleibt bis zum Schluss und verebbt mit dem Rauschen
-        mg.gain.setValueAtTime(v, Math.max(tIn + 13, tEnd - 60));
-        mg.gain.linearRampToValueAtTime(0, tEnd + 15);
-        tStop = tEnd + 16;
-      } else {         // während der Schlussworte ausblenden, der Schlussgong klingt allein
-        mg.gain.setValueAtTime(v, Math.max(tIn + 13, tClose));
-        mg.gain.linearRampToValueAtTime(0, tEnd - 1);
-        tStop = tEnd;
-      }
+      const [tFade, tOut, tStop] = cfg.sleep
+        ? [Math.max(tIn + 13, tEnd - 60), tEnd + 15, tEnd + 16] // bleibt bis zum Schluss und verebbt mit dem Rauschen
+        : [Math.max(tIn + 13, tClose), tEnd - 1, tEnd];         // während der Schlussworte ausblenden, der Schlussgong klingt allein
+      this.line(ctx, mg.gain, [[tIn, 0], [tIn + 12, v], [tFade, v], [tOut, 0]]);
       mg.connect(master);
       const s = ctx.createBufferSource(); s.buffer = cfg.musicBuf; s.connect(mg);
       s.loop = true; s.loopStart = m.pad; s.loopEnd = m.pad + m.loop;
-      s.start(tIn, m.pad); s.stop(tStop);
-      nodes.push(s);
+      this.play(ctx, s, nodes, tIn, m.pad, { stop: tStop });
     }
     // Klangkulisse: von Anfang an; normal mit den Schlussworten ausblenden, beim Einschlafen mit dem Rauschen
     if (cfg.sleep) this.scheduleAmbience(ctx, master, cfg.amb, cfg.ambVol, t0, Math.max(t0 + 9, tEnd - 60), tEnd + 15, nodes);
@@ -1610,48 +1626,37 @@ const Sound = {
     const tIn = tGong1 + bowlSeconds(BOWLS.find(b => b.id === cfg.bowl) || BOWLS[0]) + 1; // erst wenn der Gong ganz verklungen ist
     if (tEnd - tIn < 20) return; // sehr kurze Sitzung: keine Musik
     const tFade = Math.max(tIn + 13, Math.min(tSwell, tEnd - 15)), tOut = Math.min(tEnd - 1, tFade + 30);
-    mg.gain.setValueAtTime(0, ctx.currentTime);
-    mg.gain.setValueAtTime(0, tIn);
-    mg.gain.linearRampToValueAtTime(v, tIn + 12);
-    mg.gain.setValueAtTime(v, tFade);
-    mg.gain.linearRampToValueAtTime(0, tOut);
+    this.line(ctx, mg.gain, [[tIn, 0], [tIn + 12, v], [tFade, v], [tOut, 0]]);
     mg.connect(master);
     const s = ctx.createBufferSource(); s.buffer = cfg.musicBuf; s.connect(mg);
     s.loop = true; s.loopStart = m.pad; s.loopEnd = m.pad + m.loop;
-    s.start(tIn, m.pad); s.stop(tOut + 0.5);
-    nodes.push(s);
+    this.play(ctx, s, nodes, tIn, m.pad, { stop: tOut + 0.5 });
   },
 
   /* plant eine ganze Sitzung; gibt Zeitpunkte (Audio-Uhr) zurück */
   schedule(cfg) {
     const ctx = this.ensure(); this.stopPreview();
-    const t0 = ctx.currentTime + 0.15;
+    const skip = cfg.skip || 0, t0 = ctx.currentTime + 0.15 - skip;
     const tGong1 = t0 + cfg.arrive;
     const tEnd = tGong1 + cfg.meditate;
     const tSwell = Math.max(tGong1 + 5, tEnd - Math.min(60, (tEnd - tGong1) / 3)); // kurze Sitzungen: kürzeres Anschwellen
 
-    const master = ctx.createGain(); master.connect(ctx.destination);
+    const master = ctx.createGain(); master.connect(ctx.destination); this.easeIn(ctx, master, skip);
     const nodes = [];
     const gong = (t) => {
       const g = ctx.createGain(); g.gain.value = this.vol(cfg.gongVol); g.connect(master);
-      const s = ctx.createBufferSource(); s.buffer = this.bowl(cfg.bowl); s.connect(g); s.start(t);
-      nodes.push(s);
+      const s = ctx.createBufferSource(); s.buffer = this.bowl(cfg.bowl); s.connect(g); this.play(ctx, s, nodes, t);
     };
     gong(tGong1);
     gong(tEnd);
 
     if (cfg.oceanVol > 0) {
       const og = ctx.createGain(); og.connect(master);
-      const v = this.vol(cfg.oceanVol), len = tEnd - tSwell;
-      const curve = new Float32Array(64);
-      for (let i = 0; i < 64; i++) { const x = i / 63; curve[i] = v * x * x * x; } // sehr langsames Anschwellen
-      og.gain.setValueAtTime(0, ctx.currentTime);
-      og.gain.setValueCurveAtTime(curve, tSwell, len);
-      og.gain.setValueAtTime(v, tEnd + 6);
-      og.gain.linearRampToValueAtTime(0, tEnd + 20);
+      const v = this.vol(cfg.oceanVol), curve = [];
+      for (let i = 0; i < 64; i++) { const x = i / 63; curve.push([tSwell + x * (tEnd - tSwell), v * x * x * x]); } // sehr langsames Anschwellen
+      this.line(ctx, og.gain, [...curve, [tEnd + 6, v], [tEnd + 20, 0]]);
       const s = ctx.createBufferSource(); s.buffer = this.ocean(); s.loop = true; s.connect(og);
-      s.start(tSwell, Math.random() * 25); s.stop(tEnd + 21);
-      nodes.push(s);
+      this.play(ctx, s, nodes, tSwell, Math.random() * 25, { stop: tEnd + 21 });
     }
     this.timerMusic(ctx, master, cfg, tGong1, tSwell, tEnd, nodes);
     // Klangkulisse schon beim Ankommen, tritt wie die Musik zurück, wenn das Meer anschwillt
@@ -1914,7 +1919,7 @@ function setStep(id) {
 }
 
 function update() {
-  if (!session) return;
+  if (!live()) return;
   const now = Sound.ctx.currentTime, s = session.times;
   const total = s.tEnd - s.t0;
   const frac = Math.min(1, Math.max(0, (now - s.t0) / total));
@@ -1935,7 +1940,7 @@ function update() {
   if (!session.gong1Seen && now >= s.tGong1) {
     session.gong1Seen = true; ripple();
     hint.textContent = session.guided ? session.title : "Gong – die Meditation beginnt.";
-    if (!session.guided) setTimeout(() => { if (session) hint.textContent = ""; }, 6000);
+    if (!session.guided) setTimeout(() => { if (live()) hint.textContent = ""; }, 6000);
   }
   if (!session.swellSeen && now >= s.tSwell) { session.swellSeen = true; if (!session.guided) hint.textContent = "Das Meer kündigt das Ende an."; }
 
@@ -1956,7 +1961,7 @@ async function start() {
   Sound.ensure(true);      // noch im Fingertipp: frischer Audiokontext, iOS gibt den Ton frei
   requestWakeLock();
   const med = settings.guided && medById(settings.guided);
-  let times, planned, title = null;
+  let times, planned, cfg, title = null;
   if (med) {
     starting = true;
     elSub.textContent = "Wird geladen …";
@@ -1974,11 +1979,12 @@ async function start() {
     const amb = await loadAmbience();
     starting = false;
     const plan = guidedPlan(med, settings.voice);
-    times = Sound.scheduleGuided({
+    cfg = {
       buf, plan, sleep: !!med.sleep, bowl: settings.bowl, gongVol: settings.gongVol,
       oceanVol: settings.oceanVol, voiceVol: settings.voiceVol, voice: settings.voice,
       musicBuf, music: musicFor(med.id), musicVol: settings.musicVol, amb, ambVol: settings.ambienceVol,
-    });
+    };
+    times = Sound.scheduleGuided(cfg);
     planned = Math.round(plan.tEnd / 60);
     title = `${med.title} · ${voiceById(settings.voice).name}`;
   } else {
@@ -1992,36 +1998,87 @@ async function start() {
       amb = await loadAmbience();
       clearTimeout(slow); starting = false;
     }
-    times = Sound.schedule({
+    cfg = {
       arrive: ARRIVE, meditate: settings.minutes * 60,
       bowl: settings.bowl, gongVol: settings.gongVol, oceanVol: settings.oceanVol,
       musicBuf, music: musicFor(null), musicVol: settings.musicVol, amb, ambVol: settings.ambienceVol,
-    });
+    };
+    times = Sound.schedule(cfg);
     planned = settings.minutes;
   }
-  session = { times, startedAt: Date.now(), planned, title, guided: !!med, sleep: !!(med && med.sleep) };
-  if (session.sleep) Veil.arm(20000);
+  session = { times, cfg, startedAt: Date.now(), planned, title, guided: !!med, sleep: !!(med && med.sleep) };
+  session.dim = session.sleep || times.tEnd - times.tGong1 >= DIM_FROM;
+  armVeil();
   $("addNote").hidden = true; lastEntryId = null;
   app.classList.add("is-running");
-  elMain.className = "bowl-main";
-  elSub.textContent = "Tippen zum Beenden";
-  bowlBtn.setAttribute("aria-label", "Meditation beenden");
-  $("stepper").hidden = true; $("guidedPill").hidden = true; $("musicChip").hidden = true; $("timeline").hidden = false;
+  $("stepper").hidden = true; $("guidedPill").hidden = true; $("musicChip").hidden = true;
+  showRunning();
   hint.textContent = med ? "" : "Komm zur Ruhe. Nach 20 Sekunden ertönt der Gong.";
   setTimeout(() => { if (session && !session.gong1Seen) hint.textContent = ""; }, 8000);
-  loop();
-  tickId = setInterval(update, 500); // falls rAF gedrosselt wird
+  run();
   const mine = session;
   Sound.check(1500).then((ok) => {
-    if (ok || session !== mine) return;
+    if (ok || session !== mine || mine.paused || mine.turn) return;
     // Audio-Uhr steht: Sitzung zurücksetzen, nächster Fingertipp legt alles neu an
     Sound.cancel(); Sound.stale = true; endSession(false); renderIdle();
     hint.textContent = "Der Ton ließ sich nicht starten. Bitte noch einmal tippen.";
   });
 }
 
+function run() { cancelAnimationFrame(rafId); clearInterval(tickId); loop(); tickId = setInterval(update, 500); } // Intervall, falls rAF gedrosselt wird
+const live = () => !!session && !session.paused; // läuft wirklich (nicht angehalten)
+const DIM_FROM = 600; // ab 10 Minuten Meditation dunkelt der Bildschirm ab (Akku)
+function armVeil() {
+  if (!session.dim) return;
+  const toGong = Math.max(0, session.times.tGong1 - Sound.ctx.currentTime);
+  Veil.arm(session.sleep ? 20000 : (toGong + 30) * 1000);
+}
+function showRunning() {
+  elMain.className = "bowl-main";
+  elSub.textContent = "Tippen für Pause";
+  bowlBtn.setAttribute("aria-label", "Meditation anhalten");
+  $("timeline").hidden = false; $("endBtn").hidden = true;
+}
+
+/* Pause: Tippen auf die Schale hält an, nochmal Tippen setzt fort; „Meditation beenden“ erscheint nur solange.
+   Der Ton wird beim Fortsetzen in einem frischen Kontext ab der gemerkten Stelle neu geplant (wie bei jedem Start) –
+   so übersteht die Pause auf dem iPhone auch Anrufe und lange Stille. */
+function pause() {
+  const s = session;
+  s.pos = Math.max(0, Sound.ctx.currentTime - s.times.t0);
+  const remain = s.times.tEnd - s.times.t0 - s.pos;
+  s.medPos = Sound.ctx.currentTime - s.times.tGong1; // für den Verlauf
+  if (s.guided) { // mitten im Satz unterbrochen: später mit diesem Satz neu beginnen
+    const it = s.cfg.plan.items.find(i => s.pos > i.t && s.pos < i.t + i.len + 0.2);
+    if (it) s.pos = Math.max(0, it.t - 1.4);
+  }
+  s.paused = true;
+  Sound.cancel(); Veil.reset(); releaseWakeLock();
+  cancelAnimationFrame(rafId); clearInterval(tickId);
+  elPhase.textContent = "Pause"; elPhase.className = "bowl-phase";
+  elMain.textContent = "Weiter"; elMain.className = "bowl-main word";
+  elSub.textContent = `noch ${fmt(remain)}`;
+  hint.textContent = "";
+  bowlBtn.setAttribute("aria-label", `Meditation fortsetzen, noch ${fmtMinutes(remain)}`);
+  $("timeline").hidden = true; $("endBtn").hidden = false;
+}
+function resume() {
+  const s = session;
+  Sound.ensure(true); requestWakeLock(); // noch im Fingertipp
+  const cfg = { ...s.cfg, skip: s.pos };
+  s.times = s.guided ? Sound.scheduleGuided(cfg) : Sound.schedule(cfg);
+  s.paused = false;
+  showRunning(); armVeil(); run();
+  const turn = s.turn = {};
+  Sound.check(1500).then((ok) => {
+    if (ok || session !== s || s.paused || s.turn !== turn) return;
+    const pos = s.pos, med = s.medPos; pause(); s.pos = pos; s.medPos = med; Sound.stale = true;
+    hint.textContent = "Der Ton ließ sich nicht starten. Bitte noch einmal tippen.";
+  });
+}
+
 function stop() {
-  const meditated = Sound.ctx ? Sound.ctx.currentTime - session.times.tGong1 : 0;
+  const meditated = session.paused ? session.medPos : Sound.ctx ? Sound.ctx.currentTime - session.times.tGong1 : 0;
   const saved = recordSession(meditated, false);
   Sound.cancel();
   endSession();
@@ -2049,21 +2106,22 @@ function endSession(keepAudio) {
   if (!keepAudio) Sound.session = null;
   Veil.reset();
   Schale.rest();
+  $("endBtn").hidden = true;
   session = null;
   cancelAnimationFrame(rafId); clearInterval(tickId);
   releaseWakeLock();
 }
 
-/* ---------- Abdunkeln beim Einschlafen ---------- */
+/* ---------- Abdunkeln: beim Einschlafen und ab 10 Minuten (spart Akku, OLED-Pixel sind aus) ---------- */
 const Veil = (() => {
   const el = $("nightVeil");
   let armT = 0, backT = 0, kept = false;
-  const on = () => el.classList.add("on");
-  const off = () => el.classList.remove("on");
+  const on = () => { el.classList.add("on"); statusColor(true); };
+  const off = () => { el.classList.remove("on"); statusColor(false); };
   el.addEventListener("click", () => {
     off(); clearTimeout(backT);
     if (kept) { kept = false; return; }            // nach dem Ende: Aufhellen bleibt
-    if (session && session.sleep) backT = setTimeout(on, 8000);
+    if (live() && session.dim) backT = setTimeout(on, 8000);
   });
   return {
     arm(ms) { clearTimeout(armT); armT = setTimeout(on, ms); },
@@ -2335,9 +2393,16 @@ for (const id of ["shorter", "longer", "openGuided", "openSettings"]) {
 
 bowlBtn.addEventListener("click", () => {
   Haptics.tap();
-  if (session) stop();
+  if (session) { if (session.paused) resume(); else pause(); }
   else if (!starting) { if (Sound.session) Sound.cancel(); start(); }
 });
+
+{ // „Meditation beenden“ (nur in der Pause sichtbar), ebenfalls mit spürbarem Tick
+  const btn = $("endBtn"), wrap = document.createElement("span");
+  wrap.className = "haptic-wrap end-wrap"; btn.replaceWith(wrap); wrap.append(btn);
+  Haptics.attach(btn, wrap);
+  btn.addEventListener("click", () => { if (session && session.paused) { Haptics.tap(); stop(); } });
+}
 
 /* ---------- Bildschirm wach halten ---------- */
 let wakeLock = null;
@@ -2346,14 +2411,14 @@ async function requestWakeLock() {
 }
 function releaseWakeLock() { try { wakeLock && wakeLock.release(); } catch (e) {} wakeLock = null; }
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "hidden" && !session && !starting) {
+  if (document.visibilityState === "hidden" && !live() && !starting) {
     Sound.stale = true; // nächster Fingertipp legt den Ton neu an
     if (Sound.ctx && !Sound.session) Sound.ctx.suspend().catch(() => {}); // im Hintergrund nichts abspielen
   }
-  if (document.visibilityState === "visible" && !session && Sound.ctx && Sound.ctx.state !== "running") {
+  if (document.visibilityState === "visible" && !live() && Sound.ctx && Sound.ctx.state !== "running") {
     Sound.ctx.resume().catch(() => {}); // Grundrauschen gleich wieder an, falls iOS es ohne Tippen erlaubt
   }
-  if (document.visibilityState === "visible" && session) {
+  if (document.visibilityState === "visible" && live()) {
     if (Sound.ctx && Sound.ctx.state !== "running") Sound.ctx.resume();
     requestWakeLock();
   }
@@ -2405,10 +2470,15 @@ bindSlider("volOcean", "oceanVol", (v) => Sound.previewOcean(v));
 
 /* ---------- Darstellung ---------- */
 const darkMQ = matchMedia("(prefers-color-scheme: dark)");
+// iOS-Statusleiste: Farbe des Hintergrunds, bei abgedunkeltem Bildschirm schwarz
+function statusColor(black) {
+  const c = black ? "#000000" : settings.theme === "dark" ? "#0F172A" : "#FAF5FF";
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute("content", c));
+}
 function applyTheme() {
   const dark = settings.theme === "dark", root = document.documentElement;
   root.dataset.theme = dark ? "dark" : "light";
-  document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute("content", dark ? "#0F172A" : "#FAF5FF"));
+  statusColor(Veil.dark);
   $("darkToggle").setAttribute("aria-checked", String(dark));
 }
 $("darkToggle").addEventListener("click", () => {
@@ -3083,7 +3153,7 @@ $("clearHistory").addEventListener("click", () => {
 
 // Audio vorbereiten bzw. wiederbeleben, sobald der Nutzer tippt (nur außerhalb einer Sitzung)
 window.addEventListener("pointerdown", () => {
-  if (session || starting) return;
+  if (live() || starting) return;
   const first = !Sound.ctx;
   if (first || Sound.stale || Sound.ctx.state !== "running" || !Sound.alive) Sound.ensure();
   if (first) {

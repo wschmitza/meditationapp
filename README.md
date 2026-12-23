@@ -22,6 +22,10 @@ zeigt die Auswahl dann als kleine Leiste; das × führt zurück zum stillen Time
 - Stimmen und Musik sind **KI-generiert** (ElevenLabs). Jede Meditation wird beim ersten Start
   geladen (etwa 2 MB) und ist danach offline verfügbar.
 
+## Pause und dunkler Bildschirm
+- Tippen auf die Schale hält an, nochmal Tippen setzt fort; „Meditation beenden“ erscheint nur in der Pause
+- Ab 10 Minuten wird der Bildschirm nach kurzer Zeit fast schwarz (Akku); Tippen hellt ihn auf
+
 ## Verlauf
 - Zu finden in den Einstellungen
 - Liste aller Sitzungen nach Monaten: Datum, Uhrzeit, Dauer, „vollständig“ oder „vorzeitig beendet“
