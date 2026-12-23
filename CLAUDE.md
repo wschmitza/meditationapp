@@ -124,6 +124,8 @@
   (Text `#C4B5FD`) / Salbei `#34D399`.
 - Schalter (Hintergrundmusik, Dunkles Design) eingeschaltet purpur (`--switch-on`), KEIN Grün (23.12.2026 auf Wunsch).
 - Fokusrahmen (violette Umrandung) nur bei Tastaturbedienung (`html.keys`), nie nach Fingertipp (Dezember 2026 auf Wunsch).
+- Statusleiste: iOS füllt sie mit `theme-color` (= `--bg`); der Hintergrund-Schimmer von `body` muss deshalb am oberen Rand genau
+  `--bg` sein (zwei Verläufe), sonst harte Kante. Nicht auf `black-translucent` umstellen (weiße Uhr im hellen Design, Neuinstallation nötig).
 - Display-Schrift SF Pro Rounded (`ui-rounded`, 18.12.2026 auf Wunsch statt New York), Systemschrift (SF Pro) sonst.
   Alle Textkontraste ≥ 4,5:1.
 

@@ -199,8 +199,12 @@ body {
   line-height: 1.35;
   color: var(--label);
   background-color: var(--bg);
+  /* Oben weich aus --bg heraus: iOS füllt die Statusleiste einfarbig (theme-color = --bg), sonst entsteht dort eine Kante.
+     Zwei Verläufe übereinander ergeben einen sanften Übergang. */
   background-image:
-    radial-gradient(60% 45% at 15% 10%, var(--aurora-1), transparent 70%),
+    linear-gradient(to bottom, var(--bg), transparent 110px),
+    linear-gradient(to bottom, var(--bg), transparent 240px),
+    radial-gradient(60% 45% at 15% 20%, var(--aurora-1), transparent 70%),
     radial-gradient(55% 45% at 90% 95%, var(--aurora-2), transparent 70%),
     radial-gradient(50% 40% at 85% 25%, var(--aurora-3), transparent 70%);
   background-attachment: fixed;
