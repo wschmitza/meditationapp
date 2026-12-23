@@ -1,7 +1,21 @@
-"""Erzeugt die Linien-Motive der Meditationskarten als SVG (currentColor)."""
-import math, random
+"""Erzeugt die Linien-Motive der Meditationskarten als SVG (currentColor).
+
+python3 tools/motifs.py --write   schreibt MOTIF und den Körper-Umriss (clipPath c-koerper) in index.html.
+
+Bewegliche Teile tragen Daten für das Modul `Motive` in index.html:
+  <g class="frond" data-p="x0,y0,…,x3,y3">  Stängel als kubische Bézierkurve (Fuß → Spitze); .stem = Linie,
+                                            [data-t] = Teil, das bei t (0…1) am Stängel sitzt
+  .seed data-s="x,y,winkel,frei"  Pusteblumen-Samen · .stone data-y · .petal data-a (Grad) · .fig-* Körper
+"""
+import json, math, os, re, sys, random
 
 def f(x): return f"{x:.1f}".rstrip("0").rstrip(".")
+
+
+def frond_open(P): return '<g class="frond" data-p="' + ",".join(f(c) for q in P for c in q) + '">'
+def stem_path(P, w):
+    return (f'<path class="m-line stem" d="M{f(P[0][0])} {f(P[0][1])}C{f(P[1][0])} {f(P[1][1])} {f(P[2][0])} {f(P[2][1])} '
+            f'{f(P[3][0])} {f(P[3][1])}" stroke-width="{w}"/>')
 
 
 def dandelion():
@@ -9,7 +23,8 @@ def dandelion():
     cx, cy, R = 172, 46, 25
     out = []
     # Stängel, leicht geschwungen, läuft unten aus dem Bild
-    out.append(f'<path class="m-line" d="M{cx} {cy+5} C{cx-2} {cy+30} {cx-12} {cy+48} {cx-20} {cy+70}" stroke-width="1.3"/>')
+    P = [(cx - 20, cy + 70), (cx - 12, cy + 48), (cx - 2, cy + 30), (cx, cy + 5)]
+    out.append(frond_open(P) + stem_path(P, 1.3) + '<g data-t="1">')
     seeds = []
     n = 36
     for i in range(n):
@@ -35,25 +50,30 @@ def dandelion():
         return s
 
     g = ['<g class="m-line" stroke-width="0.7" stroke-opacity="0.8">']
+    free = []
+    tag = lambda x, y, a, fr: f'<g class="seed" data-s="{f(x)},{f(y)},{a:.2f},{fr}">'
     for sd in seeds:
+        mark = len(g)
         if sd[0] == "free":
             _, x, y, a, op = sd
             # Samenkorn + kurzer Stiel, Schirmchen in Flugrichtung
             bx, by = x - 11 * math.cos(a), y - 11 * math.sin(a)
             g.append(f'<circle class="m-dot" cx="{f(bx)}" cy="{f(by)}" r="1.1" opacity="{op}"/>')
             g += seed(bx, by, a, 11, op)
+            free.append(tag(bx, by, a, 1) + "".join(g[mark:]) + "</g>"); del g[mark:]
         else:
             a, r, op = sd
-            g += seed(cx + 4.5 * math.cos(a), cy + 4.5 * math.sin(a), a, r - 4.5, op)
+            bx, by = cx + 4.5 * math.cos(a), cy + 4.5 * math.sin(a)
+            g += [tag(bx, by, a, 0)] + seed(bx, by, a, r - 4.5, op) + ["</g>"]
     g.append("</g>")
     out += g
-    out.append(f'<circle class="m-dot" cx="{cx}" cy="{cy}" r="3.4"/>')
+    out.append(f'<circle class="m-dot" cx="{cx}" cy="{cy}" r="3.4"/></g></g>')
+    out.append('<g class="m-line" stroke-width="0.7" stroke-opacity="0.8">' + "".join(free) + "</g>")
     return "".join(out)
 
 
-def fern():
-    # Wedel als kubische Bézierkurve, Spitze rollt sich ein (Farn-Schnecke)
-    P = [(84, 118), (104, 80), (140, 42), (186, 36)]
+def fern(P, size=25, r0=10, curl=1):
+    """Farnwedel entlang der Bézierkurve P, Spitze rollt sich ein (curl = Drehsinn)."""
     def bez(t):
         u = 1 - t
         x = u**3*P[0][0] + 3*u*u*t*P[1][0] + 3*u*t*t*P[2][0] + t**3*P[3][0]
@@ -61,50 +81,69 @@ def fern():
         dx = 3*u*u*(P[1][0]-P[0][0]) + 6*u*t*(P[2][0]-P[1][0]) + 3*t*t*(P[3][0]-P[2][0])
         dy = 3*u*u*(P[1][1]-P[0][1]) + 6*u*t*(P[2][1]-P[1][1]) + 3*t*t*(P[3][1]-P[2][1])
         return x, y, math.atan2(dy, dx)
-    out = []
-    # Spirale an der Spitze
+    # Spirale, tangential an die Spitze angesetzt
     ex, ey, ea = bez(1)
-    pts, r0 = [], 10
-    for i in range(0, 120):
-        th = i * 0.09
-        r = r0 * math.exp(-0.2 * th)
-        # Mittelpunkt so, dass die Spirale tangential an die Kurve anschließt
-        pts.append((th, r))
-    ccx, ccy = ex + r0 * math.cos(ea + math.pi / 2), ey + r0 * math.sin(ea + math.pi / 2)
+    n = ea + curl * math.pi / 2
+    ccx, ccy = ex + r0 * math.cos(n), ey + r0 * math.sin(n)
     sp = []
-    for th, r in pts:
-        ang = ea - math.pi / 2 + th
-        sp.append((ccx + r * math.cos(ang), ccy + r * math.sin(ang)))
-    d = f"M{f(P[0][0])} {f(P[0][1])}C{P[1][0]} {P[1][1]} {P[2][0]} {P[2][1]} {P[3][0]} {P[3][1]}"
-    d += "".join(f"L{f(x)} {f(y)}" for x, y in sp)
-    out.append(f'<path class="m-line" d="{d}" stroke-width="1.3"/>')
-    # Fiederblättchen, nach oben kleiner werdend
-    leaves = []
-    t = 0.1
-    side = 1
+    for i in range(0, 120, 2):
+        th = i * 0.09
+        r, ang = r0 * math.exp(-0.2 * th), n + math.pi + curl * th
+        sp.append(f"{f(ccx + r * math.cos(ang))} {f(ccy + r * math.sin(ang))}")
+    out = [frond_open(P), stem_path(P, 1.2), f'<path class="m-line" data-t="1" d="M{"L".join(sp)}" stroke-width="1.2"/>', '<g class="m-leaf">']
+    t = 0.12
     while t < 0.93:
         x, y, a = bez(t)
-        L = 25 * (1 - t) ** 0.9 + 3.5
+        L = size * (1 - t) ** 0.9 + size * 0.14
         for sgn in (1, -1):
             b = a + sgn * math.radians(62)
             w = L * 0.3
             tx, ty = x + L * math.cos(b), y + L * math.sin(b)
             nx, ny = -math.sin(b), math.cos(b)
             mx, my = x + 0.5 * L * math.cos(b), y + 0.5 * L * math.sin(b)
-            leaves.append(
-                f'<path d="M{f(x)} {f(y)}Q{f(mx + nx*w)} {f(my + ny*w)} {f(tx)} {f(ty)}'
-                f'Q{f(mx - nx*w)} {f(my - ny*w)} {f(x)} {f(y)}Z"/>')
-        t += 0.062 + 0.03 * t
-    out.append('<g class="m-leaf">' + "".join(leaves) + "</g>")
+            out.append(f'<path data-t="{t:.2f}" d="M{f(x)} {f(y)}Q{f(mx + nx*w)} {f(my + ny*w)} {f(tx)} {f(ty)}'
+                       f'Q{f(mx - nx*w)} {f(my - ny*w)} {f(x)} {f(y)}Z"/>')
+        t += 0.07 + 0.03 * t
+    out.append("</g></g>")
     return "".join(out)
 
 
-if __name__ == "__main__":
-    import sys
-    print("DANDELION=" + dandelion())
-    print("FERN=" + fern())
-    print("LOTUS=" + lotus())
-    print("CAIRN=" + cairn())
+BX, BY, BS = 170, 92, 0.92  # Mittelachse, Boden und Größe der Figur
+
+def sym(d):
+    """Pfad mit x relativ zur Mittelachse → absolute Koordinaten."""
+    out, i = [], 0
+    for tok in re.findall(r"[A-Za-z]|-?[\d.]+", d):
+        if tok.isalpha(): out.append(tok); i = 0
+        else: out.append(f(BX + float(tok) * BS if i % 2 == 0 else BY + (float(tok) - BY) * BS)); i += 1
+    return " ".join(out)
+
+BODY = {
+    "legs": "M-13 70C-27 69 -44 77 -45.5 85C-46 91.5 -34 92 -21 90.5C-8 89 8 89 21 90.5C34 92 46 91.5 45.5 85C44 77 27 69 13 70Z",
+    "torso": "M-4.6 30C-4.6 34.5 -8 36 -14 37.5C-20 39 -21.5 43 -20 49C-17.5 57 -13.5 62 -14 73C-8 77 8 77 14 73C13.5 62 17.5 57 20 49C21.5 43 20 39 14 37.5C8 36 4.6 34.5 4.6 30Z",
+    "armL": "M-15 37.3C-22 38.5 -24.5 44 -26 52C-27.5 59 -31 64 -29.5 69C-28 73.5 -17 76.5 -5 79.5C-2 80 -1 76.5 -4 75.3C-12 72.5 -20 70 -20.5 66.5C-20 62 -17.5 56 -16.5 49Z",
+    "armR": "M15 37.3C22 38.5 24.5 44 26 52C27.5 59 31 64 29.5 69C28 73.5 17 76.5 5 79.5C2 80 1 76.5 4 75.3C12 72.5 20 70 20.5 66.5C20 62 17.5 56 16.5 49Z",
+    "head": "M0 11.5C6 11.5 8.6 15.5 8.4 20.5C8.2 26.5 4.6 32 0 32C-4.6 32 -8.2 26.5 -8.4 20.5C-8.6 15.5 -6 11.5 0 11.5Z",
+    "knot": "M-4.3 12.4C-5 8.4 -2.6 6 0 6C2.6 6 5 8.4 4.3 12.4C2 11.2 -2 11.2 -4.3 12.4Z",
+}
+
+def body():
+    """Sitzende, stark stilisierte Figur zwischen zwei Farnwedeln – für die Reise durch den Körper."""
+    P = lambda k: f'<path class="m-fill" d="{sym(BODY[k])}"/>'
+    line = lambda d, o=0.6, w=0.9: f'<path class="m-line" d="{sym(d)}" stroke-width="{w}" stroke-opacity="{o}"/>'
+    out = [fern([(134, 108), (124, 80), (112, 58), (86, 47)], 19, 7, -1),
+           fern([(207, 108), (216, 86), (225, 68), (245, 60)], 15, 5.5, 1)]
+    out.append(f'<path class="m-line" d="M{BX-74} 92C{BX-30} 90.5 {BX+30} 93.5 {BX+74} 92" stroke-width="0.9" stroke-opacity="0.6"/>')
+    out.append(f'<circle class="m-line fig-halo" cx="{BX}" cy="25.8" r="15.2" stroke-width="0.8" stroke-opacity="0.45"/>')
+    out.append('<g class="fig">' + P("legs")
+               + line("M-38 88.6C-22 88 -4 85.5 13 80.5M38 88.6C29 88.3 19 87 9 84.6")       # gekreuzte Unterschenkel
+               + '<g class="fig-chest">' + P("torso")
+               + P("armL") + P("armR") + "</g>"
+               + '<g class="fig-head">' + P("knot") + P("head")
+               + line("M-5 21.6C-4 22.6 -2.6 22.6 -1.7 21.8M1.7 21.8C2.6 22.6 4 22.6 5 21.6M-1.7 27.2C-0.6 27.9 0.6 27.9 1.7 27.2", 0.65, 0.7)  # geschlossene Augen, Lächeln
+               + "</g></g>")
+    out.append(f'<g clip-path="url(#c-koerper)"><rect class="fig-scan" x="{BX-50}" y="92" width="100" height="40" fill="url(#g-scan)" opacity="0"/></g>')
+    return "".join(out)
 
 
 def lavender():
@@ -121,14 +160,13 @@ def lavender():
     inner = [q for q in inner if math.hypot(q[0] - mx, q[1] - my) < r1]
     inner.sort(key=lambda q: -math.atan2(q[1] - c2y, q[0] - c2x))
     pts = outer + inner
-    out.append('<path class="m-fill-moon" d="M' + "L".join(f"{f(x)} {f(y)}" for x, y in pts) + 'Z"/>')
-    for x, y, rr in [(186, 18, 1.1), (238, 54, 0.9), (196, 52, 0.7)]:
-        out.append(f'<circle class="m-dot" cx="{x}" cy="{y}" r="{rr}" opacity="0.7"/>')
+    out.append('<path class="m-fill-moon moon" d="M' + "L".join(f"{f(x)} {f(y)}" for x, y in pts) + 'Z"/>')
 
     def stem(x0, y0, x1, y1, bend, florets, lean):
         # quadratische Kurve als Stängel
         cx, cy = (x0 + x1) / 2 + bend, (y0 + y1) / 2
-        out.append(f'<path class="m-line" d="M{x0} {y0}Q{f(cx)} {f(cy)} {x1} {y1}" stroke-width="1.2"/>')
+        P = [(x0, y0), (x0 + 2/3*(cx-x0), y0 + 2/3*(cy-y0)), (x1 + 2/3*(cx-x1), y1 + 2/3*(cy-y1)), (x1, y1)]
+        out.append(frond_open(P) + stem_path(P, 1.2))
         def pt(t):
             u = 1 - t
             x = u*u*x0 + 2*u*t*cx + t*t*x1; y = u*u*y0 + 2*u*t*cy + t*t*y1
@@ -142,12 +180,12 @@ def lavender():
             for sgn in (1, -1):
                 b = a + sgn * math.radians(lean)
                 ex, ey = x + size * math.cos(b), y + size * math.sin(b)
-                g.append(f'<ellipse cx="{f((x+ex)/2)}" cy="{f((y+ey)/2)}" rx="{f(size*0.62)}" ry="{f(size*0.34)}" '
+                g.append(f'<ellipse data-t="{t:.2f}" cx="{f((x+ex)/2)}" cy="{f((y+ey)/2)}" rx="{f(size*0.62)}" ry="{f(size*0.34)}" '
                          f'transform="rotate({f(math.degrees(b))} {f((x+ex)/2)} {f((y+ey)/2)})"/>')
         x, y, a = pt(1.0)
-        g.append(f'<ellipse cx="{f(x + 1.6*math.cos(a))}" cy="{f(y + 1.6*math.sin(a))}" rx="2.4" ry="1.5" '
+        g.append(f'<ellipse data-t="1" cx="{f(x + 1.6*math.cos(a))}" cy="{f(y + 1.6*math.sin(a))}" rx="2.4" ry="1.5" '
                  f'transform="rotate({f(math.degrees(a))} {f(x + 1.6*math.cos(a))} {f(y + 1.6*math.sin(a))})"/>')
-        g.append("</g>")
+        g.append("</g></g>")
         out.extend(g)
 
     stem(118, 112, 150, 14, -8, 9, 38)
@@ -169,18 +207,19 @@ def lotus():
         nx, ny = math.cos(a), math.sin(a)
         c1 = (cx + 0.45 * (tx - cx) + width * nx, by + 0.45 * (ty - by) + width * ny)
         c2 = (cx + 0.45 * (tx - cx) - width * nx, by + 0.45 * (ty - by) - width * ny)
-        return (f'<path class="{cls}" d="M{cx} {by}Q{f(c1[0])} {f(c1[1])} {f(tx)} {f(ty)}'
+        return (f'<path class="{cls} petal" data-a="{angle}" d="M{cx} {by}Q{f(c1[0])} {f(c1[1])} {f(tx)} {f(ty)}'
                 f'Q{f(c2[0])} {f(c2[1])} {cx} {by}Z"/>')
     for ang, ln, w in [(-78, 34, 9), (78, 34, 9), (-52, 42, 11), (52, 42, 11), (-24, 50, 12), (24, 50, 12)]:
         out.append(petal(ang, ln, w))
     out.append(petal(0, 56, 13))
     # Wasserlinien
     out.append(f'<g class="m-line" stroke-width="0.9" stroke-opacity="0.7">'
-               f'<path d="M{cx-58} {by+8}C{cx-40} {by+4} {cx-22} {by+12} {cx-4} {by+8}"/>'
-               f'<path d="M{cx+6} {by+8}C{cx+24} {by+4} {cx+42} {by+12} {cx+60} {by+8}"/>'
-               f'<path d="M{cx-34} {by+18}C{cx-16} {by+14} {cx+14} {by+22} {cx+36} {by+17}" stroke-opacity="0.45"/></g>')
+               f'<ellipse class="ring" cx="{cx}" cy="{by+9}" rx="40" ry="7" opacity="0"/><ellipse class="ring" cx="{cx}" cy="{by+9}" rx="40" ry="7" opacity="0"/>'
+               f'<path class="wave" d="M{cx-58} {by+8}C{cx-40} {by+4} {cx-22} {by+12} {cx-4} {by+8}"/>'
+               f'<path class="wave" d="M{cx+6} {by+8}C{cx+24} {by+4} {cx+42} {by+12} {cx+60} {by+8}"/>'
+               f'<path class="wave" d="M{cx-34} {by+18}C{cx-16} {by+14} {cx+14} {by+22} {cx+36} {by+17}" stroke-opacity="0.45"/></g>')
     for x, y, r in [(cx - 46, 22, 1.1), (cx + 50, 28, 0.9), (cx + 30, 12, 0.7)]:
-        out.append(f'<circle class="m-dot" cx="{x}" cy="{y}" r="{r}" opacity="0.6"/>')
+        out.append(f'<circle class="m-dot mote" cx="{x}" cy="{y}" r="{r}" opacity="0.6"/>')
     return "".join(out)
 
 
@@ -188,16 +227,35 @@ def cairn():
     """Kleiner Steinturm – für die kurze Pause."""
     cx, gy = 166, 92
     stones = [(44, 12, 0), (34, 10, -3), (25, 8.5, 2), (17, 7, -1), (10, 5.5, 1)]  # Halbachsen, Versatz
-    out, y = [], gy
+    out, y = [f'<ellipse class="aura" cx="{cx}" cy="66" rx="74" ry="48" fill="url(#g-aura)" opacity="0"/>'], gy
     for rx, ry, dx in stones:
         y -= ry
         out.append(f'<ellipse class="m-fill" cx="{cx + dx}" cy="{f(y)}" rx="{rx/2:.1f}" ry="{ry/2*1.0:.1f}"/>'
                    .replace(f'rx="{rx/2:.1f}"', f'rx="{f(rx/2*1.6)}"').replace(f'ry="{ry/2*1.0:.1f}"', f'ry="{f(ry*0.62)}"'))
+        # Stein + Glut darüber (unsichtbar, bis die Szene sie anfacht)
+        out[-1] = (f'<g class="stone" data-c="{cx + dx},{f(y)}">' + out[-1]
+                   + f'<ellipse class="glut" cx="{cx + dx}" cy="{f(y)}" rx="{f(rx * 0.8)}" ry="{f(ry * 0.62)}" fill="url(#g-glut)" opacity="0"/></g>')
         y -= ry * 0.2
     out.append(f'<path class="m-line" d="M{cx-70} {gy}C{cx-30} {gy-2} {cx+30} {gy+2} {cx+70} {gy}" stroke-width="0.9" stroke-opacity="0.7"/>')
     # Grashalme
-    out.append(f'<g class="m-line" stroke-width="0.9"><path d="M{cx+44} {gy}Q{cx+46} {gy-10} {cx+52} {gy-16}"/>'
-               f'<path d="M{cx+48} {gy}Q{cx+50} {gy-8} {cx+46} {gy-14}"/><path d="M{cx-48} {gy}Q{cx-50} {gy-9} {cx-56} {gy-13}"/></g>')
+    for x, tx, h in [(cx + 44, 8, 16), (cx + 48, -2, 14), (cx - 48, -8, 13)]:
+        P = [(x, gy), (x + 1, gy - h * 0.4), (x + tx * 0.4, gy - h * 0.75), (x + tx, gy - h)]
+        out.append(frond_open(P) + stem_path(P, 0.9) + "</g>")
     for x, yy, r in [(cx + 34, 30, 1.0), (cx - 40, 40, 0.8)]:
-        out.append(f'<circle class="m-dot" cx="{x}" cy="{yy}" r="{r}" opacity="0.6"/>')
+        out.append(f'<circle class="m-dot mote" cx="{x}" cy="{yy}" r="{r}" opacity="0.6"/>')
     return "".join(out)
+
+
+ALL = {"atem": dandelion, "koerper": body, "schlaf": lavender, "metta": lotus, "pause": cairn}
+
+if __name__ == "__main__":
+    motif = json.dumps({k: fn() for k, fn in ALL.items()}, ensure_ascii=False)
+    if "--write" not in sys.argv:
+        print(motif); sys.exit()
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "index.html")
+    html = open(path, encoding="utf-8").read()
+    html, n = re.subn(r"^const MOTIF = .*$", lambda _: f"const MOTIF = {motif};", html, flags=re.M)
+    clip = "".join(f'<path d="{sym(d)}"/>' for d in BODY.values())
+    html, k = re.subn(r'(<clipPath id="c-koerper">).*?(</clipPath>)', lambda m: m[1] + clip + m[2], html)
+    assert n == 1 and k == 1, "MOTIF oder clipPath nicht gefunden"
+    open(path, "w", encoding="utf-8").write(html)

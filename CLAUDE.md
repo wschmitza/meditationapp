@@ -15,7 +15,7 @@
   Hauptseite rückt per `.app.behind` leicht nach links; Wischen per rAF, `.swiping` schaltet Unschärfe ab,
   Restweg mit Fingertempo 170–380 ms). Einstellungen und Verlauf bleiben Sheets von unten.
 - Geführte Meditationen (Blatt-Knopf in der unteren Leiste, Seite `#guided`): 5 Meditationen in der Reihenfolge
-  „Ankommen im Atem“ (Pusteblume), „Kurze Pause“ (`pause`, 5 Min., Steinturm), „Reise durch den Körper“ (Farn),
+  „Ankommen im Atem“ (Pusteblume), „Kurze Pause“ (`pause`, 5 Min., Steinturm), „Reise durch den Körper“ (sitzende Buddha-Figur zwischen Farnwedeln, 23.12.2026),
   „Güte und Mitgefühl“ (`metta`, 15 Min., Lotus), „Sanft in den Schlaf“ (Lavendel + Mondsichel); Linien-Motive aus `tools/motifs.py`,
   als `MOTIF` in index.html) × 4 ElevenLabs-Stimmen (Elias, Thomas, Lana, Kathy). Auswahl in
   `settings.guided` (null = Timer) und `settings.voice`; Hauptscreen zeigt dann statt Stepper eine Leiste
@@ -119,6 +119,7 @@
   (Text `#6D28D9`) / Salbei `#059669` (Text `#047857`);
   dunkel `#0F172A` / Karte `#192134` / Text `#F1F5F9` / sekundär `#94A3B8` / Lavendel `#A78BFA`
   (Text `#C4B5FD`) / Salbei `#34D399`.
+- Schalter (Hintergrundmusik, Dunkles Design) eingeschaltet purpur (`--switch-on`), KEIN Grün (23.12.2026 auf Wunsch).
 - Display-Schrift SF Pro Rounded (`ui-rounded`, 18.12.2026 auf Wunsch statt New York), Systemschrift (SF Pro) sonst.
   Alle Textkontraste ≥ 4,5:1.
 
@@ -130,6 +131,13 @@
   Akku: max. 30 Bilder/s, Pause bei Sheet/Hintergrund/Schleier; „Bewegung reduzieren“ = Standbild; ohne WebGL alte CSS-Schale.
   Geführt-Karten: Motiv + Schatten als zwei Ebenen, `parallax()` beim Scrollen. Farben im Shader so gewählt, dass der Text
   auf dem Wasser in allen Zuständen ≥ 4,5:1 bleibt (gemessen; bei Änderungen erneut messen). Die macOS-App hat das NICHT.
+
+- Bewegte Motive (23.12.2026 auf Wunsch, „sehr dezent“): Antippen einer Geführt-Karte spielt einmal 6–8 s ihre Szene
+  (Modul `Motive`, `SCENES` in index.html): Pusteblume verliert Samen, Steine schweben und glühen (`#g-glut`, `#g-aura`),
+  Licht wandert von den Füßen zum Scheitel der Figur, Lotus schließt und öffnet sich, Lavendel/Mond/Sternschnuppe.
+  Sterne (`STARS`, CSS `twinkle`) funkeln dauernd, solange die Seite offen ist. Bild und Schatten sind zwei gleiche SVGs,
+  beide werden bewegt; danach exakt Ausgangslage. „Bewegung reduzieren“ = Standbild. Motive NUR in `tools/motifs.py`
+  ändern und mit `python3 tools/motifs.py --write` in index.html schreiben (MOTIF + `clipPath#c-koerper`).
 
 ## macOS-App (`macos/`)
 Entschieden: native SwiftUI-App (nicht Tauri). Die PWA bleibt unverändert.
