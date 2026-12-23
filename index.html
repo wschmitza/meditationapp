@@ -443,33 +443,28 @@ main {
 
 .is-running .toolbar, .is-running .tabbar { opacity: 0.0; pointer-events: none; }
 
-/* ---------- Untere Leiste (wie iOS-Tableiste) ---------- */
+/* ---------- Geführt / Einstellungen: plan auf dem Hintergrund, ohne Leiste ---------- */
 .tabbar {
   justify-self: center;
-  display: flex; gap: 2px;
-  width: min(100%, 380px);
-  margin-top: 8px; padding: 5px;
-  border-radius: 999px;
-  border: 0.5px solid var(--glass-border);
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-  backdrop-filter: blur(20px) saturate(160%);
-  box-shadow: var(--raised), 0 14px 34px rgba(15, 23, 42, 0.10);
+  display: flex; justify-content: space-between;
+  width: min(100%, 320px);
+  margin-top: 8px;
   transition: opacity 0.6s ease;
 }
+.tabbar .haptic-wrap { min-width: 112px; }
+.tabbar .haptic-hit { border-radius: 16px; }
 .tab-btn {
-  flex: 1;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  min-height: 52px; padding: 4px 6px;
-  border: 0; border-radius: 999px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+  min-width: 112px; min-height: 60px; padding: 4px 6px;
+  border: 0; border-radius: 16px;
   background: none; color: var(--label);
-  font: inherit; font-size: 0.6875rem; font-weight: 500;
+  font: inherit; font-size: var(--text-footnote); font-weight: 500;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color 0.15s ease-out, transform 0.15s ease-out;
+  transition: opacity 0.15s ease-out, transform 0.15s ease-out;
 }
-.tab-btn .icon { color: var(--accent-text); }
-.tab-btn:active { background: var(--fill-2); box-shadow: var(--sunken); transform: scale(0.97); }
+.tab-btn .icon { width: 26px; height: 26px; color: var(--accent-text); }
+.tab-btn:active, .tab-btn.pressed { opacity: 0.55; transform: scale(0.94); }
 [hidden] { display: none !important; }
 
 /* ---------- Sheet: Einstellungen ---------- */
@@ -515,7 +510,7 @@ dialog.sheet.page::backdrop { background: rgba(15, 23, 42, 0.14); }
 .app { transition: transform 0.42s var(--ease); }
 /* Während des Wischens: eigene Ebenen, keine teuren Unschärfe-Effekte im bewegten Bild */
 .swiping .app, .swiping dialog.sheet.page { will-change: transform; }
-.swiping .tabbar, .swiping .guided-pill { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--bg-cell); }
+.swiping .guided-pill { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--bg-cell); }
 dialog.sheet.page::backdrop { opacity: var(--dim, 1); }
 /* Sheet von unten: der Hauptscreen tritt einen Schritt zurück */
 .app { transform-origin: 50% 40%; overflow-x: clip; } /* clip: Schatten der Schale darf nicht zum Querscrollen führen */
@@ -603,7 +598,8 @@ body:has(dialog.sheet[open]:not(.page):not(.closing)) .app { transform: scale(0.
 .row[aria-checked="true"] .row-title { font-weight: 600; }
 .row .play { color: var(--label-2); }
 .track-list { margin-top: 12px; }
-.list.disclose { margin-top: 26px; }
+.list.disclose { margin-top: 14px; }
+#volBox { margin-top: 8px; }
 .opts { margin: 0; padding: 0; list-style: none; }
 .opts > li .row::before {
   content: ""; position: absolute; top: 0; left: 16px; right: 0; height: 0.5px; background: var(--separator);
@@ -840,7 +836,7 @@ input[type="range"]::-moz-range-thumb {
   @keyframes glow-still { 0%, 60% { box-shadow: var(--bowl-shadow), 0 0 0 3px var(--accent); } 100% { box-shadow: var(--bowl-shadow), inset 0 0 0 1px var(--bowl-edge); } }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .icon-btn, .tabbar { background: var(--bg-cell); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .icon-btn { background: var(--bg-cell); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 </style>
 </head>
@@ -936,9 +932,6 @@ input[type="range"]::-moz-range-thumb {
     <button class="tab-btn" id="openGuided" type="button" aria-haspopup="dialog">
       <svg class="icon" aria-hidden="true"><use href="#i-leaf"/></svg><span>Geführt</span>
     </button>
-    <button class="tab-btn" id="openHistory" type="button" aria-haspopup="dialog">
-      <svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><span>Verlauf</span>
-    </button>
     <button class="tab-btn" id="openSettings" type="button" aria-haspopup="dialog">
       <svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span>Einstellungen</span>
     </button>
@@ -952,8 +945,12 @@ input[type="range"]::-moz-range-thumb {
     <button class="done-btn" id="closeSettings" type="button">Fertig</button>
   </div>
   <div class="sheet-body" tabindex="-1" autofocus>
-    <h3 class="section-header">Lautstärke</h3>
-    <ul class="list">
+    <div class="list disclose" id="volBox">
+      <button class="row disc-row" type="button" id="volDisc" aria-expanded="false" aria-controls="volList">
+        <span class="row-text"><span class="row-title">Lautstärke</span></span>
+        <svg class="icon chev" aria-hidden="true"><use href="#i-chevron"/></svg>
+      </button>
+      <ul class="opts" id="volList" hidden>
       <li class="row-static">
         <div class="slider-head"><label for="volVoice">Stimme</label><output id="volVoiceOut" for="volVoice">85 %</output></div>
         <div class="slider-row">
@@ -994,8 +991,9 @@ input[type="range"]::-moz-range-thumb {
           <svg class="icon" aria-hidden="true"><use href="#i-wave"/></svg>
         </div>
       </li>
-    </ul>
-    <p class="section-footer">Beim Loslassen hörst du eine Probe. Die Gesamtlautstärke regelst du mit den Lautstärketasten deines Geräts.</p>
+      </ul>
+    </div>
+    <p class="section-footer" id="volNote" hidden>Beim Loslassen hörst du eine Probe. Die Gesamtlautstärke regelst du mit den Lautstärketasten deines Geräts.</p>
 
     <h3 class="section-header">Hintergrundmusik</h3>
     <ul class="list">
@@ -1026,7 +1024,7 @@ input[type="range"]::-moz-range-thumb {
       </button>
       <ul class="opts" role="radiogroup" aria-label="Klangkulisse" id="ambList" hidden></ul>
     </div>
-    <p class="section-footer">Naturklänge oder Rauschen, auch zusammen mit der Musik. Setzen schon beim Ankommen ein und klingen zum Schluss aus. In der Liste spielt jedes Antippen eine Hörprobe.</p>
+    <p class="section-footer" id="ambNote" hidden>Naturklänge oder Rauschen, auch zusammen mit der Musik. Setzen schon beim Ankommen ein und klingen zum Schluss aus. In der Liste spielt jedes Antippen eine Hörprobe.</p>
 
     <div class="list disclose" id="voiceBox">
       <button class="row disc-row" type="button" id="voiceDisc" aria-expanded="false" aria-controls="voiceList">
@@ -1036,7 +1034,7 @@ input[type="range"]::-moz-range-thumb {
       </button>
       <ul class="opts" role="radiogroup" aria-label="Stimme" id="voiceList" hidden></ul>
     </div>
-    <p class="section-footer">Gilt für alle geführten Meditationen. In der Liste spielt jedes Antippen eine Hörprobe.</p>
+    <p class="section-footer" id="voiceNote" hidden>Gilt für alle geführten Meditationen. In der Liste spielt jedes Antippen eine Hörprobe.</p>
 
     <div class="list disclose" id="bowlBox">
       <button class="row disc-row" type="button" id="bowlDisc" aria-expanded="false" aria-controls="bowlList">
@@ -1046,13 +1044,21 @@ input[type="range"]::-moz-range-thumb {
       </button>
       <ul class="opts" role="radiogroup" aria-label="Klangschale" id="bowlList" hidden></ul>
     </div>
-    <p class="section-footer">Gong am Anfang und am Ende. In der Liste spielt jedes Antippen eine Hörprobe.</p>
+    <p class="section-footer" id="bowlNote" hidden>Gong am Anfang und am Ende. In der Liste spielt jedes Antippen eine Hörprobe.</p>
 
     <h3 class="section-header">Darstellung</h3>
     <ul class="list">
       <li><button class="row" id="darkToggle" type="button" role="switch" aria-checked="false">
         <span class="row-text"><span class="row-title">Dunkles Design</span></span>
         <span class="switch" aria-hidden="true"></span>
+      </button></li>
+    </ul>
+
+    <h3 class="section-header">Rückblick</h3>
+    <ul class="list">
+      <li><button class="row disc-row" id="openHistory" type="button" aria-haspopup="dialog">
+        <span class="row-text"><span class="row-title">Verlauf</span></span>
+        <svg class="icon chev" aria-hidden="true"><use href="#i-chevron"/></svg>
       </button></li>
     </ul>
 
@@ -2277,7 +2283,8 @@ const Haptics = (() => {
   const useSwitch = !canVibrate && ("switch" in probe);
   let n = 0;
 
-  function attach(btn, host) {
+  // defer: Aktion erst nach dem Umlegen (Knopf öffnet ein Fenster, das den Schalter sonst vor dem Tick sperrt)
+  function attach(btn, host, defer) {
     if (!useSwitch) return;
     const id = "hapticSwitch" + (++n);
     const input = document.createElement("input");
@@ -2291,7 +2298,7 @@ const Haptics = (() => {
     label.addEventListener("click", (e) => {
       e.stopPropagation();
       if (btn.disabled) { e.preventDefault(); return; } // kein Umschalten → keine Haptik
-      btn.click();                                     // Aktion des Knopfs ausführen
+      if (defer) setTimeout(() => btn.click(), 0); else btn.click(); // Aktion des Knopfs ausführen
     });
     input.addEventListener("click", (e) => e.stopPropagation());
     input.addEventListener("change", (e) => e.stopPropagation());
@@ -2310,11 +2317,11 @@ const Haptics = (() => {
 })();
 
 Haptics.attach(bowlBtn, stage);
-for (const id of ["shorter", "longer"]) {
+for (const id of ["shorter", "longer", "openGuided", "openSettings"]) {
   const btn = $(id), wrap = document.createElement("span");
   wrap.className = "haptic-wrap";
   btn.replaceWith(wrap); wrap.append(btn);
-  Haptics.attach(btn, wrap);
+  Haptics.attach(btn, wrap, id.startsWith("open"));
 }
 
 bowlBtn.addEventListener("click", () => {
@@ -2417,10 +2424,11 @@ function buildVoiceList() {
     vl.append(li);
   }
 }
-// Aufklappbare Abschnitte (Stimme, Klangschale): zu zeigen nur die aktuelle Wahl
+// Aufklappbare Abschnitte (Lautstärke, Klangkulisse, Stimme, Klangschale): zu zeigen sie nur eine Zeile mit der
+// aktuellen Wahl; die Erklärung (…Note) erscheint erst beim Aufklappen
 function setDisclosure(id, open) {
   $(id + "Disc").setAttribute("aria-expanded", String(open));
-  $(id + "List").hidden = !open;
+  $(id + "List").hidden = !open; $(id + "Note").hidden = !open;
 }
 function buildAmbList() {
   const ul = $("ambList"); ul.innerHTML = "";
@@ -2449,7 +2457,7 @@ $("ambList").addEventListener("click", (e) => {
   } else Sound.ctx && Sound.stopPreview();
   if (!session) renderIdle();
 });
-for (const id of ["voice", "bowl", "amb"]) {
+for (const id of ["vol", "voice", "bowl", "amb"]) {
   $(id + "Disc").addEventListener("click", () => setDisclosure(id, $(id + "List").hidden));
 }
 function voiceName(id) { return (GUIDED.voices.find(v => v.id === id) || GUIDED.voices[0]).name; }
@@ -2458,7 +2466,7 @@ function openSettings(focus) {
   $("voiceValue").textContent = voiceName(settings.voice);
   $("bowlValue").textContent = (BOWLS.find(b => b.id === settings.bowl) || BOWLS[0]).name;
   buildAmbList();
-  setDisclosure("voice", focus === "voice"); setDisclosure("bowl", false); setDisclosure("amb", false);
+  setDisclosure("voice", focus === "voice"); setDisclosure("bowl", false); setDisclosure("amb", false); setDisclosure("vol", false);
   const body = dlg.querySelector(".sheet-body"); body.scrollTop = 0;
   dlg.showModal();
   if (focus === "voice") requestAnimationFrame(() => { body.scrollTop += $("voiceBox").getBoundingClientRect().top - body.getBoundingClientRect().top - 16; });
@@ -2615,7 +2623,7 @@ function enablePage(d, close) {
 }
 
 function closeSettings() { Sound.ctx && Sound.stopPreview(); closeSheet(dlg); }
-$("openSettings").addEventListener("click", () => openSettings());
+$("openSettings").addEventListener("click", () => { Haptics.tap(); openSettings(); });
 $("closeSettings").addEventListener("click", closeSettings);
 enableSheet(dlg, closeSettings);
 
@@ -2906,7 +2914,7 @@ function closeGuided(instant) {
   const app = $("app"); app.classList.remove("behind"); app.style.transition = ""; app.style.transform = "";
   closeSheet(gdlg, instant === true);
 }
-$("openGuided").addEventListener("click", openGuided);
+$("openGuided").addEventListener("click", () => { Haptics.tap(); openGuided(); });
 $("guidedOpen").addEventListener("click", openGuided);
 $("closeGuided").addEventListener("click", closeGuided);
 $("guidedOff").addEventListener("click", () => { Haptics.tap(); selectMeditation(null); });
@@ -3029,7 +3037,7 @@ function openHistory(expandId, focusNote) {
   }
 }
 const closeHistory = () => { document.activeElement && document.activeElement.blur(); closeSheet(hdlg); };
-$("openHistory").addEventListener("click", () => openHistory());
+$("openHistory").addEventListener("click", () => { Sound.ctx && Sound.stopPreview(); openHistory(); }); // liegt über den Einstellungen
 $("closeHistory").addEventListener("click", closeHistory);
 $("addNote").addEventListener("click", () => openHistory(lastEntryId, true));
 enableSheet(hdlg, closeHistory);

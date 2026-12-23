@@ -9,8 +9,10 @@
 - Großer runder Start/Stopp-Button („Beginnen“ / „Tippen zum Beenden“), Fortschrittsring.
 - Ablauf: 20 s „Ankommen“ (`ARRIVE`, 19.12.2026 nach Fremdfeedback von 60 s verkürzt; macOS-App noch 60 s) → Gong → Meditation (Stepper: 1–15 Min. minutenweise, dann 20/25/30/40/45/60/75/90)
   → letzte Minute (bei < 3 Min. ein Drittel der Zeit) schwillt Meeresrauschen an (kubische Kurve) → Gong → Rauschen klingt in ca. 20 s aus.
-- Navigation (18.12.2026 auf Wunsch): Knöpfe Geführt/Verlauf/Einstellungen in einer unteren Leiste
-  (`nav.tabbar`, Glas-Kapsel mit Symbol + Beschriftung), oben nur der Titel. Geführte Meditationen öffnen
+- Navigation (Dezember 2026 auf Wunsch der Freundin des Nutzers, für die die App gedacht ist): unten nur zwei plane Knöpfe
+  Geführt/Einstellungen (`nav.tabbar`, Symbol + Beschriftung direkt auf dem Hintergrund, KEINE Glas-Kapsel), mit Haptik
+  (`Haptics.attach(…, defer)`: Fenster öffnet erst nach dem Tick). Verlauf ist eine Zeile in den Einstellungen („Rückblick“)
+  und öffnet sich darüber. Oben nur der Titel. Geführte Meditationen öffnen
   als ganze Seite von rechts (`dialog.sheet.page`, „‹ Zurück“, nach rechts wischen schließt, `enablePage()`,
   Hauptseite rückt per `.app.behind` leicht nach links; Wischen per rAF, `.swiping` schaltet Unschärfe ab,
   Restweg mit Fingertempo 170–380 ms). Einstellungen und Verlauf bleiben Sheets von unten.
@@ -84,7 +86,7 @@
   Aufnahmen → bleiben 64 kbit/s. Audio-Cache jetzt „stille-audio-v3“ (`OLD_AUDIO` in sw.js: übernimmt alte Caches
   ohne die ersetzten Dateien). Körper/Schlaf und Hörproben weiter 64 kbit/s (Originale weg).
   Ausführlich, mit Vorgaben für eine spätere native iOS-App: `docs/ios-audio.md` (bei iOS-Umbau zuerst lesen).
-- Verlauf (Knopf links neben den Einstellungen, eigenes Sheet): bewusst schlicht, ohne Serien oder Abzeichen.
+- Verlauf (Zeile in den Einstellungen, eigenes Sheet): bewusst schlicht, ohne Serien oder Abzeichen.
   `localStorage` „stille.history.v1“: `{id, start, planned, meditated (s nach dem 1. Gong), completed, note}`.
   Gespeichert wird bei Abschluss oder beim Stoppen, wenn ≥ 30 s nach dem ersten Gong meditiert wurde.
   Geführte Sitzungen speichern zusätzlich `title` („Meditation · Stimme“).
@@ -97,9 +99,10 @@
   `<input type="checkbox" switch>`; der echte Fingertipp legt ihn um (Haptik) und ruft `btn.click()` auf.
   Kein `label.click()` aus dem Code: zählt seit iOS 26.5 nicht mehr (WebKit-Bug 309082).
 - Einstellungen (Sheet, nach unten wischen von überall schließt es). Reihenfolge seit 19.12.2026 (auf Wunsch,
-  „alles in die Einstellungen“): Lautstärke (Stimme/Musik/Gong/Meer) → Hintergrundmusik (`#musicToggle` + `#trackList`)
-  → Stimme (`#voiceList`, `buildVoiceList()`) → Klangschale → Darstellung → Ablauf. Stimme und Klangschale sind
-  aufklappbar (`.list.disclose`, Kopfzeile `#voiceDisc`/`#bowlDisc` mit aktueller Wahl, `setDisclosure()`, beim Öffnen zu).
+  „alles in die Einstellungen“): Lautstärke (nur eine Zeile, klappt alle 5 Regler auf, auf Wunsch „aufgeräumter“) → Hintergrundmusik (`#musicToggle` + `#trackList`)
+  → Stimme (`#voiceList`, `buildVoiceList()`) → Klangschale → Darstellung → Rückblick (Verlauf) → Ablauf. Lautstärke, Klangkulisse, Stimme und
+  Klangschale sind aufklappbar (`.list.disclose`, `#volDisc`/`#ambDisc`/`#voiceDisc`/`#bowlDisc`, `setDisclosure()`, beim Öffnen zu);
+  ihr Hinweistext (`#volNote` usw.) erscheint erst aufgeklappt.
   Die Seite „Geführt“ enthält nur noch Meditationen + „Ohne Anleitung“, eine Zeile „Stimme: <Name> ›“ (`#guidedVoice`,
   öffnet die Einstellungen über der Seite mit aufgeklappter Stimmenliste, `openSettings("voice")`; `syncGuidedVoice()`
   aktualisiert Name und Dauern) und den Ablauf.

@@ -23,6 +23,7 @@ zeigt die Auswahl dann als kleine Leiste; das × führt zurück zum stillen Time
   geladen (etwa 2 MB) und ist danach offline verfügbar.
 
 ## Verlauf
+- Zu finden in den Einstellungen
 - Liste aller Sitzungen nach Monaten: Datum, Uhrzeit, Dauer, „vollständig“ oder „vorzeitig beendet“
 - Minuten dieser Woche, Gesamtzeit, Anzahl der Sitzungen
 - Optionale Notiz pro Sitzung; einzelne Einträge oder der ganze Verlauf lassen sich löschen
