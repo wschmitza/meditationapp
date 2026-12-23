@@ -123,6 +123,7 @@
   dunkel `#0F172A` / Karte `#192134` / Text `#F1F5F9` / sekundär `#94A3B8` / Lavendel `#A78BFA`
   (Text `#C4B5FD`) / Salbei `#34D399`.
 - Schalter (Hintergrundmusik, Dunkles Design) eingeschaltet purpur (`--switch-on`), KEIN Grün (23.12.2026 auf Wunsch).
+- Fokusrahmen (violette Umrandung) nur bei Tastaturbedienung (`html.keys`), nie nach Fingertipp (Dezember 2026 auf Wunsch).
 - Display-Schrift SF Pro Rounded (`ui-rounded`, 18.12.2026 auf Wunsch statt New York), Systemschrift (SF Pro) sonst.
   Alle Textkontraste ≥ 4,5:1.
 
