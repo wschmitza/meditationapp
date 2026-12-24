@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Stille – Meditation</title>
 <meta name="description" content="Ruhiger Meditations-Timer mit Klangschale und Meeresrauschen – auch mit geführten Meditationen.">
-<meta name="theme-color" content="#FAF5FF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#AB4A91" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F172A" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -30,49 +30,77 @@
 :root {
   color-scheme: light dark;
 
-  --bg: #FAF5FF;                 /* Pro Max: Background */
-  --bg-cell: #FFFFFF;            /* Pro Max: Card */
-  --label: #0F172A;              /* Pro Max: Foreground */
-  --label-2: #475569;            /* Pro Max: Muted Foreground */
-  --separator: rgba(15, 23, 42, 0.12);
-  --fill-2: rgba(124, 58, 237, 0.10);
-  --accent: #7C3AED;             /* Pro Max: Primary (Lavendel) */
-  --accent-text: #6D28D9;        /* Lavendel als Text, ≥ 4,5:1 */
-  --sage: #059669;               /* Pro Max: Accent (Salbei) – nur Flächen/Ringe */
-  --sage-text: #047857;          /* Salbei als Text, ≥ 4,5:1 */
-  --track: rgba(124, 58, 237, 0.14);
-  --switch-on: linear-gradient(100deg, #6D28D9, #8B5CF6); /* eingeschalteter Schalter: Purpur, kein Grün */
-  --danger-text: #B91C1C;
+  /* Hell: abgestimmt auf das App-Icon (Purpur + Gold). Verlauf: sattes, warmes Purpur (links oben) über Champagner
+     nach Salbeigrün (rechts unten). Kein Flieder/Lavendel (Nutzerwunsch) – auch nicht in Zwischentönen und Flächen. */
+  --bg: #AB4A91;                 /* oberer Rand = Statusleiste, geht in --ground über */
+  --ground: linear-gradient(157deg, #A5408A 10%, #BC6484 27%, #DBAC98 44%, #EAD5B4 56%, #C9D0AE 74%, #A1B896 100%);
+  --sheet-ground: linear-gradient(165deg, #F8EBDC, #EFE2C9 45%, #C3D1B6);
+  --bg-cell: #FFFBF5;
+  --label: #2A0F30;
+  --label-2: #552F4C;
+  --separator: rgba(84, 44, 40, 0.22);
+  --fill-2: rgba(255, 250, 238, 0.52);
+  --accent: #7A2272;             /* Purpur des Icons */
+  --accent-text: #6B1C64;        /* Purpur als Text, ≥ 4,5:1 */
+  --on-accent: #FFF1C4;
+  --sage: #3F7D57;               /* Salbei – nur Flächen/Ringe */
+  --sage-text: #1B4D33;          /* Salbei als Text, ≥ 4,5:1 */
+  --track: rgba(122, 78, 30, 0.24);
+  --switch-on: linear-gradient(100deg, #6B1C64, #A03A8A); /* eingeschalteter Schalter: Purpur, kein Grün */
+  --danger-text: #A3152A;
 
-  --aurora-1: rgba(124, 58, 237, 0.16);
-  --aurora-2: rgba(5, 150, 105, 0.12);
-  --aurora-3: rgba(139, 92, 246, 0.10);
+  /* Kopfzeilen liegen auf dem Purpur (--bg), daher heller Text; Goldlinie als Abschluss */
+  --head: #FFF8EC;
+  --head-act: #FFEBB8;
+  --head-grab: rgba(255, 241, 196, 0.6);
+  --head-band: linear-gradient(to bottom, #AB4A91, #8F367D calc(100% - 1.5px), #E8B84A calc(100% - 1.5px)) fill 0 / 0 / 0 100vmax;
 
-  --bowl-hi: #FFFFFF;
-  --bowl-lo: #F1E9FC;
-  --bowl-shadow: 14px 16px 36px rgba(91, 33, 182, 0.16), -12px -12px 30px rgba(255, 255, 255, 0.95);
-  --bowl-edge: rgba(124, 58, 237, 0.18);
+  /* Zeitring: dunkle Purpur-Rille mit Goldkante, darin läuft Gold */
+  --groove: linear-gradient(145deg, #3B0F40, #561A55);
+  --groove-depth: inset 0 0 0 1px rgba(240, 199, 94, 0.9), inset 1px 2px 4px rgba(20, 2, 24, 0.6);
+  --bar: #F6CB5C;
+  --bar-end: #A9E0B4;
+  --ripple: #FFE9A8;
+  --ripple-end: #EAFBE9;
+  --ripple-o: 0.95;
+  --halo: rgba(246, 210, 120, 0.7);         /* goldener Schein beim Gong */
 
-  --glass-bg: rgba(255, 255, 255, 0.6);
-  --glass-border: rgba(255, 255, 255, 0.7);
+  /* Text auf dem purpurnen Wasser */
+  --water: #FFF8EC;
+  --water-2: #FBE6E4;
+  --water-phase: #FFE3A0;
+  --water-end: #E2F8E2;
+
+  --aurora-1: rgba(118, 32, 108, 0.50);
+  --aurora-2: rgba(124, 150, 112, 0.36);
+  --aurora-3: rgba(255, 214, 150, 0.22);
+
+  --bowl-hi: #8E2F80;
+  --bowl-lo: #561452;
+  --bowl-shadow: 14px 16px 36px rgba(60, 12, 50, 0.34);
+  --bowl-edge: rgba(240, 199, 94, 0.75);
+
+  --glass-bg: rgba(255, 251, 243, 0.78);
+  --glass-border: rgba(232, 184, 74, 0.8);
 
   /* Tiefe: EIN Licht von oben links. Erhaben = Glanzkante oben + Schatten nach unten rechts, vertieft = umgekehrt */
-  --cast: rgba(91, 33, 182, 0.24);          /* Schatten der Schale */
-  --contact: rgba(76, 29, 149, 0.30);
-  --raised: inset 1px 1.5px 1px rgba(255, 255, 255, 0.95), inset -1px -2px 3px rgba(91, 33, 182, 0.10),
-            1px 2px 3px rgba(76, 29, 149, 0.12), 4px 8px 16px rgba(76, 29, 149, 0.13);
-  --sunken: inset 1px 1.5px 3px rgba(76, 29, 149, 0.22), inset -1px -1px 1px rgba(255, 255, 255, 0.9);
-  --card-depth: inset 0 1px 0 #FFFFFF, 0 1px 2px rgba(76, 29, 149, 0.06), 2px 8px 20px rgba(76, 29, 149, 0.07);
-  --pebble: linear-gradient(145deg, #FFFFFF, #E6DAFB);
+  --cast: rgba(56, 10, 46, 0.24);           /* Schatten der Schale */
+  --contact: rgba(46, 8, 42, 0.50);
+  --raised: inset 1px 1.5px 1px rgba(255, 255, 255, 0.95), inset -1px -2px 3px rgba(140, 90, 20, 0.16),
+            0 0 0 1px rgba(200, 146, 44, 0.85),
+            1px 2px 3px rgba(70, 24, 44, 0.20), 4px 8px 16px rgba(70, 24, 44, 0.22);
+  --sunken: inset 1px 1.5px 3px rgba(70, 24, 44, 0.42), inset -1px -1px 1px rgba(255, 255, 255, 0.5);
+  --card-depth: inset 0 1px 0 #FFFFFF, 0 1px 2px rgba(84, 44, 40, 0.12), 2px 8px 20px rgba(84, 44, 40, 0.13);
+  --pebble: linear-gradient(145deg, #FFFDF8, #F3DDB2);
   --vol-hi: rgba(255, 255, 255, 0.95);
-  --pearl: radial-gradient(circle at 34% 28%, #FFFFFF 0 22%, #F3ECFF 55%, #D9C9F7 100%);
+  --pearl: radial-gradient(circle at 34% 28%, #FFFFFF 0 22%, #FFF6E2 55%, #E9CFA0 100%);
 
   /* Motive der geführten Meditationen (nur Dekor) */
-  --art-atem-1: #F3EAFE; --art-atem-2: #E9E0FA; --art-atem-glow: rgba(255, 255, 255, 0.85); --art-atem-ink: #6D28D9;
-  --art-body-1: #E8F5EE; --art-body-2: #DCEFE6; --art-body-glow: rgba(255, 255, 255, 0.8);  --art-body-ink: #047857; --art-body-scan: #F0B429;
-  --art-sleep-1: #E9EBFB; --art-sleep-2: #DDE1F6; --art-sleep-glow: rgba(255, 255, 255, 0.8); --art-sleep-ink: #4338CA;
-  --art-metta-1: #FCEAF3; --art-metta-2: #F6E3F0; --art-metta-glow: rgba(255, 255, 255, 0.85); --art-metta-ink: #BE185D;
-  --art-pause-1: #FDF3DC; --art-pause-2: #F7EBD6; --art-pause-glow: rgba(255, 255, 255, 0.85); --art-pause-ink: #B45309;
+  --art-atem-1: #FAE7DC; --art-atem-2: #EFCBC8; --art-atem-glow: rgba(255, 255, 255, 0.85); --art-atem-ink: #76206C;
+  --art-body-1: #DDEBDC; --art-body-2: #C6DCC8; --art-body-glow: rgba(255, 255, 255, 0.8);  --art-body-ink: #047857; --art-body-scan: #F0B429;
+  --art-sleep-1: #DCE6EC; --art-sleep-2: #BFD0DC; --art-sleep-glow: rgba(255, 255, 255, 0.8); --art-sleep-ink: #2C4A80;
+  --art-metta-1: #FBE0E2; --art-metta-2: #F2C6D0; --art-metta-glow: rgba(255, 255, 255, 0.85); --art-metta-ink: #BE185D;
+  --art-pause-1: #FAEBC6; --art-pause-2: #F0D9A6; --art-pause-glow: rgba(255, 255, 255, 0.85); --art-pause-ink: #96500A;
 
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-display: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -102,6 +130,12 @@
     --sage: #34D399;
     --sage-text: #6EE7B7;
     --track: rgba(167, 139, 250, 0.16);
+    --ground: none; --sheet-ground: none; --on-accent: var(--bg);
+    --head: var(--label); --head-act: var(--accent-text); --head-grab: var(--separator); --head-band: none;
+    --water: var(--label); --water-2: var(--label-2); --water-phase: var(--accent-text); --water-end: var(--sage-text);
+    --groove: var(--track); --groove-depth: var(--sunken);
+    --bar: var(--accent); --bar-end: var(--sage);
+    --ripple: var(--accent); --ripple-end: var(--sage); --ripple-o: 0.55; --halo: var(--fill-2);
     --switch-on: linear-gradient(100deg, #7C3AED, #9B75F8);
     --danger-text: #FCA5A5;
 
@@ -126,6 +160,7 @@
     --pebble: linear-gradient(145deg, #37406A, #1E2543);
     --vol-hi: rgba(255, 255, 255, 0.42);
     --motif-cast: #000000;
+    --pearl: radial-gradient(circle at 34% 28%, #FFFFFF 0 22%, #F3ECFF 55%, #D9C9F7 100%);
 
     --art-atem-1: #231C3F; --art-atem-2: #1B2240; --art-atem-glow: rgba(196, 181, 253, 0.16); --art-atem-ink: #C4B5FD;
     --art-body-1: #13302B; --art-body-2: #16273A; --art-body-glow: rgba(110, 231, 183, 0.12); --art-body-ink: #6EE7B7; --art-body-scan: #FDE68A;
@@ -146,6 +181,12 @@
     --sage: #34D399;
     --sage-text: #6EE7B7;
     --track: rgba(167, 139, 250, 0.16);
+    --ground: none; --sheet-ground: none; --on-accent: var(--bg);
+    --head: var(--label); --head-act: var(--accent-text); --head-grab: var(--separator); --head-band: none;
+    --water: var(--label); --water-2: var(--label-2); --water-phase: var(--accent-text); --water-end: var(--sage-text);
+    --groove: var(--track); --groove-depth: var(--sunken);
+    --bar: var(--accent); --bar-end: var(--sage);
+    --ripple: var(--accent); --ripple-end: var(--sage); --ripple-o: 0.55; --halo: var(--fill-2);
     --switch-on: linear-gradient(100deg, #7C3AED, #9B75F8);
     --danger-text: #FCA5A5;
 
@@ -170,6 +211,7 @@
     --pebble: linear-gradient(145deg, #37406A, #1E2543);
     --vol-hi: rgba(255, 255, 255, 0.42);
     --motif-cast: #000000;
+    --pearl: radial-gradient(circle at 34% 28%, #FFFFFF 0 22%, #F3ECFF 55%, #D9C9F7 100%);
 
     --art-atem-1: #231C3F; --art-atem-2: #1B2240; --art-atem-glow: rgba(196, 181, 253, 0.16); --art-atem-ink: #C4B5FD;
     --art-body-1: #13302B; --art-body-2: #16273A; --art-body-glow: rgba(110, 231, 183, 0.12); --art-body-ink: #6EE7B7; --art-body-scan: #FDE68A;
@@ -181,7 +223,7 @@
 :root[data-theme="dark"] { color-scheme: dark; }
 
 @media (prefers-contrast: more) {
-  :root { --label-2: #334155; --bowl-edge: rgba(124, 58, 237, 0.6); --separator: rgba(15, 23, 42, 0.4); }
+  :root { --label-2: #3A1840; --bowl-edge: rgba(122, 34, 114, 0.8); --separator: rgba(42, 15, 48, 0.5); }
   :root[data-theme="dark"] { --label-2: #CBD5E1; --bowl-edge: rgba(196, 181, 253, 0.7); --separator: rgba(255, 255, 255, 0.4); }
 }
 @media (prefers-contrast: more) and (prefers-color-scheme: dark) {
@@ -206,7 +248,8 @@ body {
     linear-gradient(to bottom, var(--bg), transparent 240px),
     radial-gradient(60% 45% at 15% 20%, var(--aurora-1), transparent 70%),
     radial-gradient(55% 45% at 90% 95%, var(--aurora-2), transparent 70%),
-    radial-gradient(50% 40% at 85% 25%, var(--aurora-3), transparent 70%);
+    radial-gradient(50% 40% at 85% 25%, var(--aurora-3), transparent 70%),
+    var(--ground);
   background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
@@ -247,6 +290,7 @@ svg.icon { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-w
   font-size: var(--text-title-2);
   font-weight: 500;
   letter-spacing: 0.01em;
+  color: var(--head);
 }
 .icon-btn {
   display: inline-grid; place-items: center;
@@ -289,12 +333,12 @@ main {
 .progress { overflow: visible; }
 .progress circle { fill: none; stroke-width: 3; }
 .progress .track { stroke: var(--track); }
-.progress .bar { stroke: var(--accent); stroke-linecap: round; transition: stroke 1s ease; }
-.progress .bar.ending { stroke: var(--sage); }
+.progress .bar { stroke: var(--bar); stroke-linecap: round; transition: stroke 1s ease; }
+.progress .bar.ending { stroke: var(--bar-end); }
 /* Rille, in der die Perle als Zeiger läuft */
 .groove {
   position: absolute; inset: -14px; border-radius: 50%; pointer-events: none;
-  background: var(--track); box-shadow: var(--sunken);
+  background: var(--groove); box-shadow: var(--groove-depth);
   -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 10px), #000 calc(100% - 9.5px));
   mask: radial-gradient(closest-side, transparent calc(100% - 10px), #000 calc(100% - 9.5px));
 }
@@ -341,12 +385,13 @@ main {
 .bowl-phase {
   font-size: var(--text-subhead);
   font-weight: 600;
-  color: var(--accent-text);
+  color: var(--water-phase);
   letter-spacing: 0.02em;
   min-height: 1.3em;
 }
-.bowl-phase.ending { color: var(--sage-text); }
+.bowl-phase.ending { color: var(--water-end); }
 .bowl-main {
+  color: var(--water);
   font-family: var(--font-display);
   font-size: clamp(2.6rem, 13vw, 3.6rem);
   font-weight: 500;
@@ -357,7 +402,7 @@ main {
 .bowl-main.word { font-size: clamp(2rem, 10vw, 2.6rem); }
 .bowl-sub {
   font-size: var(--text-footnote);
-  color: var(--label-2);
+  color: var(--water-2);
   min-height: 1.3em;
 }
 
@@ -365,20 +410,20 @@ main {
 .ripple {
   position: absolute; inset: 0;
   border-radius: 50%;
-  border: 1.5px solid var(--accent);
+  border: 1.5px solid var(--ripple);
   pointer-events: none;
   opacity: 0;
   animation: ripple 5.5s var(--ease) forwards;
 }
-.ripple.sage { border-color: var(--sage); }
+.ripple.sage { border-color: var(--ripple-end); }
 @keyframes ripple {
-  0%   { transform: scale(1);   opacity: 0.55; }
+  0%   { transform: scale(1);   opacity: var(--ripple-o); }
   100% { transform: scale(1.55); opacity: 0; }
 }
 .bowl.glow { animation: glow 4s ease-out; }
 @keyframes glow {
-  0% { box-shadow: var(--bowl-shadow), inset 0 0 0 1px var(--bowl-edge), 0 0 0 0 var(--fill-2); }
-  20% { box-shadow: var(--bowl-shadow), inset 0 0 0 1px var(--bowl-edge), 0 0 0 18px var(--fill-2); }
+  0% { box-shadow: var(--bowl-shadow), inset 0 0 0 1px var(--bowl-edge), 0 0 0 0 var(--halo); }
+  20% { box-shadow: var(--bowl-shadow), inset 0 0 0 1px var(--bowl-edge), 0 0 0 18px var(--halo); }
   100% { box-shadow: var(--bowl-shadow), inset 0 0 0 1px var(--bowl-edge), 0 0 0 0 transparent; }
 }
 
@@ -481,7 +526,7 @@ dialog.sheet {
   padding: 0;
   border: 0;
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  background: var(--bg);
+  background: var(--sheet-ground) var(--bg);
   color: var(--label);
   overflow: hidden;
   box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.18);
@@ -530,7 +575,7 @@ body:has(dialog.sheet[open]:not(.page):not(.closing)) .app { transform: scale(0.
   display: inline-flex; align-items: center; gap: 0;
   min-height: 44px; padding: 0 8px 0 0; margin-left: -6px;
   border: 0; background: none;
-  color: var(--accent-text);
+  color: var(--head-act);
   font: inherit; font-size: 1.0625rem;
   cursor: pointer;
 }
@@ -543,18 +588,19 @@ body:has(dialog.sheet[open]:not(.page):not(.closing)) .app { transform: scale(0.
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   touch-action: none;
+  border-image: var(--head-band); /* Band über die volle Breite, auch wenn der Kopf schmaler ist */
 }
 .grabber {
   position: absolute; top: 6px; left: 50%; transform: translateX(-50%);
   width: 36px; height: 5px; border-radius: 999px;
-  background: var(--separator);
+  background: var(--head-grab);
 }
-.sheet-title { grid-column: 2; margin: 12px 0 6px; font-size: var(--text-headline); font-weight: 600; }
+.sheet-title { color: var(--head); grid-column: 2; margin: 12px 0 6px; font-size: var(--text-headline); font-weight: 600; }
 .done-btn {
   grid-column: 3; justify-self: end;
   min-height: 44px; min-width: 44px; padding: 0 8px;
   border: 0; background: none;
-  color: var(--accent-text);
+  color: var(--head-act);
   font-weight: 600;
   cursor: pointer;
 }
@@ -759,7 +805,7 @@ input[type="range"]::-moz-range-thumb {
 .meteor { position: absolute; left: 24%; top: 13%; width: 64px; height: 1.5px; border-radius: 2px; opacity: 0; background: linear-gradient(to left, currentColor, transparent); }
 .med-check {
   position: absolute; top: 12px; left: 12px; width: 28px; height: 28px; border-radius: 50%;
-  display: grid; place-items: center; background: var(--accent); color: var(--bg);
+  display: grid; place-items: center; background: var(--accent); color: var(--on-accent);
   opacity: 0; transform: scale(0.6); transition: opacity 0.2s ease, transform 0.25s var(--ease);
 }
 .med-check svg.icon { width: 18px; height: 18px; stroke-width: 2.4; }
@@ -2154,7 +2200,7 @@ float noise(vec2 p) {
 }
 // Neigung der Wasseroberfläche
 vec2 waves(vec2 q) {
-  float a = 0.010 + 0.050 * uSwell, t = uT * (0.55 + 0.25 * uSwell);
+  float a = mix(0.022, 0.010, uDark) + 0.050 * uSwell, t = uT * (0.55 + 0.25 * uSwell);
   vec2 g = a * vec2(0.8, 0.6) * cos(dot(q, vec2(4.0, 3.0)) + t)
          + a * vec2(-0.5, 0.87) * cos(dot(q, vec2(-3.1, 5.4)) + t * 1.27 + 1.7)
          + a * 0.7 * vec2(0.97, -0.26) * cos(dot(q, vec2(7.7, -2.1)) - t * 1.61 + 4.0);
@@ -2177,9 +2223,9 @@ void main() {
   float r = length(p), px = 2.0 / uRes.x;
   vec3 L = normalize(vec3(uLight * 0.95, 0.80));
   vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
-  vec3 glaze = mix(vec3(0.925, 0.890, 0.985), vec3(0.205, 0.225, 0.400), uDark);
-  vec3 shine = mix(vec3(1.0, 0.985, 0.95), vec3(0.86, 0.80, 1.0), uDark);
-  vec3 gold  = mix(vec3(0.93, 0.76, 0.44), vec3(0.95, 0.78, 0.47), uDark);
+  vec3 glaze = mix(vec3(0.585, 0.195, 0.440), vec3(0.205, 0.225, 0.400), uDark);
+  vec3 shine = mix(vec3(1.0, 0.900, 0.740), vec3(0.86, 0.80, 1.0), uDark);
+  vec3 gold  = mix(vec3(1.00, 0.80, 0.38), vec3(0.95, 0.78, 0.47), uDark);
 
   // Wandtiefe s: 0 = Lippe, 1 = Wasserlinie; die Mitte verschiebt sich mit der Blickneigung (Parallaxe)
   float s = 0.0;
@@ -2187,16 +2233,16 @@ void main() {
   vec2 q = p - uTilt * s;
   float rq = length(q); vec2 dir = q / max(rq, 1e-4);
 
-  vec3 dusk = mix(vec3(0.835, 0.780, 0.950), vec3(0.45, 0.45, 0.62), uDark); // Farbe des Schattens
+  vec3 dusk = mix(vec3(0.420, 0.300, 0.420), vec3(0.45, 0.45, 0.62), uDark); // Farbe des Schattens
 
   // Lippe: runder Wulst mit feinem Goldrand
   float t = clamp((r - 0.9375) / 0.0625, -1.0, 1.0);
   vec3 nl = vec3(normalize(p + 1e-5) * t * 0.95, sqrt(1.0 - 0.9 * t * t));
   float dl = max(dot(nl, L), 0.0);
-  vec3 lip = mix(glaze * mix(dusk, vec3(1.07), smoothstep(0.1, 0.95, dl)), glaze * (0.35 + 1.05 * dl), uDark);
-  float crest = exp(-pow((r - 0.913) / 0.0085, 2.0));
-  lip = mix(lip, gold * (0.62 + mix(0.42, 0.62, uDark) * dl), crest * mix(0.60, 0.62, uDark));
-  lip += shine * pow(max(dot(nl, H), 0.0), 46.0) * mix(0.10, 0.42, uDark);
+  vec3 lip = mix(glaze * mix(dusk, vec3(1.24), smoothstep(0.1, 0.95, dl)), glaze * (0.35 + 1.05 * dl), uDark);
+  float crest = exp(-pow((r - 0.913) / mix(0.0130, 0.0085, uDark), 2.0));
+  lip = mix(lip, gold * (0.62 + mix(0.50, 0.62, uDark) * dl), crest * mix(0.95, 0.62, uDark));
+  lip += shine * pow(max(dot(nl, H), 0.0), 46.0) * mix(0.45, 0.42, uDark);
 
   // Innenwand, leicht gehämmert
   float ang = atan(q.y, q.x);
@@ -2207,26 +2253,30 @@ void main() {
   float open = length(q + uLight * 0.20 * s);
   float lit = 1.0 - smoothstep(LIP - 0.07, LIP + 0.09, open);
   vec3 wall = mix(glaze * mix(dusk * 0.95, vec3(1.05), dw * lit), glaze * (0.28 + 1.10 * dw * lit), uDark);
-  wall += shine * pow(max(dot(nw, H), 0.0), 18.0) * mix(0.05, 0.16, uDark) * lit;
+  wall += shine * pow(max(dot(nw, H), 0.0), 18.0) * mix(0.14, 0.16, uDark) * lit;
 
   // Wasser
   vec2 g = waves(q);
   vec3 n = normalize(vec3(-g, 1.0));
   vec2 b = q - g * 0.55;                                     // gebrochener Blick auf den Grund
   float rb = length(b) / WATER;
-  vec3 deep = mix(vec3(0.905, 0.868, 0.985), vec3(0.070, 0.090, 0.190), uDark);
-  vec3 shal = mix(vec3(0.985, 0.972, 1.0), vec3(0.130, 0.155, 0.300), uDark);
-  vec3 sage = mix(vec3(0.880, 0.975, 0.945), vec3(0.060, 0.180, 0.200), uDark);
+  vec3 deep = mix(vec3(0.360, 0.095, 0.325), vec3(0.070, 0.090, 0.190), uDark);
+  vec3 shal = mix(vec3(0.530, 0.170, 0.465), vec3(0.130, 0.155, 0.300), uDark);
+  vec3 sage = mix(vec3(0.300, 0.480, 0.325), vec3(0.060, 0.180, 0.200), uDark);
   float toL = dot(b, uLight) / WATER;
   vec3 water = mix(shal, deep, clamp(0.50 + 0.42 * toL + 0.25 * rb * rb, 0.0, 1.0));
-  water = mix(water, sage, 0.45 * uSwell);
-  water *= 1.0 - mix(0.012, 0.05, uDark) * exp(-pow((rb - 0.66) / 0.06, 2.0));  // Bodenkante unter Wasser
-  water *= mix(mix(dusk * 1.08, vec3(0.55), uDark), vec3(1.0), lit);
-  water += dot(-g, uLight) * mix(vec3(0.26, 0.26, 0.20) * (1.0 - 0.45 * uSwell), vec3(0.62, 0.60, 0.95), uDark);
+  water = mix(water, sage, mix(0.85, 0.45, uDark) * uSwell);
+  water *= 1.0 - 0.05 * exp(-pow((rb - 0.66) / 0.06, 2.0));  // Bodenkante unter Wasser
+  water *= mix(mix(vec3(0.66, 0.60, 0.68), vec3(0.55), uDark), vec3(1.0), lit);
+  water += dot(-g, uLight) * mix(vec3(1.45, 0.92, 0.88) * (1.0 - 0.60 * uSwell), vec3(0.62, 0.60, 0.95), uDark);
   vec2 refl = 0.35 * q + 2.0 * n.xy;                         // Spiegelung eines weichen Fensters
   vec2 e = refl - uLight * 0.205;
   e = vec2(dot(e, uLight), dot(e, vec2(-uLight.y, uLight.x)));
-  water += shine * exp(-dot(e * vec2(20.0, 8.0), e * vec2(20.0, 8.0))) * mix(0.10, 0.20, uDark);
+  water += shine * exp(-dot(e * vec2(20.0, 8.0), e * vec2(20.0, 8.0))) * mix(0.22, 0.20, uDark);
+  // Hell: Glanzlichter hinter der Schrift weich begrenzen (Kontrast ≥ 4,5:1); am Rand dürfen sie leuchten
+  float y = dot(water, vec3(0.30, 0.59, 0.11)), over = max(y - 0.25, 0.0);
+  float zone = (1.0 - uDark) * (1.0 - smoothstep(0.42, 0.62, abs(p.y))) * (1.0 - smoothstep(0.60, 0.76, abs(p.x)));
+  water *= mix(1.0, (min(y, 0.25) + 0.16 * (1.0 - exp(-over / 0.16))) / max(y, 1e-3), zone);
   float edge = (WATER - rq);
   water += shine * exp(-pow((edge - 0.008) / 0.006, 2.0)) * (0.08 + 0.26 * max(-dot(dir, uLight), 0.0));
   wall *= 1.0 - 0.22 * smoothstep(0.80, 1.0, s);
@@ -2472,7 +2522,7 @@ bindSlider("volOcean", "oceanVol", (v) => Sound.previewOcean(v));
 const darkMQ = matchMedia("(prefers-color-scheme: dark)");
 // iOS-Statusleiste: Farbe des Hintergrunds, bei abgedunkeltem Bildschirm schwarz
 function statusColor(black) {
-  const c = black ? "#000000" : settings.theme === "dark" ? "#0F172A" : "#FAF5FF";
+  const c = black ? "#000000" : settings.theme === "dark" ? "#0F172A" : "#AB4A91";
   document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute("content", c));
 }
 function applyTheme() {
