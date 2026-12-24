@@ -142,7 +142,8 @@
 - 3D-Gestaltung (22.12.2026 auf Wunsch, „dezent“): EIN Licht von oben links für die ganze App. Tokens `--raised` (erhaben),
   `--sunken` (vertieft), `--card-depth`, `--pebble`, `--pearl`; neue Bedienelemente damit bauen, keine eigenen Schatten.
   Hauptknopf = Klangschale mit Wasser, WebGL-Shader im Modul `Schale` (index.html, keine Bibliothek): Gong → Wellen vom Rand,
-  Fingertipp → Wellen am Finger, Sitzung → Licht und Schatten (`.shade`) wandern von links nach rechts (`Schale.time`),
+  Fingertipp → Wellen am Finger; seit 24.12.2026 auf Wunsch physikalisch: Modul `Becken` löst die Wellengleichung (128er-Gitter, 60 Schritte/s,
+  nur solange das Wasser bewegt ist), die Innenwand wirft die Wellen zurück, die Wasserlinie glitzert beim Auftreffen; Sitzung → Licht und Schatten (`.shade`) wandern von links nach rechts (`Schale.time`),
   Ausklang → Wasser wogt und wird salbeigrün. Fortschritt = Perle (`#bead`) in der Rille (`.groove`).
   Akku: max. 30 Bilder/s, Pause bei Sheet/Hintergrund/Schleier; „Bewegung reduzieren“ = Standbild; ohne WebGL alte CSS-Schale.
   Geführt-Karten: Motiv + Schatten als zwei Ebenen, `parallax()` beim Scrollen. Farben im Shader so gewählt, dass der Text
