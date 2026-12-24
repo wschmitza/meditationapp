@@ -124,14 +124,17 @@
 - App-Icon (21.12.2026 auf Wunsch): goldene Klangschale (Metallverlauf + Glanzlicht) auf Purpur (`#76206C` → `#1E0826`),
   ohne grünen Strich. Quelle `icons/icon.svg`; PNGs (PWA + `macos/…/AppIcon.appiconset`, dort abgerundet mit Schatten) daraus gerendert.
 - UX nach Apple HIG (Skill: github.com/dickwu/apple-design-skill).
-- Farben nach „UI/UX Pro Max“ (github.com/nextlevelbuilder/ui-ux-pro-max-skill):
-  hell `#FAF5FF` / Karte `#FFFFFF` / Text `#0F172A` / sekundär `#475569` / Lavendel `#7C3AED`
-  (Text `#6D28D9`) / Salbei `#059669` (Text `#047857`);
-  dunkel `#0F172A` / Karte `#192134` / Text `#F1F5F9` / sekundär `#94A3B8` / Lavendel `#A78BFA`
-  (Text `#C4B5FD`) / Salbei `#34D399`.
+- Farben dunkel nach „UI/UX Pro Max“ (github.com/nextlevelbuilder/ui-ux-pro-max-skill), vom Nutzer ausdrücklich gelobt → NICHT verändern:
+  `#0F172A` / Karte `#192134` / Text `#F1F5F9` / sekundär `#94A3B8` / Lavendel `#A78BFA` (Text `#C4B5FD`) / Salbei `#34D399`.
+- Farben hell (24.12.2026 auf Wunsch, passend zum App-Icon): Verlauf `--ground` von sattem, warmem Purpur (`--bg` `#AB4A91`, links oben)
+  über Champagner nach Salbeigrün (`#A1B896`, rechts unten); purpurnes Wasser mit hellem Text (`--water*`), dunkle Ringrille mit
+  goldenem Fortschritt (`--groove`, `--bar`), Gold nur als Akzent (Kanten, Perle, Gong-Schein). KEIN Flieder/Lavendel, auch nicht in
+  Zwischentönen. Fenster: Kopfzeile = Purpurband mit Goldlinie (`--head*`), Grund `--sheet-ground` elfenbein, Karten `#FFFBF5`,
+  Text `#2A0F30` / sekundär `#552F4C` / Purpur `#7A2272` (Text `#6B1C64`).
+  Text auf dem Purpur oben (`--head`) hell, unterhalb der Schale dunkel. Neue helle Tokens immer auch in BEIDEN dunklen Blöcken setzen.
 - Schalter (Hintergrundmusik, Dunkles Design) eingeschaltet purpur (`--switch-on`), KEIN Grün (23.12.2026 auf Wunsch).
 - Fokusrahmen (violette Umrandung) nur bei Tastaturbedienung (`html.keys`), nie nach Fingertipp (Dezember 2026 auf Wunsch).
-- Statusleiste: iOS füllt sie mit `theme-color` (= `--bg`); der Hintergrund-Schimmer von `body` muss deshalb am oberen Rand genau
+- Statusleiste: iOS füllt sie mit `theme-color` (= `--bg`, Wert auch in `statusColor()`); der Hintergrund-Schimmer von `body` muss deshalb am oberen Rand genau
   `--bg` sein (zwei Verläufe), sonst harte Kante. Nicht auf `black-translucent` umstellen (weiße Uhr im hellen Design, Neuinstallation nötig).
 - Display-Schrift SF Pro Rounded (`ui-rounded`, 18.12.2026 auf Wunsch statt New York), Systemschrift (SF Pro) sonst.
   Alle Textkontraste ≥ 4,5:1.
