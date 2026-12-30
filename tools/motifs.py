@@ -429,7 +429,81 @@ def vitruvian():
     return "".join(out)
 
 
-ALL = {"atem": dandelion, "koerper": body, "schlaf": lavender, "metta": lotus, "pause": cairn, "dank": sun, "chakra": vitruvian}
+def mountain():
+    """Berg mit Schneekante, dahinter zwei Hügelketten; eine Wolke (bringt in der Szene Regen) – für „Fest wie ein Berg“."""
+    gy = 88
+    out = [f'<g class="m-line" stroke-width="0.9" stroke-opacity="0.55">'
+           f'<path d="M96 {gy}L120 64L128 69"/><path d="M212 63L220 56L230 62L248 {gy}"/></g>',
+           f'<path class="m-fill" d="M112 {gy}L139 57L147 61L158 43L163 45L170 26L178 38L183 36L192 49L198 46L228 {gy}Z"/>',
+           '<path class="m-line" d="M160 42L164 44L168 38L172 43L176 37L180 40" stroke-width="0.9" stroke-opacity="0.8" stroke-linejoin="round"/>',
+           f'<path class="m-line" d="M92 {gy}C130 {gy - 1.5} 210 {gy + 1.5} 250 {gy}" stroke-width="0.9" stroke-opacity="0.7"/>']
+    # Wolke (Fläche in Kartenfarbe, verdeckt den Berg) mit Regenstrichen, die erst in der Szene erscheinen
+    cx, cy = 212, 24
+    rain = "".join(f'<path class="rain" d="M{cx + dx} {cy + 7}l-2 7" opacity="0"/>' for dx in (-12, -6, 0, 6, 12))
+    out.append(f'<g class="cloud" data-c="{cx},{cy}"><g class="m-line" stroke-width="0.8" stroke-opacity="0.7">{rain}</g>'
+               f'<path class="m-cloud" d="M{cx - 16} {cy + 6}C{cx - 22} {cy + 6} {cx - 21} {cy - 3} {cx - 14} {cy - 2}'
+               f'C{cx - 13} {cy - 9} {cx - 3} {cy - 11} {cx} {cy - 5}C{cx + 4} {cy - 11} {cx + 15} {cy - 9} {cx + 14} {cy - 1}'
+               f'C{cx + 21} {cy - 1} {cx + 21} {cy + 6} {cx + 15} {cy + 6}Z" stroke-width="0.9"/></g>')
+    for x, y, rr in [(cx - 76, 20, 1.0), (cx - 98, 46, 0.8), (cx + 26, 46, 0.8)]:
+        out.append(f'<circle class="m-dot mote" cx="{x}" cy="{y}" r="{rr}" opacity="0.6"/>')
+    return "".join(out)
+
+
+def sea():
+    """Abendmeer: tiefe Sonne mit Lichtweg, Wellen, Düne mit Strandhafer, eine Möwe – für „Loslassen am Meer“."""
+    hy, cx, r = 56, 194, 13
+    out = [f'<ellipse class="aura" cx="{cx}" cy="{hy}" rx="62" ry="34" fill="url(#g-aura)" opacity="0"/>',
+           f'<clipPath id="c-meer"><rect x="80" y="0" width="180" height="{hy}"/></clipPath>',
+           f'<g class="sun" clip-path="url(#c-meer)"><circle class="m-fill" cx="{cx}" cy="{hy}" r="{r}"/></g>',
+           f'<path class="m-line" d="M100 {hy}L250 {hy}" stroke-width="0.9" stroke-opacity="0.75"/>']
+    # Lichtweg auf dem Wasser
+    glints = "".join(f'<path class="glint" d="M{f(cx - w)} {y}L{f(cx + w)} {y}" opacity="{op}"/>'
+                     for y, w, op in [(60, 9, 0.8), (64, 6, 0.7), (68, 10, 0.6), (72, 5, 0.5), (76, 8, 0.4)])
+    out.append(f'<g class="m-line" stroke-width="1" stroke-linecap="round">{glints}</g>')
+    # Wellen: Sinuszüge, in der Szene seitlich bewegt
+    for i, (y, x0, x1, a) in enumerate([(66, 150, 180, 1.4), (78, 158, 248, 1.8), (90, 170, 250, 2.2)]):
+        pts, n = [], 24
+        for k in range(n + 1):
+            x = x0 + (x1 - x0) * k / n
+            pts.append(f'{f(x)} {f(y + a * math.sin((x - x0) / 9))}')
+        out.append(f'<path class="m-line wave" d="M{"L".join(pts)}" stroke-width="0.9" stroke-opacity="{0.7 - 0.12 * i:.2f}"/>')
+    # Düne links mit Strandhafer
+    out.append('<path class="m-fill" d="M84 100C92 86 104 79 116 80C127 81 135 90 141 100Z"/>')
+    for x, tx, h in [(106, -5, 11), (110, 1, 14), (114, 6, 10), (124, 5, 8)]:
+        y0 = 81 if x < 120 else 83
+        P = [(x, y0), (x + 0.5, y0 - h * 0.4), (x + tx * 0.4, y0 - h * 0.75), (x + tx, y0 - h)]
+        out.append(frond_open(P) + stem_path(P, 0.9) + "</g>")
+    out.append('<path class="m-line gull" data-c="226,24" d="M219 25Q222.5 21 226 24.5Q229.5 21 233 25" stroke-width="1" stroke-linecap="round"/>')
+    for x, y, rr in [(150, 22, 0.9), (242, 40, 0.8)]:
+        out.append(f'<circle class="m-dot mote" cx="{x}" cy="{y}" r="{rr}" opacity="0.6"/>')
+    return "".join(out)
+
+
+def enso():
+    """Ensō: offener Pinselkreis, dazu ein Tropfen, dessen Ringe sich in der Szene ausbreiten – für „Achtsam im Moment“."""
+    cx, cy, r = 170, 52, 31
+    a0, a1, n = math.radians(-58), math.radians(-58 + 322), 90
+    outer, inner = [], []
+    for k in range(n + 1):
+        t = k / n
+        a = a0 + (a1 - a0) * t
+        w = 5.2 * (1 - t) ** 0.7 + 0.6 + 0.5 * math.sin(t * 19) * (1 - t)   # Pinsel: kräftiger Ansatz, trocken auslaufend
+        rr = r + 0.9 * math.sin(t * 7 + 1)
+        outer.append((cx + (rr + w / 2) * math.cos(a), cy + (rr + w / 2) * math.sin(a)))
+        inner.append((cx + (rr - w / 2) * math.cos(a), cy + (rr - w / 2) * math.sin(a)))
+    pts = outer + inner[::-1]
+    d = "M" + "L".join(f"{f(x)} {f(y)}" for x, y in pts) + "Z"
+    out = [f'<ellipse class="aura" cx="{cx}" cy="{cy}" rx="58" ry="44" fill="url(#g-aura)" opacity="0"/>',
+           f'<g class="enso" data-c="{cx},{cy}"><path class="m-fill" d="{d}"/></g>',
+           f'<g class="m-line" stroke-width="0.8">'
+           + "".join(f'<circle class="ring" cx="{cx}" cy="{cy + 4}" r="3" opacity="0"/>' for _ in range(3)) + '</g>',
+           f'<circle class="m-dot drop" cx="{cx}" cy="{cy + 4}" r="1.6"/>']
+    for x, y, rr in [(cx - 56, 26, 1.0), (cx + 52, 70, 0.9), (cx + 44, 16, 0.7)]:
+        out.append(f'<circle class="m-dot mote" cx="{x}" cy="{y}" r="{rr}" opacity="0.6"/>')
+    return "".join(out)
+
+
+ALL = {"atem": dandelion, "koerper": body, "schlaf": lavender, "metta": lotus, "pause": cairn, "dank": sun, "chakra": vitruvian, "berg": mountain, "meer": sea, "achtsam": enso}
 
 if __name__ == "__main__":
     motif = json.dumps({k: fn() for k, fn in ALL.items()}, ensure_ascii=False)
