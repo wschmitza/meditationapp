@@ -1,0 +1,98 @@
+{
+  "titel": "Loslassen am Meer",
+  "dauer_ziel_min": 20,
+  "hinweis": "Jeder Abschnitt wird einzeln gesprochen. 'pause' ist die Stille danach in Sekunden. Ein ' | ' im Text erzeugt eine kurze Atempause (1,8 s) innerhalb des Abschnitts.",
+  "abschnitte": [
+    {
+      "text": "Willkommen. Der Tag liegt hinter dir. | In dieser Meditation gehen wir gemeinsam ans Meer. | Und lassen ihn dort los, Welle für Welle.",
+      "pause": 5
+    },
+    {
+      "text": "Mach es dir bequem, im Sitzen oder im Liegen. | Lass die Schultern sinken. | Und wenn du magst, schließe die Augen.",
+      "pause": 7
+    },
+    {
+      "text": "Atme tief ein. | Und lang aus. | Noch einmal. Ein. | Und aus, ein wenig länger als zuvor.",
+      "pause": 10
+    },
+    {
+      "text": "Stell dir vor, du gehst auf einem schmalen Pfad durch die Dünen. | Der Sand ist weich unter deinen Füßen. | Das Dünengras wiegt sich im Wind.",
+      "pause": 29
+    },
+    {
+      "text": "Oben auf der Düne öffnet sich der Blick. | Vor dir liegt das Meer. Weit, bis zum Horizont. | Der Himmel färbt sich im Abendlicht.",
+      "pause": 35
+    },
+    {
+      "text": "Du gehst hinunter zum Wasser. | Der Sand wird fester und kühler. | Du hörst die Wellen. Das Rauschen, das kommt und geht.",
+      "pause": 35
+    },
+    {
+      "text": "Bleib am Saum des Wassers stehen. | Spüre den Wind auf deiner Haut. | Riech die salzige Luft.",
+      "pause": 41
+    },
+    {
+      "text": "Nun lass deinen Atem den Wellen folgen. | Mit dem Einatmen rollt eine Welle heran. | Mit dem Ausatmen zieht sie sich zurück.",
+      "pause": 52
+    },
+    {
+      "text": "Du musst nichts erzwingen. | Das Meer findet seinen eigenen Rhythmus. | Und dein Atem auch.",
+      "pause": 58
+    },
+    {
+      "text": "Denke nun an den Tag, der hinter dir liegt. | Was hast du heute alles getragen? | Gespräche. Aufgaben. Gedanken, die dich begleitet haben.",
+      "pause": 29
+    },
+    {
+      "text": "Nimm eines davon. | Lege es mit dem nächsten Ausatmen in eine Welle. | Und sieh zu, wie sie es mit hinausnimmt.",
+      "pause": 58
+    },
+    {
+      "text": "Dann das Nächste. | Eine Sorge vielleicht, oder ein Ärger. | Auch das nimmt die Welle mit. | Du musst es heute Abend nicht mehr halten.",
+      "pause": 70
+    },
+    {
+      "text": "Auch was gelungen ist, darfst du jetzt ablegen. | Es bleibt dir, auch wenn du nicht mehr daran denkst.",
+      "pause": 58
+    },
+    {
+      "text": "Geh nun langsam ein Stück am Wasser entlang. | Schritt für Schritt. | Die Wellen umspielen deine Füße und ziehen sich wieder zurück.",
+      "pause": 70
+    },
+    {
+      "text": "Mit jeder Welle wird es in dir ein wenig stiller. | Ein wenig weiter. | Wie der Strand, wenn das Wasser abläuft.",
+      "pause": 81
+    },
+    {
+      "text": "Wenn Gedanken auftauchen, lass sie ziehen wie die Möwen über dem Wasser. | Sie kommen. | Sie kreisen. | Und sie fliegen weiter.",
+      "pause": 81
+    },
+    {
+      "text": "Setz dich nun in den Sand, der noch die Wärme des Tages hält. | Die Sonne steht tief über dem Meer. | Ihr Licht liegt wie ein goldener Weg auf dem Wasser.",
+      "pause": 47
+    },
+    {
+      "text": "Hier ist nichts mehr zu tun. | Der Tag ist vorbei. | Nur das Meer. Der Atem. Und du.",
+      "pause": 140
+    },
+    {
+      "text": "Langsam kommen wir zum Ende dieser Meditation.",
+      "pause": 5,
+      "ausklang": true
+    },
+    {
+      "text": "Nimm die Weite des Meeres mit. | Was du heute losgelassen hast, darf draußen bleiben.",
+      "pause": 12,
+      "ausklang": true
+    },
+    {
+      "text": "Atme noch einmal tief ein. | Und lang aus. | Bewege sanft deine Finger und Zehen. | Und wenn du bereit bist, öffne die Augen.",
+      "pause": 6,
+      "ausklang": true
+    }
+  ],
+  "stimmen": [
+    "lana",
+    "elias"
+  ]
+}

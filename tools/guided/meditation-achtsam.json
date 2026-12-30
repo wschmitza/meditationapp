@@ -1,0 +1,102 @@
+{
+  "titel": "Achtsam im Moment",
+  "dauer_ziel_min": 20,
+  "hinweis": "Jeder Abschnitt wird einzeln gesprochen. 'pause' ist die Stille danach in Sekunden. Ein ' | ' im Text erzeugt eine kurze Atempause (1,8 s) innerhalb des Abschnitts.",
+  "abschnitte": [
+    {
+      "text": "Willkommen. In dieser Meditation üben wir Achtsamkeit. | Wahrnehmen, was gerade da ist. | Ohne es zu bewerten.",
+      "pause": 5
+    },
+    {
+      "text": "Setz dich bequem und aufrecht hin. | Wenn du magst, schließe die Augen. Oder lass den Blick weich zu Boden sinken.",
+      "pause": 7
+    },
+    {
+      "text": "Atme ein paarmal tief ein und aus. | Und dann lass den Atem von selbst fließen.",
+      "pause": 15
+    },
+    {
+      "text": "Bevor wir beginnen, ruhe einen Moment beim Atem. | Er ist dein Anker in dieser Meditation. | Wann immer du dich verlierst, kannst du zu ihm zurückkehren.",
+      "pause": 44
+    },
+    {
+      "text": "Spüre zuerst deinen Körper als Ganzes. Wie er hier sitzt. | Das Gewicht. Die Berührung mit dem Boden. Die Luft auf der Haut.",
+      "pause": 33
+    },
+    {
+      "text": "Vielleicht bemerkst du Wärme oder Kühle. Ein Kribbeln, Druck, oder eine Spannung irgendwo. | Nimm einfach wahr, was da ist. | Du musst nichts ändern.",
+      "pause": 49
+    },
+    {
+      "text": "Nun öffne deine Aufmerksamkeit für die Geräusche. | Nahe Geräusche. Ferne Geräusche. | Und die Stille dazwischen.",
+      "pause": 44
+    },
+    {
+      "text": "Du musst die Geräusche nicht benennen oder einordnen. | Höre sie einfach. Wie sie entstehen. | Und wieder vergehen.",
+      "pause": 55
+    },
+    {
+      "text": "Vielleicht merkst du, dass du manche Geräusche angenehm findest und andere störend. | Auch das darfst du bemerken. | Und dann wieder einfach hören.",
+      "pause": 55
+    },
+    {
+      "text": "Wende dich nun deinen Gedanken zu. | Nicht, um ihnen zu folgen, sondern um sie zu beobachten. | Wie jemand, der am Ufer eines Flusses sitzt.",
+      "pause": 33
+    },
+    {
+      "text": "Ein Gedanke taucht auf. | Er verweilt einen Moment. | Und zieht weiter. | Du kannst ihn innerlich leise benennen: | Denken. | Und ihn dann gehen lassen.",
+      "pause": 60
+    },
+    {
+      "text": "Manche Gedanken kommen als Worte. Andere als Bilder. | Manche sind leise, andere drängen sich vor. | Du musst keinen davon festhalten.",
+      "pause": 55
+    },
+    {
+      "text": "Wenn du merkst, dass dich ein Gedanke mitgenommen hat, ist das kein Fehler. | Genau dieses Bemerken ist Achtsamkeit. | Kehre freundlich zum Beobachten zurück.",
+      "pause": 60
+    },
+    {
+      "text": "Spüre nun, welche Gefühle gerade da sind. | Vielleicht Ruhe. Vielleicht Unruhe, Müdigkeit oder Freude. | Vielleicht auch nichts Bestimmtes.",
+      "pause": 33
+    },
+    {
+      "text": "Wo im Körper spürst du dieses Gefühl? | Im Bauch, in der Brust, im Gesicht? | Lass es da sein, so wie es ist. | Es darf sich verändern. Oder bleiben.",
+      "pause": 60
+    },
+    {
+      "text": "Kehre für ein paar Atemzüge zum Atem zurück. | Das Einatmen. | Das Ausatmen. | Hier bist du zu Hause.",
+      "pause": 49
+    },
+    {
+      "text": "Und nun öffne dich für alles zugleich. | Körper, Geräusche, Gedanken, Gefühle. | Was auch immer gerade im Vordergrund ist, nimmst du wahr.",
+      "pause": 44
+    },
+    {
+      "text": "Du bist wie der weite Himmel. | Alles darf durch dich hindurchziehen. | Nichts musst du festhalten. Nichts musst du wegschieben.",
+      "pause": 77
+    },
+    {
+      "text": "Ganz einfach da sein. | Wach. Offen. | In diesem Moment.",
+      "pause": 99
+    },
+    {
+      "text": "Langsam kommen wir zum Ende dieser Meditation.",
+      "pause": 5,
+      "ausklang": true
+    },
+    {
+      "text": "Nimm diese offene Aufmerksamkeit mit in deinen Tag. | Beim nächsten Schluck Tee. Beim nächsten Schritt. Beim nächsten Gespräch. | Jeder Moment ist eine Gelegenheit, ganz da zu sein.",
+      "pause": 12,
+      "ausklang": true
+    },
+    {
+      "text": "Vertiefe deinen Atem. | Bewege sanft deine Finger und Zehen. | Und wenn du bereit bist, öffne die Augen.",
+      "pause": 6,
+      "ausklang": true
+    }
+  ],
+  "stimmen": [
+    "lana",
+    "elias"
+  ]
+}

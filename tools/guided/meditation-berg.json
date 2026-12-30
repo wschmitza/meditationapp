@@ -1,0 +1,94 @@
+{
+  "titel": "Fest wie ein Berg",
+  "dauer_ziel_min": 15,
+  "hinweis": "Jeder Abschnitt wird einzeln gesprochen. 'pause' ist die Stille danach in Sekunden. Ein ' | ' im Text erzeugt eine kurze Atempause (1,8 s) innerhalb des Abschnitts.",
+  "abschnitte": [
+    {
+      "text": "Willkommen. In dieser Meditation wirst du still wie ein Berg. | Fest und ruhig, was auch immer um dich herum geschieht.",
+      "pause": 5
+    },
+    {
+      "text": "Setz dich aufrecht hin. Lass dein Becken schwer werden, und deinen Rücken sich aufrichten, | wie von selbst. | Wenn du magst, schließe die Augen.",
+      "pause": 7
+    },
+    {
+      "text": "Atme tief ein. | Und lang aus. | Noch einmal. Ein. | Und aus.",
+      "pause": 10
+    },
+    {
+      "text": "Lass den Atem nun von selbst fließen. | Spüre, wo dein Körper den Boden berührt. | Wie das Gewicht nach unten sinkt.",
+      "pause": 24
+    },
+    {
+      "text": "Stell dir nun einen Berg vor. Einen, den du kennst, oder einen, der gerade vor deinem inneren Auge entsteht. | Groß. Alt. Ganz ruhig.",
+      "pause": 19
+    },
+    {
+      "text": "Sieh seine Gestalt. Den breiten Fuß, tief in der Erde verwurzelt. | Die Hänge, die aufsteigen. | Den Gipfel, der in den Himmel ragt.",
+      "pause": 34
+    },
+    {
+      "text": "Und nun lass diesen Berg in dir Gestalt annehmen. | Dein Becken und deine Beine sind sein breiter Fuß. | Dein Rücken sind seine Hänge. | Dein Kopf ist der Gipfel.",
+      "pause": 29
+    },
+    {
+      "text": "Du sitzt da wie ein Berg. | Schwer und fest. | Und zugleich aufrecht und frei. | Atemzug für Atemzug.",
+      "pause": 48
+    },
+    {
+      "text": "Ein Berg muss nichts tun. Er ist einfach da. | Am Morgen, wenn die Sonne über seine Hänge streicht. | Und am Abend, wenn das Licht wieder geht.",
+      "pause": 44
+    },
+    {
+      "text": "Die Jahreszeiten ziehen an ihm vorüber. | Schnee im Winter. Blumen im Frühling. Hitze im Sommer. Nebel im Herbst. | Und der Berg bleibt, der er ist.",
+      "pause": 48
+    },
+    {
+      "text": "Nun ziehen Wolken auf. Der Himmel wird dunkel. | Wind kommt auf, und die ersten Tropfen fallen.",
+      "pause": 19
+    },
+    {
+      "text": "Bald regnet es heftig. Ein Gewitter zieht über den Berg. | Donner grollt. Blitze erhellen den Himmel. | Und der Berg sitzt. | Ruhig. Unbewegt.",
+      "pause": 44
+    },
+    {
+      "text": "Auch in dir gibt es Wetter. | Gedanken, die vorüberziehen. Gefühle, die aufwallen. Sorgen, die wie Wolken kommen. | Lass sie da sein. | Du bist der Berg, nicht das Wetter.",
+      "pause": 58
+    },
+    {
+      "text": "Wenn dich heute etwas beschäftigt, ein Gespräch oder eine Aufgabe, dann darf es jetzt auftauchen. | Spüre es. | Und spüre zugleich den festen Grund darunter.",
+      "pause": 58
+    },
+    {
+      "text": "Das Gewitter zieht weiter. | Der Regen wird leiser. | Die Wolken reißen auf, und das Licht kehrt zurück.",
+      "pause": 39
+    },
+    {
+      "text": "Der Berg ist derselbe geblieben. | Vielleicht ein wenig klarer. Gewaschen vom Regen.",
+      "pause": 39
+    },
+    {
+      "text": "Ruhe nun einfach als Berg. | Still. Fest. Gegenwärtig. | Nichts muss sich ändern.",
+      "pause": 87
+    },
+    {
+      "text": "Langsam kommen wir zum Ende dieser Meditation.",
+      "pause": 5,
+      "ausklang": true
+    },
+    {
+      "text": "Nimm diese Festigkeit mit in deinen Tag. | Wenn es stürmisch wird, erinnere dich: | Du kannst sitzen wie ein Berg.",
+      "pause": 12,
+      "ausklang": true
+    },
+    {
+      "text": "Vertiefe deinen Atem. | Bewege sanft deine Finger und Zehen. | Und wenn du bereit bist, öffne langsam die Augen.",
+      "pause": 6,
+      "ausklang": true
+    }
+  ],
+  "stimmen": [
+    "lana",
+    "elias"
+  ]
+}
