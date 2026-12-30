@@ -317,6 +317,72 @@ def hand(c, ang, rx=2.15, ry=1.3):
 ARM = [(0, 2.55, 0), (0.18, 2.1, 0.15), (0.45, 1.5, 0), (0.58, 1.65, 0.05), (0.93, 1.0, 0)]          # Schulter … Handgelenk
 LEG = [(0, 3.9, 0), (0.25, 3.15, -0.2), (0.52, 2.05, 0), (0.66, 2.3, 0), (0.97, 1.15, 0)]       # Hüfte … Knöchel
 
+def blob(circles):
+    from shapely.geometry import Point
+    from shapely.ops import unary_union
+    return unary_union([Point(cx, cy).buffer(r, 32) for cx, cy, r in circles])
+
+def ellipse(cx, cy, rx, ry, ang=0):
+    from shapely.geometry import Point
+    from shapely import affinity
+    return affinity.translate(affinity.rotate(affinity.scale(Point(0, 0).buffer(1, 32), rx, ry), ang), cx, cy)
+
+def deer(x0, gy, s=1.1):
+    """Ruhendes Rehkitz, liegend, Kopf erhoben, Blick nach rechts (zur Figur). → (Fläche, Tupfen)"""
+    from shapely.ops import unary_union
+    from shapely import affinity
+    g = unary_union([
+        ellipse(0, -4.8, 10, 5.0), ellipse(-2, -6.4, 8, 4.1), ellipse(-6.5, -5.4, 5.2, 5.1),   # Rumpf, Rücken, Keule
+        ellipse(6.4, -5.4, 4.2, 4.6),                                          # Brust
+        limb([(7.2, -7.4, 3.2), (10.4, -12.4, 2.2)]),                          # Hals
+        ellipse(12.6, -14.2, 3.2, 2.4, 25),                                    # Kopf
+        limb([(13.0, -14.0, 2.0), (16.4, -12.0, 1.0)]),                        # Schnauze
+        ellipse(10.2, -17.4, 2.9, 1.15, -125), ellipse(13.8, -17.8, 2.9, 1.15, -62),   # Ohren
+        limb([(6.0, -0.9, 1.1), (13.0, -0.7, 0.8)]),                           # untergeschlagener Vorderlauf
+        ellipse(-11.6, -8.0, 1.6, 0.9, -35),                                   # Wedel
+    ]).buffer(0.3, 16).buffer(-0.3, 16)
+    T = lambda geo: affinity.translate(affinity.scale(geo, s, s, origin=(0, 0)), x0, gy)
+    spots = [(x0 + s * dx, gy + s * dy) for dx, dy in [(-4.6, -8.0), (-0.6, -8.9), (3.4, -8.3), (-2.4, -6.0), (1.4, -6.1)]]
+    return T(g), spots
+
+def chakra_scene(animal=True):
+    """Umgebung der Chakra-Karte: alter Baum links, ruhendes Reh, Gebüsch rechts, Bodenlinie – zurückhaltend, eigene Farbe."""
+    from shapely.geometry import box
+    from shapely.ops import unary_union
+    gy = VB
+    trunk = unary_union([limb([(60, gy + 1, 3.0), (61.5, gy - 12, 2.2), (59.5, gy - 26, 1.7), (58, gy - 40, 1.2)]),
+                         limb([(61, gy - 17, 1.4), (70, gy - 28, 1.0), (79, gy - 36, 0.7)]),
+                         limb([(60, gy - 24, 1.2), (50, gy - 34, 0.8), (42, gy - 40, 0.6)]),
+                         limb([(58.5, gy - 33, 0.9), (66, gy - 48, 0.6)])])
+    random.seed(7)
+    cc = [(60, 40, 15), (48, 43, 11), (72, 43, 11)]
+    for i in range(16):                                   # Laub: Kreise entlang einer flachen Ellipse
+        t = i / 16 * 2 * math.pi
+        cc.append((60 + 31 * math.cos(t), 39 + 15 * math.sin(t) * (0.8 if math.sin(t) > 0 else 1), random.uniform(6, 8.5)))
+    crown = blob(cc).buffer(0.8, 32).buffer(-0.8, 32)
+    from shapely.geometry import Polygon
+    crown = Polygon(crown.exterior)                       # ohne Löcher im Laub
+    trunk = trunk.difference(crown.buffer(0.4))            # Äste verschwinden im Laub
+    bush = blob([(222, gy - 3, 6), (231, gy - 6, 8), (241, gy - 4, 6.5), (249, gy - 1.5, 4)]).intersection(box(0, 0, 260, gy))
+    bush_l = blob([(26, gy - 2.5, 5), (34, gy - 4, 6), (41, gy - 1.5, 3.5)]).intersection(box(0, 0, 260, gy))
+    out = ['<g class="scenery">',
+           f'<path class="m-line" d="M14 {gy}C40 {gy - 1} 80 {gy + 0.6} 132 {gy}M204 {gy}C220 {gy - 0.6} 238 {gy + 0.5} 258 {gy}" stroke-width="0.9" stroke-opacity="0.6"/>',
+           f'<path class="m-fill" d="{geo_path(trunk)}"/>',
+           f'<path class="m-fill crown" d="{geo_path(crown)}"/>',
+           f'<path class="m-fill" d="{geo_path(bush_l)}"/>',
+           f'<path class="m-fill" d="{geo_path(bush)}"/>']
+    # Gräser am Gebüsch
+    for x, tx, h in [(214, -5, 11), (217, 2, 13), (252, 4, 10), (19, -4, 9), (22, 3, 11)]:
+        P = [(x, gy), (x + 0.5, gy - h * 0.4), (x + tx * 0.4, gy - h * 0.75), (x + tx, gy - h)]
+        out.append(frond_open(P) + stem_path(P, 0.8) + "</g>")
+    if animal:
+        body, spots = deer(98, gy)
+        out.append(f'<path class="m-fill deer" d="{geo_path(body)}"/>'
+                   + "".join(f'<circle class="m-dot" cx="{f(sx)}" cy="{f(sy)}" r="0.65" opacity="0.45"/>' for sx, sy in spots))
+    out.append("</g>")
+    return "".join(out)
+
+
 def vitruvian():
     """Silhouette in zwei Haltungen: Arme waagrecht + Beine geschlossen (Quadrat), Arme gehoben + Beine gegrätscht (Kreis)."""
     from shapely.geometry import Point, Polygon
@@ -346,7 +412,7 @@ def vitruvian():
     leg_s = mirror(leg(foot, (foot[0] + 2.9, foot[1] + 1.4)))
     main = unary_union([upper, leg_c]).buffer(-0.2, 32).buffer(0.2, 32)
     ghost = unary_union([arm_u, leg_s]).difference(main.buffer(0.35))
-    out = [f'<g class="m-line frame" stroke-width="0.9" stroke-opacity="0.55">'
+    out = [chakra_scene(), f'<g class="m-line frame" stroke-width="0.9" stroke-opacity="0.55">'
            f'<circle cx="{x}" cy="{f(VN)}" r="{f(VR)}"/>'
            f'<rect x="{f(x - VH / 2)}" y="{f(T)}" width="{VH}" height="{VH}"/></g>',
            f'<path class="m-fill ghost" d="{geo_path(ghost)}"/>',
@@ -358,7 +424,7 @@ def vitruvian():
                    f'<circle class="glow" cx="{x}" cy="{f(y)}" r="3.2" fill="{col}" opacity="0"/>'
                    f'<circle class="core" cx="{x}" cy="{f(y)}" r="1.45" fill="{col}"/></g>')
     out.append(f'<circle class="m-line halo" data-c="{x},{f(ys[-1])}" cx="{x}" cy="{f(ys[-1])}" r="4.4" stroke-width="0.7" stroke-opacity="0"/>')
-    for mx, my, rr in [(x - 62, 24, 1.0), (x + 60, 40, 0.9), (x + 54, 12, 0.7)]:
+    for mx, my, rr in [(x - 70, 66, 0.9), (x + 60, 40, 0.9), (x + 54, 12, 0.7)]:
         out.append(f'<circle class="m-dot mote" cx="{mx}" cy="{my}" r="{rr}" opacity="0.6"/>')
     return "".join(out)
 
