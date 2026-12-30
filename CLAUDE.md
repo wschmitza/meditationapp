@@ -97,6 +97,22 @@
   Dazu (19.12.2026 auf Wunsch) Pink/Brown/White Noise in derselben Liste, Erklärung im Untertitel des Eintrags;
   in der App erzeugt (`renderNoise()`, 20 s Stereo, Ende in den Anfang überblendet, RMS −24/−23/−28 dBFS),
   keine Dateien; `Guided.ambience()` liefert `pad`/`loop` je Klang.
+  LANGE NATURAUFNAHMEN (30.12.2026 auf Wunsch): „Nordseestrand“ (`strand`) und „Gewitterregen“ (`gewitter`) in derselben Liste,
+  `AMBIENCE[..].stream = true` (loop/xfade wie lange Musik): `Guided.ambience()` lädt nur den Blob, `scheduleAmbience()` spielt
+  über `Sound.streamMusic()` (zwei <audio>-Elemente, Überblendung gleicher Leistung), Hörprobe über `streamVoice()`. `musicPool`
+  hält dafür VIER freigegebene Elemente (je zwei für lange Musik und lange Kulisse). Quellen von freesound.org, Originale NICHT im
+  Repo (zu groß, 128 MB FLAC / 781 MB WAV), lagen beim Nutzer in `~/Cowork/Klang-Originale/`, notfalls neu laden:
+  Strand = klankbeeld „CalmWaves SandBeach 04 LONG 130430_03“ (https://freesound.org/s/188475, CC BY 4.0, Nennung „klankbeeld“ +
+  freesound.org gewünscht, nicht in Stock-Material/Rohdatei-Uploads). Autor markiert Störungen: Propellerflugzeug 5:40–8:10
+  (auch per Tiefton-Detektor bestätigt), Hunde 10:47–13:29, 18:02–19:07, ab 22:35. Verwendet 0:15–5:30 + 14:05–16:05 →
+  Schleife 421 s (7:01), 5,1 MB. Gewitterregen = Walking.With.Microphones „Heavy rain and a bit of thunderstorm“
+  (https://freesound.org/s/813092, CC0, 96 kHz). Laute Donnerschläge bei 6:47 (Spitze −0,1 dBFS), 7:29–7:40, 9:50–9:58 →
+  gemieden; verwendet 2:55–6:44 + 7:44–9:47 + 10:10–13:12 (darin fernes Grollen ca. 10:30–10:52), Hochpass 40 Hz,
+  Schleife 514 s (8:34), 6,3 MB. Bau: `tools/make_ambience_stream.py` (Abschnitte einzeln auf gleiche Lautheit, 6 s Überblendung,
+  EINE Kodierung 96 kbit/s, Spitzen ≤ −1,5 dBFS). LEVEL.ambience strand 1,23 / gewitter 1,035 (MP3 gemessen −23,3/−21,8 LUFS).
+  Meeresrauschen: im Timer tritt der Strand ab dem Anschwellen über 30 s zurück (kubisches Anschwellen ist dann erst bei −18 dB);
+  beim Einschlafen entfällt das künstliche Meeresrauschen, wenn „Nordseestrand“ läuft (`realSea`, kein doppeltes Meer).
+  Urhebernennung + Lizenz + Bearbeitungshinweis am Ende der Einstellungen (`.section-footer.credits`).
   Musik-Prompts: ruhige Ambient-Pads ohne Drums/Melodie/Gesang (Atem D-Dur luftig, Körper F-Dur erdig,
   Schlaf As-Dur sehr leise). Nutzer fand eigene Synthese-Fläche „gruselig/dystopisch“ → nicht verwenden.
 - Gong: Nachklang gekürzt (`BOWL_DECAY` 0,55, Länge 0,6 × `dur`, 3 s Ausblendung) und Grundeinstellung
