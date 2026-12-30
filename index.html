@@ -1251,6 +1251,20 @@ const BOWLS = [
     partials: [[1, 1, 9, 1.6], [2.82, 0.42, 4.5, 2.6], [5.60, 0.16, 2.2, 3.4], [9.1, 0.05, 1.2, 4]] },
 ];
 
+/* Lautheitsabgleich (30.12.2026, gemessen in LUFS so, wie es in der App ankommt; Zielwerte und Messweg in CLAUDE.md):
+   Faktoren je Datei bzw. Klang, damit beim Wechsel innerhalb einer Gruppe nichts nachgeregelt werden muss.
+   Neue Musikstücke, Klangkulissen und Schalen hier eintragen (fehlt ein Eintrag, gilt 1). */
+const LEVEL = {
+  // Musik: alle auf −16,5 LUFS (Datei × Faktor), dann 0,7 × Regler (musicLevel)
+  music: { "audio/music/atem.mp3": 1, "audio/music/koerper.mp3": 1.01, "audio/music/schlaf.mp3": 1.01,
+           "audio/music/metta.mp3": 1.02, "audio/music/pause.mp3": 0.98, "audio/music/dank-lang.mp3": 0.955,
+           "audio/music/dank.mp3": 0.955, "audio/music/resonance.mp3": 1.16, "audio/music/chakra-om.mp3": 1.27 },
+  // Klangkulissen: alle auf −21,5 LUFS (so gemischt, wie scheduleAmbience spielt, inkl. Vogelrufen), dann 0,6 × Regler
+  ambience: { bach: 0.93, regen: 1.04, wald: 0.97, pink: 1.10, brown: 2.34, white: 1.15 },
+  // Klangschalen: auf die Tibetische (Standard, Niveau unverändert) angeglichen, gemessen am lautesten 3-s-Fenster
+  bowl: { tibet: 1, himalaya: 0.92, zen: 0.98, crystal: 0.54, rin: 0.83 },
+};
+const musicGain = (m) => (m && LEVEL.music[m.file]) || 1;
 const BOWL_DECAY = 0.55; // Nachklang gegenüber der ersten Fassung deutlich kürzer (Wunsch des Nutzers)
 const bowlSeconds = (p) => p.dur * 0.6;
 function renderBowl(ctx, p) {
@@ -1290,7 +1304,7 @@ function renderBowl(ctx, p) {
 
   let peak = 0;
   for (const out of chans) for (let n = 0; n < N; n++) { const v = Math.abs(out[n]); if (v > peak) peak = v; }
-  const g = 0.85 / (peak || 1);
+  const g = 0.85 * (LEVEL.bowl[p.id] || 1) / (peak || 1);
   const fade = Math.floor(sr * 3);
   for (const out of chans) {
     for (let n = 0; n < N; n++) out[n] *= g;
@@ -1490,9 +1504,9 @@ const Sound = {
   },
   ocean() { return this.oceanBuf || (this.oceanBuf = renderOcean(this.ctx)); },
   vol(v) { return Math.pow(v / 100, 1.6); }, // wahrnehmungsnahe Kurve
-  // Stimmen auf gemeinsame Lautheit (ca. −23 LUFS) anheben: die Aufnahmen liegen bei −28 bis −32 LUFS
-  // (gemessen, Mittel aller Meditationen: Elias −30,2, Thomas −28,5, Lana −32,0, Kathy −27,8)
-  VOICE_NORM: { elias: 2.29, thomas: 1.88, lana: 2.82, kathy: 1.74 },
+  // Stimmen auf gemeinsame Lautheit −22,5 LUFS (bei Regler 100 %) anheben, gemessen NACH der Stimmkette
+  // (Wärme/Höhen), Mittel aller Meditationen: Elias −30,0, Thomas −27,8, Lana −30,9, Kathy −27,1 (30.12.2026)
+  VOICE_NORM: { elias: 2.37, thomas: 1.85, lana: 2.63, kathy: 1.70 },
   voiceTrim(id) { return this.VOICE_NORM[id] || 2; },
   // Stimmkette: wärmer (leichte Anhebung um 300 Hz, Höhen ab ca. 5 kHz sanft abgesenkt – mildert
   // die metallischen MP3-Artefakte), danach Lautstärke. Gibt den Eingangsknoten zurück.
@@ -1531,7 +1545,7 @@ const Sound = {
     const token = {}; this.previewToken = token;
     let buf; try { buf = await Guided.music(ctx, medId); } catch (e) { return; }
     if (!buf || this.previewToken !== token) return;
-    const m = musicFor(medId), gain = ctx.createGain(), t = ctx.currentTime + 0.03, v = this.musicLevel(volume);
+    const m = musicFor(medId), gain = ctx.createGain(), t = ctx.currentTime + 0.03, v = this.musicLevel(volume, m);
     gain.gain.setValueAtTime(0, t); gain.gain.linearRampToValueAtTime(v, t + 1.5);
     gain.gain.setValueAtTime(v, t + 5); gain.gain.linearRampToValueAtTime(0, t + 7);
     gain.connect(ctx.destination);
@@ -1544,7 +1558,7 @@ const Sound = {
     src.start(t, m.pad + 20); src.stop(t + 7.1);
     this.preview = { src, gain };
   },
-  musicLevel(volume) { return 0.7 * this.vol(volume); }, // deutlich unter der (angehobenen) Stimme
+  musicLevel(volume, m) { return 0.7 * this.vol(volume) * musicGain(m); }, // deutlich unter der (angehobenen) Stimme
 
   /* Lange Musikstücke (MUSIC[..].stream) werden nicht dekodiert, sondern aus einem <audio>-Element
      über den Audiokontext gespielt: 7 Min. Stereo wären dekodiert rund 160 MB Arbeitsspeicher, so bleibt
@@ -1642,13 +1656,13 @@ const Sound = {
     s.loop = true; s.loopStart = m.pad; s.loopEnd = m.pad + m.loop;
     this.play(ctx, s, nodes, tIn, m.pad, { stop: tStop });
   },
-  ambienceLevel(volume) { return 0.6 * this.vol(volume); },
+  ambienceLevel(volume, id) { return 0.6 * this.vol(volume) * (LEVEL.ambience[id] || 1); },
   async previewAmbience(id, volume) {
     const ctx = this.ensure(); this.stopPreview();
     const token = {}; this.previewToken = token;
     let amb; try { amb = await Guided.ambience(ctx, id); } catch (e) { return; }
     if (!amb || this.previewToken !== token) return;
-    const gain = ctx.createGain(), t = ctx.currentTime + 0.03, v = this.ambienceLevel(volume);
+    const gain = ctx.createGain(), t = ctx.currentTime + 0.03, v = this.ambienceLevel(volume, id);
     gain.gain.setValueAtTime(0, t); gain.gain.linearRampToValueAtTime(v, t + 1.2);
     gain.gain.setValueAtTime(v, t + 6.5); gain.gain.linearRampToValueAtTime(0, t + 8.5);
     gain.connect(ctx.destination);
@@ -1698,7 +1712,7 @@ const Sound = {
   // Klangkulisse: Schleife ab tIn einblenden, ab tFade bis tOut ausblenden; Vogelrufe zufällig dazwischen
   scheduleAmbience(ctx, master, amb, volume, tIn, tFade, tOut, nodes) {
     if (!amb || !(volume > 0) || tOut - tIn < 12) return;
-    const ag = ctx.createGain(), v = this.ambienceLevel(volume);
+    const ag = ctx.createGain(), v = this.ambienceLevel(volume, amb.id);
     this.line(ctx, ag.gain, [[tIn, 0], [tIn + 8, v], [Math.max(tIn + 8.1, tFade), v], [tOut, 0]]);
     ag.connect(master);
     // zwei gegeneinander versetzte, minimal verstimmte Schleifen: der 18-s-Takt verschwimmt
@@ -1783,7 +1797,7 @@ const Sound = {
 
     // Hintergrundmusik: erst wenn der Gong verklungen ist, sanft einblenden; zum Schluss zurücktreten
     if (cfg.musicBuf && cfg.musicVol > 0) {
-      const m = cfg.music, mg = ctx.createGain(), v = this.musicLevel(cfg.musicVol);
+      const m = cfg.music, mg = ctx.createGain(), v = this.musicLevel(cfg.musicVol, m);
       const tIn = tGong1 + bowlSeconds(BOWLS.find(b => b.id === cfg.bowl) || BOWLS[0]) + 1; // erst wenn der Gong ganz verklungen ist
       const [tFade, tOut, tStop] = cfg.sleep
         ? [Math.max(tIn + 13, tEnd - 60), tEnd + 15, tEnd + 16] // bleibt bis zum Schluss und verebbt mit dem Rauschen
@@ -1802,7 +1816,7 @@ const Sound = {
   // Hintergrundmusik im stillen Timer: nach dem ersten Gong einblenden, mit dem Meeresrauschen zurücktreten
   timerMusic(ctx, master, cfg, tGong1, tSwell, tEnd, nodes) {
     if (!cfg.musicBuf || !(cfg.musicVol > 0)) return;
-    const m = cfg.music, mg = ctx.createGain(), v = this.musicLevel(cfg.musicVol);
+    const m = cfg.music, mg = ctx.createGain(), v = this.musicLevel(cfg.musicVol, m);
     const tIn = tGong1 + bowlSeconds(BOWLS.find(b => b.id === cfg.bowl) || BOWLS[0]) + 1; // erst wenn der Gong ganz verklungen ist
     if (tEnd - tIn < 20) return; // sehr kurze Sitzung: keine Musik
     const tFade = Math.max(tIn + 13, Math.min(tSwell, tEnd - 15)), tOut = Math.min(tEnd - 1, tFade + 30);
