@@ -12,6 +12,12 @@
   komplette Neuplanung mit `cfg.skip` (Sitzungsbeginn liegt in der Vergangenheit). Deshalb in `schedule*()` NIE direkt
   `src.start()` oder Param-Rampen verwenden, sondern `Sound.play()` / `Sound.line()`. Geführt: zurück an den Satzanfang.
   `live()` = Sitzung läuft wirklich; in der Pause gilt alles wie außerhalb einer Sitzung (Ton beleben, kein Wake Lock).
+  Einstellungen in der Pause (30.12.2026 auf Wunsch): `.is-paused` blendet den Knopf „Einstellungen“ ein („Geführt“ bleibt verborgen),
+  Hinweis `#pauseNote` im Sheet. Beim Fortsetzen übernimmt `applySettings()` die aktuellen Einstellungen in `session.cfg`
+  (Lautstärken, Klangschale, Musik an/aus + Stück, Klangkulisse, Stimme); Nachzuladendes holt `refreshPaused()` schon beim
+  Schließen des Sheets (Promise-Kette), `resume()` wartet darauf (Ton vorher im Fingertipp freigegeben, wie `start()`).
+  Andere Stimme: `mapPlanPos()` setzt am selben Satz an (Pausen sind bei allen Stimmen gleich); feste Stimme bleibt (`voiceFor`).
+  Dauer und Meditation sind in der Pause nicht änderbar. Hörproben stören nicht: in der Pause ist `Sound.session` leer.
 - Abdunkeln ab 10 Min. Meditation (`DIM_FROM`, `session.dim`, `Veil`): 30 s nach dem Gong bzw. nach dem Fortsetzen, Tippen hellt 8 s auf,
   zum Schlussgong wieder hell (Schlaf: bleibt dunkel). Statusleiste dabei schwarz (`statusColor()`).
 - Ablauf: 20 s „Ankommen“ (`ARRIVE`, 19.12.2026 nach Fremdfeedback von 60 s verkürzt; macOS-App noch 60 s) → Gong → Meditation (Stepper: 1–15 Min. minutenweise, dann 20/25/30/40/45/60/75/90)
@@ -52,7 +58,8 @@
   Einblenden; normal ab Schlussabschnitt bis kurz vor dem Schlussgong ausblenden, Schlaf: verebbt mit Rauschen.
   Zweitstück wählbar (18.12.2026 auf Wunsch): „Restful Resonance“ (vom Nutzer geliefert, ElevenLabs, 4 Min.,
   Schleife 36–206 s → 160 s, `audio/music/resonance.mp3`, `MUSIC_ALT`), Auswahl unter dem Musik-Schalter in den Einstellungen
-  (`#trackList`, `settings.musicTrack` "own"|"resonance", Antippen = Probehören); `musicFor(medId)` löst auf.
+  (`#trackList`, `settings.musicTrack` "own"|"resonance"|"goldruhe"|"om", Antippen = Probehören); `musicFor(medId)` löst auf.
+  „108 OM Chant“ (`MUSIC_ALT.om` = `MUSIC.chakra`, gestreamt) seit 30.12.2026 für alle wählbar.
   Musik auch im stillen Timer (19.12.2026 auf Wunsch): gleicher Schalter (`settings.music`), Stück = Zweitstück falls gewählt, sonst Atem-Musik (`musicFor(null)`);
   `Sound.timerMusic()`: Einsatz wie bei geführten, tritt ab Anschwellen des Meeresrauschens über ≤ 30 s zurück.
   Hinweis im Timer (19.12.2026 auf Wunsch): Kapsel `#musicChip` unter dem Stepper („♪ Mit Hintergrundmusik“ /

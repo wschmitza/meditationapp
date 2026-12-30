@@ -498,6 +498,9 @@ main {
 .hint { font-size: var(--text-footnote); color: var(--label-2); text-align: center; margin: 0; min-height: 1.3em; }
 
 .is-running .toolbar, .is-running .tabbar { opacity: 0.0; pointer-events: none; }
+/* Pause: Einstellungen erreichbar (Lautstärke, Musik, Klangkulisse …), „Geführt“ bleibt verborgen */
+.is-running.is-paused .tabbar { opacity: 1; pointer-events: auto; }
+.is-paused .tabbar .haptic-wrap:has(#openGuided) { visibility: hidden; }
 
 /* ---------- Geführt / Einstellungen: plan auf dem Hintergrund, ohne Leiste ---------- */
 .tabbar {
@@ -625,6 +628,7 @@ body:has(dialog.sheet[open]:not(.page):not(.closing)) .app { transform: scale(0.
   letter-spacing: 0.02em;
 }
 .section-footer { margin: 8px 16px 0; font-size: var(--text-footnote); color: var(--label-2); }
+.section-footer.pause-note { margin: 0 16px 14px; }
 .list {
   margin: 0; padding: 0; list-style: none;
   background: var(--bg-cell);
@@ -1016,6 +1020,7 @@ input[type="range"]::-moz-range-thumb {
     <button class="done-btn" id="closeSettings" type="button">Fertig</button>
   </div>
   <div class="sheet-body" tabindex="-1" autofocus>
+    <p class="section-footer pause-note" id="pauseNote" hidden>Die Meditation ist angehalten. Was du hier änderst, gilt, sobald du weitermachst.</p>
     <div class="list disclose" id="volBox">
       <button class="row disc-row" type="button" id="volDisc" aria-expanded="false" aria-controls="volList">
         <span class="row-text"><span class="row-title">Lautstärke</span></span>
@@ -1087,6 +1092,11 @@ input[type="range"]::-moz-range-thumb {
       <li><button class="row" type="button" role="radio" data-id="goldruhe" aria-checked="false">
         <svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg>
         <span class="row-text"><span class="row-title">Goldene Ruhe</span><span class="row-sub">Das gleichmäßige Stück der Dankbarkeit, für alle Meditationen</span></span>
+        <svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg>
+      </button></li>
+      <li><button class="row" type="button" role="radio" data-id="om" aria-checked="false">
+        <svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg>
+        <span class="row-text"><span class="row-title">108 OM Chant</span><span class="row-sub">Tiefer, ruhiger Om-Klang der Chakra-Reise, für alle Meditationen</span></span>
         <svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg>
       </button></li>
     </ul>
@@ -1877,6 +1887,7 @@ const MUSIC = {
 const MUSIC_ALT = {
   resonance: { file: "audio/music/resonance.mp3", pad: 1, loop: 160 },
   goldruhe:  { file: "audio/music/dank.mp3", pad: 1, loop: 135 }, // das frühere, ruhigere Dankbarkeits-Stück
+  om:        MUSIC.chakra, // „108 OM Chant“ der Chakra-Reise, 10 Min., gestreamt
 };
 // ohne Meditation (stiller Timer): gewähltes Zweitstück, sonst die luftige Atem-Musik
 const musicFor = (medId) => MUSIC_ALT[settings.musicTrack] || MUSIC[medId] || MUSIC.atem;
@@ -2195,7 +2206,7 @@ async function start() {
     times = Sound.schedule(cfg);
     planned = settings.minutes;
   }
-  session = { times, cfg, startedAt: Date.now(), planned, title, guided: !!med, sleep: !!(med && med.sleep) };
+  session = { times, cfg, startedAt: Date.now(), planned, title, guided: !!med, medId: med ? med.id : null, sleep: !!(med && med.sleep) };
   session.dim = session.sleep || times.tEnd - times.tGong1 >= DIM_FROM;
   armVeil();
   $("addNote").hidden = true; lastEntryId = null;
@@ -2241,22 +2252,79 @@ function pause() {
     const it = s.cfg.plan.items.find(i => s.pos > i.t && s.pos < i.t + i.len + 0.2);
     if (it) s.pos = Math.max(0, it.t - 1.4);
   }
-  s.paused = true;
+  s.paused = true; app.classList.add("is-paused");
   Sound.cancel(); Veil.reset(); releaseWakeLock();
   cancelAnimationFrame(rafId); clearInterval(tickId);
   elPhase.textContent = "Pause"; elPhase.className = "bowl-phase";
   elMain.textContent = "Weiter"; elMain.className = "bowl-main word";
-  elSub.textContent = `noch ${fmt(remain)}`;
+  pausedLabel(s, remain);
   hint.textContent = "";
-  bowlBtn.setAttribute("aria-label", `Meditation fortsetzen, noch ${fmtMinutes(remain)}`);
   $("timeline").hidden = true; $("endBtn").hidden = false;
 }
-function resume() {
+function pausedLabel(s, remain) {
+  elSub.textContent = `noch ${fmt(remain)}`;
+  bowlBtn.setAttribute("aria-label", `Meditation fortsetzen, noch ${fmtMinutes(remain)}`);
+}
+
+/* Einstellungen in der Pause: Beim Fortsetzen wird die Sitzung ohnehin neu geplant; vorher übernimmt sie die
+   aktuellen Einstellungen (Lautstärken, Klangschale, Musik an/aus und Stück, Klangkulisse, Stimme). Dauer und
+   Meditation bleiben. Eine andere Stimme setzt am selben Satz an (gleiche Abschnitte und Pausen, andere Zeitmarken);
+   Meditationen mit fester Stimme behalten sie (voiceFor). Was nachgeladen werden muss, wird schon beim Schließen
+   der Einstellungen geholt; Ketten-Promise, damit zwei Läufe die Stelle nicht doppelt umrechnen. */
+function refreshPaused(s) {
+  s.prep = (s.prep || Promise.resolve()).then(() => applySettings(s)).catch(() => {});
+  return s.prep;
+}
+async function applySettings(s) {
+  const c = s.cfg, med = s.medId ? medById(s.medId) : null;
+  Object.assign(c, {
+    bowl: settings.bowl, gongVol: settings.gongVol, oceanVol: settings.oceanVol, voiceVol: settings.voiceVol,
+    musicVol: settings.musicVol, ambVol: settings.ambienceVol,
+  });
+  const m = settings.music ? musicFor(s.medId) : null;
+  if (!m) c.musicBuf = null;
+  else if (m !== c.music || !c.musicBuf) {
+    let buf = null; try { buf = await Guided.music(Sound.ctx, s.medId); } catch (e) {} // ohne Musik weiter
+    c.musicBuf = buf; c.music = m;
+  }
+  const ambId = AMBIENCE[settings.ambience] ? settings.ambience : null;
+  if ((c.amb ? c.amb.id : null) !== ambId) c.amb = await loadAmbience();
+  if (med) {
+    const v = voiceFor(med);
+    if (v !== c.voice) {
+      try {
+        const buf = await Guided.buffer(Sound.ctx, med.id, v), plan = guidedPlan(med, v);
+        s.pos = mapPlanPos(c.plan, plan, s.pos);
+        Object.assign(c, { buf, plan, voice: v });
+        s.title = `${med.title} · ${voiceById(v).name}`; s.planned = Math.round(plan.tEnd / 60);
+      } catch (e) {} // nicht geladen (offline): bisherige Stimme bleibt
+    }
+  }
+  if (session === s && s.paused) pausedLabel(s, (s.guided ? c.plan.tEnd : c.arrive + c.meditate) - s.pos);
+}
+// Stelle einer geführten Sitzung in einen anderen Plan (andere Stimme) übertragen: gleicher Satz bzw. gleicher
+// Abstand nach dem letzten gesprochenen Satz (die Pausen sind bei allen Stimmen gleich)
+function mapPlanPos(a, b, pos) {
+  let i = -1;
+  while (i + 1 < a.items.length && a.items[i + 1].t <= pos + 0.01) i++;
+  if (i < 0) return pos;
+  const x = a.items[i], y = b.items[i], next = b.items[i + 1];
+  if (pos < x.t + x.len) return Math.max(0, y.t - 1.4); // im Satz: am Satzanfang
+  const p = y.t + y.len + (pos - x.t - x.len);
+  return next ? Math.min(p, next.t - 1.4) : Math.min(p, b.tEnd - 0.5);
+}
+async function resume() {
   const s = session;
+  if (s.resuming) return;
   Sound.ensure(true); requestWakeLock(); // noch im Fingertipp
+  s.resuming = true;
+  const slow = setTimeout(() => { if (s.resuming) elSub.textContent = "Wird geladen …"; }, 300);
+  await refreshPaused(s);
+  clearTimeout(slow); s.resuming = false;
+  if (session !== s || !s.paused) return; // inzwischen beendet
   const cfg = { ...s.cfg, skip: s.pos };
   s.times = s.guided ? Sound.scheduleGuided(cfg) : Sound.schedule(cfg);
-  s.paused = false;
+  s.paused = false; app.classList.remove("is-paused");
   showRunning(); armVeil(); run();
   const turn = s.turn = {};
   Sound.check(1500).then((ok) => {
@@ -2295,7 +2363,7 @@ function endSession(keepAudio) {
   if (!keepAudio) Sound.session = null;
   Veil.reset();
   Schale.rest();
-  $("endBtn").hidden = true;
+  $("endBtn").hidden = true; app.classList.remove("is-paused");
   session = null;
   cancelAnimationFrame(rafId); clearInterval(tickId);
   releaseWakeLock();
@@ -2830,6 +2898,7 @@ function openSettings(focus) {
   $("bowlValue").textContent = (BOWLS.find(b => b.id === settings.bowl) || BOWLS[0]).name;
   buildAmbList();
   setDisclosure("voice", focus === "voice"); setDisclosure("bowl", false); setDisclosure("amb", false); setDisclosure("vol", false);
+  $("pauseNote").hidden = !(session && session.paused);
   const body = dlg.querySelector(".sheet-body"); body.scrollTop = 0;
   dlg.showModal();
   if (focus === "voice") requestAnimationFrame(() => { body.scrollTop += $("voiceBox").getBoundingClientRect().top - body.getBoundingClientRect().top - 16; });
@@ -2988,6 +3057,7 @@ function enablePage(d, close) {
 function closeSettings() { Sound.ctx && Sound.stopPreview(); closeSheet(dlg); }
 $("openSettings").addEventListener("click", () => { Haptics.tap(); openSettings(); });
 $("closeSettings").addEventListener("click", closeSettings);
+dlg.addEventListener("sheetclosed", () => { if (session && session.paused) refreshPaused(session); }); // Nachzuladendes schon jetzt holen
 enableSheet(dlg, closeSettings);
 
 /* ---------- Motive bewegen sich kurz, wenn man eine Meditation auswählt ----------
