@@ -273,7 +273,34 @@ def sun():
     return "".join(out)
 
 
-ALL = {"atem": dandelion, "koerper": body, "schlaf": lavender, "metta": lotus, "pause": cairn, "dank": sun}
+CHAKRA = ["#E5484D", "#F76B15", "#FFC53D", "#46A758", "#3E9BE6", "#5B5BD6", "#A855F7"]  # Wurzel → Krone
+
+
+def chakras():
+    """Sieben Lichter übereinander, aus einer kleinen Lotusblüte bis zum Scheitel – für die Chakra-Reise."""
+    cx, by, step = 168, 89, 10.5
+    out = [f'<path class="m-line" d="M{cx} {by - 2}L{cx} {by - 6 * step - 6}" stroke-width="0.8" stroke-opacity="0.45"/>']
+    # Lotus als Sitz: drei Blätter und zwei flache Seitenblätter
+    for a, ln, w in [(-62, 15, 4.5), (62, 15, 4.5), (-28, 18, 5), (28, 18, 5), (0, 20, 5.5)]:
+        r = math.radians(a)
+        tx, ty = cx + ln * math.sin(r), by + 6 - ln * math.cos(r)
+        nx, ny = math.cos(r), math.sin(r)
+        mx, my = cx + 0.45 * (tx - cx), by + 6 + 0.45 * (ty - by - 6)
+        out.append(f'<path class="m-fill" d="M{cx} {by + 6}Q{f(mx + w * nx)} {f(my + w * ny)} {f(tx)} {f(ty)}'
+                   f'Q{f(mx - w * nx)} {f(my - w * ny)} {cx} {by + 6}Z" fill-opacity="0.08"/>')
+    for i, col in enumerate(CHAKRA):
+        y = by - 4 - i * step
+        out.append(f'<g class="light" data-c="{cx},{f(y)}">'
+                   f'<circle class="glow" cx="{cx}" cy="{f(y)}" r="7" fill="{col}" opacity="0"/>'
+                   f'<circle class="m-fill" cx="{cx}" cy="{f(y)}" r="{f(3.6 + 0.15 * i)}"/></g>')
+    # Halo über dem Scheitel
+    out.append(f'<ellipse class="m-line halo" data-c="{cx},{f(by - 4 - 6 * step)}" cx="{cx}" cy="{f(by - 4 - 6 * step)}" rx="10" ry="10" stroke-width="0.8" stroke-opacity="0.4"/>')
+    for x, y, rr in [(cx - 46, 26, 1.0), (cx + 44, 40, 0.9), (cx + 30, 14, 0.7)]:
+        out.append(f'<circle class="m-dot mote" cx="{x}" cy="{y}" r="{rr}" opacity="0.6"/>')
+    return "".join(out)
+
+
+ALL = {"atem": dandelion, "koerper": body, "schlaf": lavender, "metta": lotus, "pause": cairn, "dank": sun, "chakra": chakras}
 
 if __name__ == "__main__":
     motif = json.dumps({k: fn() for k, fn in ALL.items()}, ensure_ascii=False)
