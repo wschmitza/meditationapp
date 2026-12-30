@@ -432,7 +432,7 @@ main {
 
 /* ---------- Dauer (aufgabenbezogen, daher auf dem Hauptscreen) ---------- */
 .controls { min-height: 104px; display: grid; place-items: center; width: 100%; }
-.controls > .stepper:not([hidden]) + .music-chip { margin-top: 10px; }
+.controls > .stepper:not([hidden]) ~ .music-chip, .controls > .guided-pill:not([hidden]) + .music-chip { margin-top: 10px; }
 /* dezenter Hinweis im Timer: Musik an/aus, antippen schaltet um */
 .music-chip {
   display: inline-flex; align-items: center; gap: 6px;
@@ -970,9 +970,6 @@ input[type="range"]::-moz-range-thumb {
           <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
         </button>
       </div>
-      <button class="music-chip" id="musicChip" type="button" role="switch" aria-checked="true">
-        <svg class="icon" aria-hidden="true"><use href="#i-music"/></svg><span id="musicChipText">Mit Hintergrundmusik</span>
-      </button>
       <div class="guided-pill" id="guidedPill" hidden>
         <button class="gp-main" id="guidedOpen" type="button" aria-haspopup="dialog">
           <span class="gp-art" id="gpArt" aria-hidden="true"></span>
@@ -982,6 +979,9 @@ input[type="range"]::-moz-range-thumb {
           <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
         </button>
       </div>
+      <button class="music-chip" id="musicChip" type="button" role="switch" aria-checked="true">
+        <svg class="icon" aria-hidden="true"><use href="#i-music"/></svg><span id="musicChipText">Mit Hintergrundmusik</span>
+      </button>
       <ol class="timeline" id="timeline" hidden aria-label="Ablauf">
         <li id="tl-arrive">Ankommen</li>
         <li id="tl-meditate">Meditation</li>
@@ -1934,7 +1934,7 @@ function renderIdle() {
     $("gpArt").className = "gp-art art-" + med.id;
     $("gpArt").innerHTML = motifSvg(med.id, true);
     $("gpTitle").textContent = med.title;
-    $("gpSub").textContent = `${v.name} · ${min} Min.${settings.music ? " · mit Musik" : ""}`;
+    $("gpSub").textContent = `${v.name} · ${min} Min.`;
   } else {
     elSub.textContent = `${settings.minutes} Min. + 20 s Ankommen`;
     bowlBtn.setAttribute("aria-label", `Meditation beginnen, ${settings.minutes} Minuten`);
@@ -1943,7 +1943,7 @@ function renderIdle() {
   $("shorter").disabled = settings.minutes === DURATIONS[0];
   $("longer").disabled = settings.minutes === DURATIONS[DURATIONS.length - 1];
   $("stepper").hidden = !!med; $("guidedPill").hidden = !med; $("timeline").hidden = true;
-  $("musicChip").hidden = !!med; syncMusicUI();
+  $("musicChip").hidden = false; syncMusicUI(); // auch bei geführten: ein Tipp schaltet die Musik ab
   bar.setAttribute("stroke-dasharray", "0 1000"); bar.setAttribute("opacity", "0"); bar.classList.remove("ending");
   hint.textContent = "";
 }
