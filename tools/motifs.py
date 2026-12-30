@@ -246,7 +246,34 @@ def cairn():
     return "".join(out)
 
 
-ALL = {"atem": dandelion, "koerper": body, "schlaf": lavender, "metta": lotus, "pause": cairn}
+def sun():
+    """Aufgehende Sonne über sanften Hügeln – für die Dankbarkeit."""
+    cx, gy, r = 168, 80, 20
+    out = [f'<ellipse class="aura" cx="{cx}" cy="{gy - 6}" rx="70" ry="44" fill="url(#g-aura)" opacity="0"/>',
+           f'<clipPath id="c-dank"><rect x="80" y="0" width="180" height="{gy}"/></clipPath>',
+           f'<g class="sun" clip-path="url(#c-dank)"><circle class="m-fill" cx="{cx}" cy="{gy}" r="{r}"/>']
+    # Strahlen: kurze Linien rund um die Sonne, nur über dem Horizont
+    for ang in range(-80, 81, 20):
+        a = math.radians(ang)
+        x0, y0 = cx + (r + 6) * math.sin(a), gy - (r + 6) * math.cos(a)
+        x1, y1 = cx + (r + 15) * math.sin(a), gy - (r + 15) * math.cos(a)
+        out.append(f'<path class="m-line ray" data-a="{ang}" d="M{f(x0)} {f(y0)}L{f(x1)} {f(y1)}" stroke-width="1.1" stroke-linecap="round"/>')
+    out.append("</g>")
+    # Hügel und Horizont
+    out.append(f'<g class="m-line" stroke-width="0.9" stroke-opacity="0.75">'
+               f'<path d="M{cx-74} {gy}C{cx-40} {gy-1} {cx+40} {gy+1} {cx+74} {gy}"/>'
+               f'<path d="M{cx-70} {gy+9}C{cx-44} {gy+1} {cx-18} {gy+3} {cx+4} {gy+10}" stroke-opacity="0.55"/>'
+               f'<path d="M{cx-6} {gy+12}C{cx+18} {gy+4} {cx+44} {gy+5} {cx+68} {gy+12}" stroke-opacity="0.45"/></g>')
+    # zwei Halme vorn
+    for x, tx, h in [(cx - 50, -6, 15), (cx - 46, 3, 12)]:
+        P = [(x, gy + 8), (x + 1, gy + 8 - h * 0.4), (x + tx * 0.4, gy + 8 - h * 0.75), (x + tx, gy + 8 - h)]
+        out.append(frond_open(P) + stem_path(P, 0.9) + "</g>")
+    for x, y, rr in [(cx - 44, 24, 1.0), (cx + 48, 30, 0.9), (cx + 26, 12, 0.7)]:
+        out.append(f'<circle class="m-dot mote" cx="{x}" cy="{y}" r="{rr}" opacity="0.6"/>')
+    return "".join(out)
+
+
+ALL = {"atem": dandelion, "koerper": body, "schlaf": lavender, "metta": lotus, "pause": cairn, "dank": sun}
 
 if __name__ == "__main__":
     motif = json.dumps({k: fn() for k, fn in ALL.items()}, ensure_ascii=False)

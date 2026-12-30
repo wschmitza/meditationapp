@@ -7,7 +7,9 @@ Quellen in voller Qualität, damit App-Dateien jederzeit ohne neue ElevenLabs-Ko
   mit eingecheckt.
 - `atem-vergleich/Stimme-D…G-*.mp3` – vollständige Vergleichsfassungen „Ankommen im Atem“ (128 kbit/s, Hall
   enthalten), Quelle für `audio/atem-*.mp3` über `../rebuild_from_demo.py`.
-- `musik/*.mp3` – ElevenLabs-Music-Rohstücke (3–4 Min.): metta, pause, Restful_Resonance (vom Nutzer).
+- `dank/s01–s20.mp3` – Dankbarkeit, je Abschnitt eine Lana-Aufnahme im ElevenLabs-Original (128 kbit/s, 30.12.2026),
+  Quelle für `audio/dank-lana.mp3` über `../build_from_sections.py`.
+- `musik/*.mp3` – ElevenLabs-Music-Rohstücke (3–4 Min.): metta, pause, dank (Music v2.5), Restful_Resonance (vom Nutzer).
   Schleifen daraus mit `../make_music_loop.py`; neue Stücke mit `../make_music.py`.
 - `ambience/*.mp3` – ElevenLabs Sound Effects (`eleven_text_to_sound_v3`, 19.12.2026): bach, regen, wald
   (18-s-Schleifen, `loop: true`) und vogel1–3 (4-s-Einzelrufe). App-Dateien daraus kostenlos mit

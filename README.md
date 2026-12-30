@@ -15,7 +15,7 @@ zeigt die Auswahl dann als kleine Leiste; das × führt zurück zum stillen Time
 - **Reise durch den Körper** (ca. 11–13 Min.): Bodyscan von den Füßen bis zum Scheitel
 - **Sanft in den Schlaf** (ca. 15 Min.): Einschlafmeditation ohne Schlussgong; der Bildschirm
   wird nach 20 Sekunden fast schwarz (Tippen hellt kurz auf), das Meeresrauschen verebbt am Ende
-- Vier Stimmen: Elias, Thomas, Lana, Kathy – mit Hörprobe
+- Vier Stimmen: Elias, Thomas, Lana, Kathy – mit Hörprobe („Dankbarkeit“ gibt es nur mit Lana)
 - Ablauf: Gong → Anleitung mit langen Stille-Pausen → Meeresrauschen zum Schluss → Gong
 - Optional leise **Hintergrundmusik**, je Meditation ein eigenes Stück (ElevenLabs Music); setzt erst
   nach dem ersten Gong ein und tritt zum Schluss zurück; ein- und ausschaltbar
