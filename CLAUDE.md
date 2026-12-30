@@ -58,6 +58,11 @@
   Hinweis im Timer (19.12.2026 auf Wunsch): Kapsel `#musicChip` unter dem Stepper („♪ Mit Hintergrundmusik“ /
   „Ohne Musik“), Antippen schaltet um; „Ohne Anleitung“ auf der Seite Geführt zeigt Musik im Untertitel
   (`#medNoneSub`). Alle Musik-Anzeigen über `syncMusicUI()`.
+  Seit 30.12.2026 (Nutzerfrage „kann man die Musik abstellen?“) steht die Kapsel auch bei gewählter geführter Meditation
+  sichtbar unter der Leiste `#guidedPill`: ein Tipp schaltet die Musik für Timer und geführte Sitzungen ab/an.
+  VORGABE für alle künftigen Meditationen: Sprache und Musik immer als getrennte Dateien (nie zusammenmischen),
+  Musik individuell einstellbar (Regler, Stückwahl) oder ganz abschaltbar.
+  Rückmeldung 30.12.2026: Musik „Dankbarkeit“ etwas eintönig (kein neues Stück beauftragt; bei Gelegenheit abwechslungsreicher).
   Klangkulisse (19.12.2026 auf Wunsch, „Einfachheit ist oberste Regel“): Auswahl Aus/Bach mit Vögeln/Sanfter Regen/
   Waldmorgen (`AMBIENCE`, `settings.ambience`, aufklappbar unter der Musik, `#ambList`) + Regler „Klangkulisse“
   (`ambienceVol`, 50 %, Pegel 0,6 × vol()). Unabhängig von der Musik kombinierbar. Dateien `audio/ambience/`:
