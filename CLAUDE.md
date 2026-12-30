@@ -148,6 +148,24 @@
   (Pink-/Brown-Noise, Wellenhüllkurven, zeitvariabler Tiefpass, 30-s-Loop mit Überblendung).
   Parameter stehen im Array `BOWLS` in `index.html`.
 
+## Lautheit: Zielwerte für alle Stimmen, Musik und Klänge (30.12.2026, Nutzerwunsch „alles auf einem Niveau“)
+- Gemessen wird die empfundene Lautheit (EBU R128, `ffmpeg -af ebur128`), so wie es in der App ankommt, bei Regler 100 %.
+  Die Pausen zählen nicht mit (das Gating von R128 lässt die Stillen zwischen den Sätzen weg).
+- Angeglichen wird NUR über Faktoren in `index.html`, Dateien werden NICHT neu kodiert (nur eine verlustbehaftete Kodierung):
+  - Stimmen: `VOICE_NORM` (je Stimme) → **−22,5 LUFS**, gemessen NACH der Stimmkette (`equalizer=f=300:t=q:w=0.8:g=2.5,highshelf=f=5000:g=-4`).
+    Alle Meditationen einer Stimme liegen innerhalb ±0,4 dB, daher reicht ein Faktor je Stimme.
+  - Musik: `LEVEL.music` (je Datei, auch für Zweitstücke) → **−16,5 LUFS** × `musicLevel` (0,7 × Regler).
+  - Klangkulissen: `LEVEL.ambience` (je Klang) → **−21,5 LUFS**, gemessen als 10-Min.-Mischung wie in `scheduleAmbience`
+    (zwei Schleifen 0,75/0,5, Vogelrufe), Rauschen aus `renderNoise()`, dann `ambienceLevel` (0,6 × Regler).
+  - Klangschalen: `LEVEL.bowl` → alle wie die Tibetische (Standard): lautestes 3-s-Fenster −12 LUFS bei Spitze 0,85.
+    Gong-Regler-Standard 55 % bleibt (Nutzer fand den Gong früher zu laut).
+- Verhältnis bei den Standardreglern (Stimme 85 %, Musik 50 %, Klangkulisse 50 %, Gong 55 %): Stimme ca. −24,8 LUFS,
+  Musik ca. −29,2 (4,4 dB darunter), Klangkulisse ca. −35,9, Gong-Spitze ca. −20,3 (kurzzeitig).
+- Neue Stimme / neues Stück / neuer Klang: Datei messen, Faktor = 10^((Ziel − gemessen)/20) eintragen (fehlt er, gilt 1).
+  Vorher (gemessen 30.12.2026): Lana war nach VOICE_NORM ca. 1 dB lauter als Elias; „108 OM Chant“ 2,1 dB und
+  „Restful Resonance“ 1,3 dB leiser als die übrigen Stücke; Brown Noise 7 dB leiser als die anderen Klangkulissen;
+  Kristallschale 5,4 dB, Rin 1,6 dB lauter als die Tibetische Schale. Meeresrauschen (Timer-Ende) unverändert.
+
 ## Design-Vorgaben (vom Nutzer gewünscht, beibehalten)
 - App-Icon (21.12.2026 auf Wunsch): goldene Klangschale (Metallverlauf + Glanzlicht) auf Purpur (`#76206C` → `#1E0826`),
   ohne grünen Strich. Quelle `icons/icon.svg`; PNGs (PWA + `macos/…/AppIcon.appiconset`, dort abgerundet mit Schatten) daraus gerendert.
