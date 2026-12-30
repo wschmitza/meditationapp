@@ -245,6 +245,9 @@ Entschieden: native SwiftUI-App (nicht Tauri). Die PWA bleibt unverändert.
   zweite Haltung ohne Schatten (`.frame`, `.ghost`).
   Heller Kartengrund seit 30.12.2026 auf Wunsch Salbei nach Creme (`--art-chakra-1/2` `#EEF2E4`/`#D3E0CB`) statt Rosé („fleischfarben“ störte),
   Chakra-Punkte mit feinem Rand (`.core`), damit Gelb/Grün auf hellem Grund sichtbar bleiben. Rosé haben weiter Atem (und ähnlich Metta).
+  Umgebung (30.12.2026 auf Wunsch, Karte wirkte leer): `chakra_scene()` – alter Baum links (Laub aus Kreisen, Äste im Laub verdeckt), ruhendes
+  Rehkitz mit Tupfen (`deer()`, Blick zur Figur), Gebüsch + Gräser, Bodenlinie; eigene, zurückhaltende Farbe `--art-chakra-scene`
+  (hell `#3F6B4A`, dunkel `#9DB8A0`, `.scenery` Deckkraft 0,75). Sterne auch nicht in der Baumkrone (`starsHtml([[15, 31], [45, 83]])`).
 - Text: eigene Paraphrase (vom Nutzer freigegeben) nach einer englischen Vorlage. Die Übersetzung der Vorlage, ihre Korrektur und das PDF
   liegen NICHT im Repo (Urheberrecht, Repo öffentlich) und kommen auch nie in einen Branch oder PR. Überschriften und Regieanweisungen werden
   nicht gesprochen. Skript: `tools/guided/meditation-chakra.json` (61 Abschnitte, Pausen auf genau 25,0 Min. gestreckt, Sprache 665 s).
