@@ -11,6 +11,8 @@ Quellen in voller Qualität, damit App-Dateien jederzeit ohne neue ElevenLabs-Ko
   Quelle für `audio/dank-lana.mp3` über `../build_from_sections.py`.
 - `chakra/s01–s61.mp3` – Chakra-Reise in den Schlaf, je Abschnitt eine Lana-Aufnahme im ElevenLabs-Original
   (128 kbit/s, Tempo 0,86, 30.12.2026), Quelle für `audio/chakra-lana.mp3` über `../build_from_sections.py`.
+- `dank-elias/s01–s20.mp3` und `chakra-elias/s01–s61.mp3` – dieselben Abschnitte mit Elias (128 kbit/s, Tempo 0,9 bzw. 0,86,
+  30.12.2026), Quelle für `audio/dank-elias.mp3` und `audio/chakra-elias.mp3` (Aufruf mit `elias` statt `lana`).
 - Chakra-Musik: das gekaufte Original („108 OM Chant: 432 Hz & 639 Hz Healing Frequencies“, Jd Don, ElevenLabs
   Marketplace, WAV, 10 Min.) liegt bewusst NICHT im Repo (Lizenz: keine Weitergabe), sondern auf dem Mac unter
   `~/Cowork/Musik-Originale/`. Nur die fertige App-Schleife `audio/music/chakra-om.mp3` ist eingecheckt.
