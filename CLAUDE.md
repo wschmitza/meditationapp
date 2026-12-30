@@ -62,7 +62,20 @@
   sichtbar unter der Leiste `#guidedPill`: ein Tipp schaltet die Musik für Timer und geführte Sitzungen ab/an.
   VORGABE für alle künftigen Meditationen: Sprache und Musik immer als getrennte Dateien (nie zusammenmischen),
   Musik individuell einstellbar (Regler, Stückwahl) oder ganz abschaltbar.
-  Rückmeldung 30.12.2026: Musik „Dankbarkeit“ etwas eintönig (kein neues Stück beauftragt; bei Gelegenheit abwechslungsreicher).
+  Rückmeldung 30.12.2026: Musik „Dankbarkeit“ etwas eintönig → am selben Tag neues, abwechslungsreicheres Stück (s. u.).
+  LANGE MUSIK (30.12.2026, Nutzerwunsch: Wiederholung frühestens nach 5 Min., auch für Meditationen > 30 Min.):
+  `MUSIC[..].stream = true` → nicht dekodiert (7 Min. Stereo wären ~160 MB RAM), sondern als Blob geladen
+  (`Guided.music()` gibt `{stream, blob, url}` zurück) und aus zwei <audio>-Elementen über `createMediaElementSource`
+  gespielt (`Sound.streamMusic`): Datei = Schleife (`loop`) + `xfade` s Fortsetzung; am Schleifenende setzt das zweite
+  Element am Anfang ein, gleiche Leistung über `xfade` s. iOS gibt Elemente nur im Fingertipp frei: `ensure()` →
+  `unlockMusic()` hält zwei freigegebene Elemente im Pool (`musicPool`). Spielt ein Element nicht (play() abgelehnt),
+  wird doch dekodiert und auf der Audio-Uhr verkettet (`chainMusic`). Datei bauen: `tools/make_music_stream.py`
+  (EINE Kodierung, 96 kbit/s). Erstes Stück: Dankbarkeit `audio/music/dank-lang.mp3` (ElevenLabs Music v2.5, 7 Min.,
+  A-Dur, 3.149 Credits mit MCP-Rabatt; Ausschnitt 5–412 s → Schleife 397 s = 6:37, 4,9 MB; Rohstück
+  `tools/originals/musik/dank-lang.mp3`, 192 kbit/s). Das frühere Dankbarkeits-Stück bleibt auf Wunsch als drittes
+  wählbares Stück „Goldene Ruhe“ (`MUSIC_ALT.goldruhe`, `audio/music/dank.mp3`). Neue lange Stücke: neue Dateinamen
+  verwenden (Audio-Cache ist unveränderlich). Musik-MP3s der kurzen Schleifen sind 112 kbit/s.
+  Kosten laut MCP-Schätzung (estimate_only) etwa doppelt so hoch wie die tatsächliche Abbuchung (7 Min.: 5.775 geschätzt, 3.149 abgebucht).
   Klangkulisse (19.12.2026 auf Wunsch, „Einfachheit ist oberste Regel“): Auswahl Aus/Bach mit Vögeln/Sanfter Regen/
   Waldmorgen (`AMBIENCE`, `settings.ambience`, aufklappbar unter der Musik, `#ambList`) + Regler „Klangkulisse“
   (`ambienceVol`, 50 %, Pegel 0,6 × vol()). Unabhängig von der Musik kombinierbar. Dateien `audio/ambience/`:

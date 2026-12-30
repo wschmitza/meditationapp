@@ -1078,6 +1078,11 @@ input[type="range"]::-moz-range-thumb {
         <span class="row-text"><span class="row-title">Restful Resonance</span><span class="row-sub">Sanfte Klänge, für alle Meditationen gleich</span></span>
         <svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg>
       </button></li>
+      <li><button class="row" type="button" role="radio" data-id="goldruhe" aria-checked="false">
+        <svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg>
+        <span class="row-text"><span class="row-title">Goldene Ruhe</span><span class="row-sub">Das gleichmäßige Stück der Dankbarkeit, für alle Meditationen</span></span>
+        <svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg>
+      </button></li>
     </ul>
     <p class="section-footer">Setzt nach dem ersten Gong leise ein und tritt zum Schluss zurück. Tippe auf ein Stück, um es auszuwählen und anzuhören.</p>
 
@@ -1400,6 +1405,7 @@ const Sound = {
       this.ctx = ctx; this.born = performance.now();
     }
     if (wake) this.wakeSession(this.ctx.sampleRate); // nur wenn nötig, nicht bei jedem Antippen
+    this.unlockMusic();
     if (this.ctx.state !== "running") this.ctx.resume().catch(() => {});
     this.keepAlive();
     // winziger stiller Puffer: gibt die Ausgabe im Fingertipp frei
@@ -1513,11 +1519,113 @@ const Sound = {
     gain.gain.setValueAtTime(0, t); gain.gain.linearRampToValueAtTime(v, t + 1.5);
     gain.gain.setValueAtTime(v, t + 5); gain.gain.linearRampToValueAtTime(0, t + 7);
     gain.connect(ctx.destination);
+    if (buf.stream) { // langes Stück: kurz aus dem <audio>-Element anspielen
+      const h = this.streamVoice(ctx, gain, buf.url); if (!h) return;
+      h.play(m.pad + 20); h.stop(t + 7.1);
+      this.preview = { src: h, gain }; return;
+    }
     const src = ctx.createBufferSource(); src.buffer = buf; src.connect(gain);
     src.start(t, m.pad + 20); src.stop(t + 7.1);
     this.preview = { src, gain };
   },
   musicLevel(volume) { return 0.7 * this.vol(volume); }, // deutlich unter der (angehobenen) Stimme
+
+  /* Lange Musikstücke (MUSIC[..].stream) werden nicht dekodiert, sondern aus einem <audio>-Element
+     über den Audiokontext gespielt: 7 Min. Stereo wären dekodiert rund 160 MB Arbeitsspeicher, so bleibt
+     es bei der MP3 (ca. 5 MB). iOS gibt ein Element nur im Fingertipp frei; ensure() hält deshalb zwei
+     freigegebene Elemente bereit (Pool), die eine Sitzung oder Hörprobe übernimmt. */
+  musicPool: null,
+  unlockMusic() {
+    if (this.musicPool && this.musicPool.length >= 2) return;
+    const silent = this.keeper && this.keeper.src;
+    this.musicPool = [0, 1].map(() => {
+      const a = document.createElement("audio");
+      a.setAttribute("playsinline", ""); a.preload = "auto";
+      if (silent) { a.src = silent; const p = a.play(); if (p && p.then) p.then(() => a.pause(), () => {}); }
+      return a;
+    });
+  },
+  // ein Element aus dem Pool an den Kontext hängen; play(off) / fade(t, ein, dauer) / stop(t)
+  streamVoice(ctx, out, url) {
+    const a = (this.musicPool && this.musicPool.pop()) || document.createElement("audio");
+    a.setAttribute("playsinline", ""); a.loop = false; a.preload = "auto";
+    let src; try { src = ctx.createMediaElementSource(a); } catch (e) { return null; }
+    const g = ctx.createGain(); g.gain.value = 1; src.connect(g); g.connect(out);
+    a.src = url;
+    let timer = 0, dead = false;
+    const h = {
+      a, g,
+      play(off) {
+        try { a.currentTime = off; } catch (e) {}
+        const p = a.play(); return p && p.then ? p : Promise.resolve();
+      },
+      // gleiche Leistung: ein = sin, aus = cos
+      fade(t, fadeIn, dur) {
+        const n = 16, c = new Float32Array(n + 1);
+        for (let i = 0; i <= n; i++) c[i] = fadeIn ? Math.sin(i / n * Math.PI / 2) : Math.cos(i / n * Math.PI / 2);
+        g.gain.cancelScheduledValues(t); g.gain.setValueCurveAtTime(c, t, dur);
+      },
+      stop(t) {
+        if (dead) return;
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          dead = true; a.pause(); a.removeAttribute("src"); try { a.load(); } catch (e) {}
+          try { g.disconnect(); } catch (e) {}
+        }, Math.max(0, (t - ctx.currentTime) * 1000));
+      },
+    };
+    return h;
+  },
+  /* Lange Musik als Schleife: Datei = Schleife (m.loop) + m.xfade Sekunden Fortsetzung. Erreicht ein Element
+     das Schleifenende, setzt das andere am Anfang ein und beide blenden über m.xfade s ineinander. */
+  streamMusic(ctx, out, m, url, nodes, tIn, tStop) {
+    const now = ctx.currentTime; if (tStop <= now) return;
+    const L = m.loop, X = m.xfade, vs = [this.streamVoice(ctx, out, url), this.streamVoice(ctx, out, url)];
+    if (!vs[0] || !vs[1]) return;
+    let cur = 0, poll = 0, over = false;
+    const off = now > tIn ? (now - tIn) % L : 0; // nach einer Pause an der passenden Stelle weiter
+    const run = { stop: (t) => { over = true; clearInterval(poll); vs.forEach(v => v.stop(t)); } };
+    nodes.push(run);
+    vs[1].g.gain.value = 0;
+    vs[0].play(off).catch(() => { // Element wird nicht abgespielt: dekodieren und als Puffer spielen
+      if (over) return; run.stop(ctx.currentTime);
+      Guided.decodeStream(ctx, m).then((buf) => {
+        if (buf && ctx.state !== "closed" && !this.cancelled(nodes)) this.chainMusic(ctx, out, buf, m, nodes, tIn, tStop);
+      }).catch(() => {});
+    });
+    poll = setInterval(() => {
+      if (over) return;
+      if (ctx.currentTime >= tStop) { run.stop(ctx.currentTime); return; }
+      const v = vs[cur];
+      if (v.a.currentTime < L || v.a.paused) return;
+      const nx = vs[1 - cur], t = ctx.currentTime + 0.05;
+      nx.play(0).catch(() => {});
+      nx.fade(t, true, X); v.fade(t, false, X);
+      setTimeout(() => { if (!over) v.a.pause(); }, (X + 0.5) * 1000);
+      cur = 1 - cur;
+    }, 200);
+  },
+  // Ersatz, falls das Element nicht spielt: dekodierte Schleifen auf der Audio-Uhr aneinander überblenden
+  chainMusic(ctx, out, buf, m, nodes, tIn, tStop) {
+    const L = m.loop, X = m.xfade, c = [0, 0.38, 0.71, 0.92, 1];
+    for (let k = 0; tIn + k * L < tStop; k++) {
+      const t = tIn + k * L, e = t + L, g = ctx.createGain(); g.connect(out);
+      const pts = k ? c.map((v, i) => [t + i * X / 4, v]) : [[t, 1]];
+      if (e < tStop) pts.push(...c.map((v, i) => [e + i * X / 4, c[4 - i]]));
+      this.line(ctx, g.gain, pts);
+      const s = ctx.createBufferSource(); s.buffer = buf; s.connect(g);
+      this.play(ctx, s, nodes, t, 0, { len: Math.min(L + X, buf.duration), stop: Math.min(tStop, e + X) });
+    }
+  },
+  cancelled(nodes) { return !this.session || this.session.nodes !== nodes; },
+  // Hintergrundmusik ab tIn auf mg legen (kurze Stücke: Puffer-Schleife, lange: gestreamt)
+  musicSource(ctx, mg, cfg, nodes, tIn, tStop) {
+    const m = cfg.music;
+    if (cfg.musicBuf.stream) { this.streamMusic(ctx, mg, m, cfg.musicBuf.url, nodes, tIn, tStop); return; }
+    const s = ctx.createBufferSource(); s.buffer = cfg.musicBuf; s.connect(mg);
+    s.loop = true; s.loopStart = m.pad; s.loopEnd = m.pad + m.loop;
+    this.play(ctx, s, nodes, tIn, m.pad, { stop: tStop });
+  },
   ambienceLevel(volume) { return 0.6 * this.vol(volume); },
   async previewAmbience(id, volume) {
     const ctx = this.ensure(); this.stopPreview();
@@ -1666,9 +1774,7 @@ const Sound = {
         : [Math.max(tIn + 13, tClose), tEnd - 1, tEnd];         // während der Schlussworte ausblenden, der Schlussgong klingt allein
       this.line(ctx, mg.gain, [[tIn, 0], [tIn + 12, v], [tFade, v], [tOut, 0]]);
       mg.connect(master);
-      const s = ctx.createBufferSource(); s.buffer = cfg.musicBuf; s.connect(mg);
-      s.loop = true; s.loopStart = m.pad; s.loopEnd = m.pad + m.loop;
-      this.play(ctx, s, nodes, tIn, m.pad, { stop: tStop });
+      this.musicSource(ctx, mg, cfg, nodes, tIn, tStop);
     }
     // Klangkulisse: von Anfang an; normal mit den Schlussworten ausblenden, beim Einschlafen mit dem Rauschen
     if (cfg.sleep) this.scheduleAmbience(ctx, master, cfg.amb, cfg.ambVol, t0, Math.max(t0 + 9, tEnd - 60), tEnd + 15, nodes);
@@ -1686,9 +1792,7 @@ const Sound = {
     const tFade = Math.max(tIn + 13, Math.min(tSwell, tEnd - 15)), tOut = Math.min(tEnd - 1, tFade + 30);
     this.line(ctx, mg.gain, [[tIn, 0], [tIn + 12, v], [tFade, v], [tOut, 0]]);
     mg.connect(master);
-    const s = ctx.createBufferSource(); s.buffer = cfg.musicBuf; s.connect(mg);
-    s.loop = true; s.loopStart = m.pad; s.loopEnd = m.pad + m.loop;
-    this.play(ctx, s, nodes, tIn, m.pad, { stop: tOut + 0.5 });
+    this.musicSource(ctx, mg, cfg, nodes, tIn, tOut + 0.5);
   },
 
   /* plant eine ganze Sitzung; gibt Zeitpunkte (Audio-Uhr) zurück */
@@ -1758,10 +1862,14 @@ const MUSIC = {
   schlaf:  { file: "audio/music/schlaf.mp3",  pad: 1, loop: 135 },
   metta:   { file: "audio/music/metta.mp3",   pad: 1, loop: 135 },
   pause:   { file: "audio/music/pause.mp3",   pad: 1, loop: 135 },
-  dank:    { file: "audio/music/dank.mp3",    pad: 1, loop: 135 },
+  // lang und abwechslungsreich (30.12.2026, 7 Min.): wird gestreamt, Wiederholung erst nach 6:37 Min.
+  dank:    { file: "audio/music/dank-lang.mp3", pad: 0, loop: 397, xfade: 10, stream: true },
 };
 /* Wählbares Zweitstück (ElevenLabs, vom Nutzer geliefert), für alle Meditationen gleich */
-const MUSIC_ALT = { resonance: { file: "audio/music/resonance.mp3", pad: 1, loop: 160 } };
+const MUSIC_ALT = {
+  resonance: { file: "audio/music/resonance.mp3", pad: 1, loop: 160 },
+  goldruhe:  { file: "audio/music/dank.mp3", pad: 1, loop: 135 }, // das frühere, ruhigere Dankbarkeits-Stück
+};
 // ohne Meditation (stiller Timer): gewähltes Zweitstück, sonst die luftige Atem-Musik
 const musicFor = (medId) => MUSIC_ALT[settings.musicTrack] || MUSIC[medId] || MUSIC.atem;
 
@@ -1828,9 +1936,19 @@ const Guided = {
     const m = musicFor(medId); if (!m) return null;
     if (this.musicBuf && this.musicBuf.url === m.file) return this.musicBuf.buf;
     const r = await fetch(m.file); if (!r.ok) throw new Error("HTTP " + r.status);
-    const buf = await decodeAudio(ctx, await r.arrayBuffer());
+    let buf;
+    if (m.stream) { // langes Stück: nur die MP3 im Speicher halten, abgespielt wird aus einem <audio>-Element
+      const blob = await r.blob();
+      buf = { stream: true, blob, url: URL.createObjectURL(blob) };
+    } else buf = await decodeAudio(ctx, await r.arrayBuffer());
     this.musicBuf = { url: m.file, buf };
     return buf;
+  },
+  // Notfall: gestreamtes Stück doch dekodieren (wenn das <audio>-Element nicht abspielt)
+  async decodeStream(ctx, m) {
+    const h = this.musicBuf && this.musicBuf.url === m.file && this.musicBuf.buf;
+    const ab = h && h.blob ? await h.blob.arrayBuffer() : await (await fetch(m.file)).arrayBuffer();
+    return decodeAudio(ctx, ab);
   },
   ambBufs: new Map(),
   ambFile(ctx, url) {
