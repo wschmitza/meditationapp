@@ -216,9 +216,14 @@ Entschieden: native SwiftUI-App (nicht Tauri). Die PWA bleibt unverändert.
 - Text: eigene Paraphrase (vom Nutzer freigegeben) nach einer englischen Vorlage. Die Übersetzung der Vorlage, ihre Korrektur und das PDF
   liegen NICHT im Repo (Urheberrecht, Repo öffentlich) und kommen auch nie in einen Branch oder PR. Überschriften und Regieanweisungen werden
   nicht gesprochen. Skript: `tools/guided/meditation-chakra.json` (61 Abschnitte, Pausen auf genau 25,0 Min. gestreckt, Sprache 665 s).
-- Erzeugt wie Dankbarkeit über das ElevenLabs-MCP: Flow „Stille – Chakra-Reise in den Schlaf (Lana)“, Tempo 0,86; Kontozähler danach 18.706 von 123.723 (vorher 5.711), also ca. 13.000 Credits, obwohl die Laufergebnisse nur ca. 4.900 anzeigten.
+- Erzeugt wie Dankbarkeit über das ElevenLabs-MCP: Flow „Stille – Chakra-Reise in den Schlaf (Lana)“, Tempo 0,86: 61 Knoten, je EINE Aufnahme (keine Wiederholung), ca. 4.870 Credits.
+  Kontozähler stieg im selben Zeitraum um ca. 13.000 (5.711 → 18.706): die übrigen ~8.100 fallen zeitlich mit dem Kauf der Musik
+  durch den Nutzer zusammen (WAV-Download 10:01 UTC, Marktplatz zahlt in Credits), nicht mit Aufnahmen.
   Originale `tools/originals/chakra/`. `build_from_sections.py` schreibt jetzt `sleep` ins Manifest und wertet beim Schneiden auch die
   kürzeste Schnittpause (sonst landete ein Schnitt bei kurzen Ein-Wort-Fragmenten wie „Rot.“ mitten im Wort).
+- RICHTWERT Sprache (ElevenLabs-MCP, Multilingual v2, mit 50 % MCP-Rabatt, der beim Zähler wirklich ankommt): ca. 0,46 Credits je
+  Zeichen des Prompts INKLUSIVE der `<break time="1.5s" />`-Tags (22 Zeichen je ` | `), also ca. 460 Credits je 1.000 Prompt-Zeichen
+  bzw. ca. 580 je 1.000 gesprochene Zeichen bei so vielen Atempausen wie hier. Ohne Rabatt das Doppelte. Vorher mit estimate_only prüfen.
 - Musik: vom Nutzer gekauftes Marketplace-Stück „108 OM Chant“ (Jd Don, instrumental, 10 Min.); Original außerhalb des Repos
   (`~/Cowork/Musik-Originale/`). Schleife 8–585 s (`make_music_stream.py`) → `audio/music/chakra-om.mp3`, `MUSIC.chakra` mit
   `stream: true`, loop 567, xfade 10: Wiederholung erst nach 9:27 Min. Keine Ersatzmusik für dieses Stück erzeugen.
