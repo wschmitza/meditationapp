@@ -138,7 +138,7 @@
 - Schalter (Hintergrundmusik, Dunkles Design) eingeschaltet purpur (`--switch-on`), KEIN Grün (23.12.2026 auf Wunsch).
 - Fokusrahmen (violette Umrandung) nur bei Tastaturbedienung (`html.keys`), nie nach Fingertipp (Dezember 2026 auf Wunsch).
 - Statusleiste: iOS füllt sie mit `theme-color` (= `--bg`, Wert auch in `statusColor()`); der Hintergrund-Schimmer von `body` muss deshalb am oberen Rand genau
-  `--bg` sein (zwei Verläufe), sonst harte Kante. Nicht auf `black-translucent` umstellen (weiße Uhr im hellen Design, Neuinstallation nötig).
+  `--bg` sein (zwei Verläufe), sonst harte Kante. Schleier (`.night-veil`) ausgeblendet mit transparenter Hintergrundfarbe + `visibility: hidden`, NICHT nur `opacity: 0`: iOS 26+ tastet die Hintergrundfarbe fester Elemente oben ab, sonst blieb die Statusleiste nach dem Aufhellen schwarz (30.12.2026). `statusColor()` stößt das Abtasten zusätzlich an. Nicht auf `black-translucent` umstellen (weiße Uhr im hellen Design, Neuinstallation nötig).
 - Display-Schrift SF Pro Rounded (`ui-rounded`, 18.12.2026 auf Wunsch statt New York), Systemschrift (SF Pro) sonst.
   Alle Textkontraste ≥ 4,5:1.
 

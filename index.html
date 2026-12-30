@@ -766,12 +766,18 @@ input[type="range"]::-moz-range-thumb {
 .art-dank { background: radial-gradient(130px 100px at 62% 70%, var(--art-dank-glow), transparent 70%), linear-gradient(160deg, var(--art-dank-1), var(--art-dank-2)); color: var(--art-dank-ink); }
 .art-schlaf { background: radial-gradient(130px 100px at 62% 40%, var(--art-sleep-glow), transparent 70%), linear-gradient(160deg, var(--art-sleep-1), var(--art-sleep-2)); color: var(--art-sleep-ink); }
 /* Einschlafen: Bildschirm fast schwarz (OLED-Pixel aus), Tippen hellt kurz auf */
+/* Ausgeblendet wirklich durchsichtig (Hintergrundfarbe transparent, unsichtbar), nicht nur opacity 0:
+   iOS 26+ färbt die Statusleiste nach der Hintergrundfarbe fester Elemente am oberen Rand, auch wenn sie
+   per opacity unsichtbar sind. Sonst bleibt die Statusleiste nach dem Aufhellen schwarz. */
 .night-veil {
-  position: fixed; inset: 0; z-index: 50; background: #000; opacity: 0; pointer-events: none;
-  transition: opacity 0.9s ease; display: grid; align-items: end; justify-items: center;
+  position: fixed; inset: 0; z-index: 50; background-color: rgba(0, 0, 0, 0); visibility: hidden; pointer-events: none;
+  transition: background-color 0.9s ease, visibility 0s linear 0.9s; display: grid; align-items: end; justify-items: center;
 }
-.night-veil.on { transition-duration: 6s; opacity: 0.94; pointer-events: auto; }
-.night-veil p { margin: 0 0 calc(env(safe-area-inset-bottom) + 28px); color: #475569; font-size: var(--text-footnote); }
+.night-veil.on { background-color: rgba(0, 0, 0, 0.94); visibility: visible; pointer-events: auto;
+  transition: background-color 6s ease, visibility 0s; }
+.night-veil p { margin: 0 0 calc(env(safe-area-inset-bottom) + 28px); color: #475569; font-size: var(--text-footnote);
+  opacity: 0; transition: opacity 0.9s ease; }
+.night-veil.on p { opacity: 0.94; transition-duration: 6s; }
 .med-list { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
 .med-card {
   position: relative; display: block; width: 100%; padding: 0; border: 0;
@@ -2614,9 +2620,18 @@ bindSlider("volOcean", "oceanVol", (v) => Sound.previewOcean(v));
 /* ---------- Darstellung ---------- */
 const darkMQ = matchMedia("(prefers-color-scheme: dark)");
 // iOS-Statusleiste: Farbe des Hintergrunds, bei abgedunkeltem Bildschirm schwarz
+// iOS übernimmt eine geänderte Farbe nicht immer sofort: kurz danach noch einmal anstoßen (erzwingt neues Abtasten),
+// auch nach dem Ausblenden des Schleiers (0,9 s), damit die Leiste sicher zur Hintergrundfarbe zurückkehrt.
+let statusT = 0;
 function statusColor(black) {
   const c = black ? "#000000" : settings.theme === "dark" ? "#0F172A" : "#AB4A91";
-  document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute("content", c));
+  const metas = document.querySelectorAll('meta[name="theme-color"]');
+  const set = (v) => metas.forEach(m => m.setAttribute("content", v));
+  set(c);
+  clearTimeout(statusT);
+  const poke = () => { set(""); requestAnimationFrame(() => set(c)); };
+  requestAnimationFrame(poke);
+  statusT = setTimeout(poke, 1000);
 }
 function applyTheme() {
   const dark = settings.theme === "dark", root = document.documentElement;
