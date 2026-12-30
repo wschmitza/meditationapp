@@ -216,7 +216,7 @@ Entschieden: native SwiftUI-App (nicht Tauri). Die PWA bleibt unverändert.
 - Text: eigene Paraphrase (vom Nutzer freigegeben) nach einer englischen Vorlage. Die Übersetzung der Vorlage, ihre Korrektur und das PDF
   liegen NICHT im Repo (Urheberrecht, Repo öffentlich) und kommen auch nie in einen Branch oder PR. Überschriften und Regieanweisungen werden
   nicht gesprochen. Skript: `tools/guided/meditation-chakra.json` (61 Abschnitte, Pausen auf genau 25,0 Min. gestreckt, Sprache 665 s).
-- Erzeugt wie Dankbarkeit über das ElevenLabs-MCP: Flow „Stille – Chakra-Reise in den Schlaf (Lana)“, Tempo 0,86, ca. 4.900 Credits.
+- Erzeugt wie Dankbarkeit über das ElevenLabs-MCP: Flow „Stille – Chakra-Reise in den Schlaf (Lana)“, Tempo 0,86; Kontozähler danach 18.706 von 123.723 (vorher 5.711), also ca. 13.000 Credits, obwohl die Laufergebnisse nur ca. 4.900 anzeigten.
   Originale `tools/originals/chakra/`. `build_from_sections.py` schreibt jetzt `sleep` ins Manifest und wertet beim Schneiden auch die
   kürzeste Schnittpause (sonst landete ein Schnitt bei kurzen Ein-Wort-Fragmenten wie „Rot.“ mitten im Wort).
 - Musik: vom Nutzer gekauftes Marketplace-Stück „108 OM Chant“ (Jd Don, instrumental, 10 Min.); Original außerhalb des Repos
