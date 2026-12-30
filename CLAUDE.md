@@ -16,7 +16,7 @@
   Hinweis `#pauseNote` im Sheet. Beim Fortsetzen übernimmt `applySettings()` die aktuellen Einstellungen in `session.cfg`
   (Lautstärken, Klangschale, Musik an/aus + Stück, Klangkulisse, Stimme); Nachzuladendes holt `refreshPaused()` schon beim
   Schließen des Sheets (Promise-Kette), `resume()` wartet darauf (Ton vorher im Fingertipp freigegeben, wie `start()`).
-  Andere Stimme: `mapPlanPos()` setzt am selben Satz an (Pausen sind bei allen Stimmen gleich); feste Stimme bleibt (`voiceFor`).
+  Andere Stimme: `mapPlanPos()` setzt am selben Satz an (Pausen je Stimme ggf. per `ps` gekürzt); fehlt die Stimme, bleibt Lana (`voiceFor`).
   Dauer und Meditation sind in der Pause nicht änderbar. Hörproben stören nicht: in der Pause ist `Sound.session` leer.
 - Abdunkeln ab 10 Min. Meditation (`DIM_FROM`, `session.dim`, `Veil`): 30 s nach dem Gong bzw. nach dem Fortsetzen, Tippen hellt 8 s auf,
   zum Schlussgong wieder hell (Schlaf: bleibt dunkel). Statusleiste dabei schwarz (`statusColor()`).
@@ -33,9 +33,11 @@
   „Ankommen im Atem“ (Pusteblume), „Kurze Pause“ (`pause`, 5 Min., Steinturm), „Reise durch den Körper“ (sitzende Buddha-Figur zwischen Farnwedeln, 23.12.2026),
   „Güte und Mitgefühl“ (`metta`, 15 Min., Lotus), „Dankbarkeit“ (`dank`, 15 Min., aufgehende Sonne, 30.12.2026), „Sanft in den Schlaf“ (Lavendel + Mondsichel); Linien-Motive aus `tools/motifs.py`,
   als `MOTIF` in index.html) × 4 ElevenLabs-Stimmen (Elias, Thomas, Lana, Kathy).
-  AUSNAHME Dankbarkeit: auf Wunsch des Nutzers (30.12.2026) NUR mit Lana. Eine Meditation mit nur einem Eintrag in `sprites`
-  hat eine feste Stimme: `voiceFor(med)` löst die gewählte Stimme auf (fehlt sie, gilt die einzige vorhandene), `fixedVoice(med)`;
-  Karte zeigt „· mit Lana“ (`medMeta()`), Leiste/Verlauf nennen Lana. Stimmenwahl in den Einstellungen gilt für die übrigen. Auswahl in
+  AUSNAHME Dankbarkeit und Chakra-Reise: nur Lana und Elias (Elias am 30.12.2026 auf Wunsch der Freundin nachgereicht, vorher nur Lana).
+  `voiceFor(med)` löst die gewählte Stimme auf; fehlt sie (Thomas, Kathy), spricht Lana. Karte zeigt dann „· mit Lana statt Thomas“
+  (`voiceHint()` in `medMeta()`), Leiste/Verlauf nennen Lana, `#voiceNote` erklärt es. Nur ein Eintrag in `sprites` = feste Stimme
+  (`fixedVoice`, Karte „· mit …“). Gleiche Dauer bei langsamerer Stimme: Sprite-Feld `ps` kürzt den Teil jeder Pause über 4 s
+  (`pauseFor`, `G_FLOOR`); Elias: Dankbarkeit `ps` 0,9423, Chakra 0,6893 (Elias spricht ca. 20 % länger), beide genau wie Lana 15,0/25,2 Min. Auswahl in
   `settings.guided` (null = Timer) und `settings.voice`; Hauptscreen zeigt dann statt Stepper eine Leiste
   (`#guidedPill`, × = zurück zum Timer). Stimme hat eigenen Lautstärkeregler (`voiceVol`).
   Audio: je Meditation+Stimme eine MP3 (`audio/<med>-<stimme>.mp3`, nur Sprache, Fragmente durch 1 s
@@ -251,6 +253,12 @@ Entschieden: native SwiftUI-App (nicht Tauri). Die PWA bleibt unverändert.
 - Text: eigene Paraphrase (vom Nutzer freigegeben) nach einer englischen Vorlage. Die Übersetzung der Vorlage, ihre Korrektur und das PDF
   liegen NICHT im Repo (Urheberrecht, Repo öffentlich) und kommen auch nie in einen Branch oder PR. Überschriften und Regieanweisungen werden
   nicht gesprochen. Skript: `tools/guided/meditation-chakra.json` (61 Abschnitte, Pausen auf genau 25,0 Min. gestreckt, Sprache 665 s).
+- ELIAS (30.12.2026): in denselben beiden Flows je Abschnitt ein duplizierter Knoten „Elias NN“ (gleicher Prompt, Elias `Kjeny11gi7eRow36ExYY`,
+  Tempo 0,9 bzw. 0,86, sonst wie Lana), je EINE Aufnahme. Kosten: Dankbarkeit 1.212, Chakra 4.745, zusammen 5.957 Credits (Kontozähler
+  18.706 → 24.663). Originale `tools/originals/dank-elias/`, `chakra-elias/`; `audio/dank-elias.mp3` (3,0 MB, Sprache 204 s),
+  `audio/chakra-elias.mp3` (11,6 MB, Sprache 798 s). Lautheit nach Stimmkette −30,0/−29,9 LUFS wie die übrigen Elias-Dateien → `VOICE_NORM`
+  unverändert. Offline-Cache wächst nur, wenn Elias tatsächlich gehört wird (Cache beim Abspielen), um bis zu 14,6 MB.
+  Dekodiert hält die Chakra-Reise mit Elias ca. 16 Min. Mono im RAM (ca. 185 MB bei 48 kHz, Lana ca. 160 MB).
 - Erzeugt wie Dankbarkeit über das ElevenLabs-MCP: Flow „Stille – Chakra-Reise in den Schlaf (Lana)“, Tempo 0,86: 61 Knoten, je EINE Aufnahme (keine Wiederholung), ca. 4.870 Credits.
   Kontozähler stieg im selben Zeitraum um ca. 13.000 (5.711 → 18.706): die übrigen ~8.100 fallen zeitlich mit dem Kauf der Musik
   durch den Nutzer zusammen (WAV-Download 10:01 UTC, Marktplatz zahlt in Credits), nicht mit Aufnahmen.

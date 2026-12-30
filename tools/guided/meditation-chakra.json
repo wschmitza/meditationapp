@@ -4,9 +4,7 @@
   "schlaf": true,
   "tempo": 0.86,
   "hinweis": "Einschlafmeditation (Paraphrase nach einer Chakra-Meditation, eigene Formulierung). Jeder Abschnitt wird in einem Stück gesprochen, ' | ' = <break time=\"1.5s\" />, 'pause' = Stille danach in Sekunden. 'ausklang': ab hier beginnt das Meeresrauschen leise.",
-  "stimmen": [
-    "lana"
-  ],
+  "stimmen": ["lana", "elias"],
   "abschnitte": [
     {
       "text": "Schön, dass du da bist. | Der Tag liegt hinter dir. Diese Meditation hilft dir, ihn sanft abzuschließen, | zur Ruhe zu kommen und Körper, Geist und Seele wieder in Einklang zu bringen.",
