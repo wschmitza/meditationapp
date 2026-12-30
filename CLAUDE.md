@@ -29,7 +29,7 @@
   als ganze Seite von rechts (`dialog.sheet.page`, „‹ Zurück“, nach rechts wischen schließt, `enablePage()`,
   Hauptseite rückt per `.app.behind` leicht nach links; Wischen per rAF, `.swiping` schaltet Unschärfe ab,
   Restweg mit Fingertempo 170–380 ms). Einstellungen und Verlauf bleiben Sheets von unten.
-- Geführte Meditationen (Blatt-Knopf in der unteren Leiste, Seite `#guided`): 7 Meditationen (7.: Chakra-Reise, s. u.) in der Reihenfolge
+- Geführte Meditationen (Blatt-Knopf in der unteren Leiste, Seite `#guided`): 10 Meditationen (7.: Chakra-Reise; seit 30.12.2026 Berg, Achtsamkeit, Meer, s. u.) in der Reihenfolge
   „Ankommen im Atem“ (Pusteblume), „Kurze Pause“ (`pause`, 5 Min., Steinturm), „Reise durch den Körper“ (sitzende Buddha-Figur zwischen Farnwedeln, 23.12.2026),
   „Güte und Mitgefühl“ (`metta`, 15 Min., Lotus), „Dankbarkeit“ (`dank`, 15 Min., aufgehende Sonne, 30.12.2026), „Sanft in den Schlaf“ (Lavendel + Mondsichel); Linien-Motive aus `tools/motifs.py`,
   als `MOTIF` in index.html) × 4 ElevenLabs-Stimmen (Elias, Thomas, Lana, Kathy).
@@ -309,3 +309,20 @@ Entschieden: native SwiftUI-App (nicht Tauri). Die PWA bleibt unverändert.
 - macOS-App vom Nutzer zurückgestellt (18.12.2026).
 - ACHTUNG Modelle: ElevenLabs `music_v1` wird am 31.01.2027 abgeschaltet, `eleven_text_to_sound_v2` am 01.03.2027.
   Musik für „Dankbarkeit“ also zwischen 17.01. und 31.01.2027 erzeugen oder auf das Nachfolgemodell umstellen.
+
+## Fest wie ein Berg, Achtsam im Moment, Loslassen am Meer (30.12.2026)
+- Wunsch des Nutzers: zwei Vorschläge des Assistenten (Berg 15 Min., Meer 20 Min.) und eine Achtsamkeitsmeditation (20 Min.). Texte eigen,
+  vom Nutzer vor der Vertonung freigegeben: `tools/guided/meditation-berg.json`, `-achtsam.json`, `-meer.json` (IDs `berg`, `achtsam`, `meer`).
+  Reihenfolge der Karten: … Dankbarkeit, Berg, Achtsamkeit, Meer, Schlaf, Chakra. Meer ist für den Abend, aber MIT Schlussgong (kein `sleep`).
+- Lana und Elias (Thomas/Kathy → Lana), Erzeugung wie Dankbarkeit über das ElevenLabs-MCP auf dem Mac: Flows „Stille – Fest wie ein Berg
+  (Lana + Elias)“, „… Loslassen am Meer …“, „… Achtsam im Moment …“, je Abschnitt EINE Aufnahme, Tempo 0,9, Stabilität 0,6, Ähnlichkeit 0,75.
+  Kosten 8.584 Credits für alle sechs (Kontozähler 24.663 → 33.247). Originale `tools/originals/<med>/` (Lana) und `<med>-elias/`.
+- Bau: `build_from_sections.py` je Stimme, Pausen danach so gestreckt, dass Lana genau 15,0/20,0/20,0 Min. ergibt; Elias über `ps`
+  (Berg 0,9373, Meer 0,9645, Achtsamkeit 0,9402) gleich lang. Lautheit nach Stimmkette wie die übrigen Dateien (Lana −30,4…−30,9,
+  Elias −29,8…−30,2 LUFS) → `VOICE_NORM` unverändert. Dateien `audio/<med>-<stimme>.mp3`, 96 kbit/s, je 2,8–3,9 MB.
+- Musik: auf Wunsch KEINE neue Musik. `MUSIC.berg = MUSIC.achtsam = MUSIC.dank` (dank-lang, 6:37 Schleife), `MUSIC.meer = MUSIC.chakra`
+  („108 OM Chant“, 9:27). Klangkulisse nur als Empfehlung im Kartentext (Berg: Gewitterregen, Meer: Nordseestrand), keine automatische Wahl.
+- Motive (`tools/motifs.py`: `mountain()`, `enso()`, `sea()`): Berg mit Wolke (Szene: Wolke zieht über den Gipfel, regnet ab, zieht zurück),
+  Ensō mit Tropfen (Szene: Tropfen fällt, Ringe breiten sich aus, Kreis atmet), Abendmeer mit Düne, Lichtweg und Möwe (Wellen rollen, Möwe gleitet).
+  Farben `--art-berg-*` (Schiefer), `--art-achtsam-*` (Papier/Tusche), `--art-meer-*` (Meergrün), hell + beide dunklen Blöcke.
+  `.m-cloud` füllt die Wolke mit der Kartenfarbe (verdeckt den Berg).
