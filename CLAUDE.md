@@ -240,6 +240,9 @@ Entschieden: native SwiftUI-App (nicht Tauri). Die PWA bleibt unverändert.
   mit Armen waagrecht/Beinen geschlossen, zweite Haltung (Arme gehoben, Beine gegrätscht) halbtransparent (`.ghost`). Sieben farbige Punkte
   (`.core`) auf der Mittelachse: Wurzel (Steißbein) … Krone knapp über dem Scheitel. Szene: Lichter leuchten von der Wurzel bis zur Krone
   auf (`.glow`, `SCENES.chakra`), über dem Scheitel öffnet sich ein Lichtkreis (`.halo`), Sterne wie bei Schlaf. Vorher: Lichter über einer Lotusblüte.
+  Feinschliff (30.12.2026): organischere Kontur (Gliedmaßen über `along()` mit Profil `ARM`/`LEG`, Hände, Kinn, größerer Kopf), kleinere
+  Lichter, Sterne nur außerhalb von Kreis/Quadrat (`STARS_CHAKRA` = `starsHtml([45, 83])`), Schatten der Karte schwach (0,1), Rahmen und
+  zweite Haltung ohne Schatten (`.frame`, `.ghost`).
 - Text: eigene Paraphrase (vom Nutzer freigegeben) nach einer englischen Vorlage. Die Übersetzung der Vorlage, ihre Korrektur und das PDF
   liegen NICHT im Repo (Urheberrecht, Repo öffentlich) und kommen auch nie in einen Branch oder PR. Überschriften und Regieanweisungen werden
   nicht gesprochen. Skript: `tools/guided/meditation-chakra.json` (61 Abschnitte, Pausen auf genau 25,0 Min. gestreckt, Sprache 665 s).
