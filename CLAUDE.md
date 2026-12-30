@@ -235,9 +235,11 @@ Entschieden: native SwiftUI-App (nicht Tauri). Die PWA bleibt unverändert.
 - Konto seit Dezember 2026: ElevenLabs **Creator** (123.723 Credits/Monat, Stand 30.12.2026 vor der Erzeugung: 0 verbraucht).
 
 ## Chakra-Reise in den Schlaf (30.12.2026)
-- 7. Meditation (`chakra`, 25 Min., NUR Lana, Einschlafmodus `sleep`), Karte nach „Sanft in den Schlaf“: sieben Lichter über einer
-  kleinen Lotusblüte mit Halo (`chakras()` in `tools/motifs.py`), Szene: Lichter leuchten von der Wurzel bis zur Krone in den
-  Chakra-Farben auf (`.glow`, `SCENES.chakra`), Sterne wie bei Schlaf.
+- 7. Meditation (`chakra`, 25 Min., NUR Lana, Einschlafmodus `sleep`), Karte nach „Sanft in den Schlaf“: seit 30.12.2026 auf Wunsch ein stilisierter
+  vitruvianischer Mensch nach Leonardo (`vitruvian()` in `tools/motifs.py`, braucht `shapely`): Kreis um den Nabel + Quadrat, Silhouette
+  mit Armen waagrecht/Beinen geschlossen, zweite Haltung (Arme gehoben, Beine gegrätscht) halbtransparent (`.ghost`). Sieben farbige Punkte
+  (`.core`) auf der Mittelachse: Wurzel (Steißbein) … Krone knapp über dem Scheitel. Szene: Lichter leuchten von der Wurzel bis zur Krone
+  auf (`.glow`, `SCENES.chakra`), über dem Scheitel öffnet sich ein Lichtkreis (`.halo`), Sterne wie bei Schlaf. Vorher: Lichter über einer Lotusblüte.
 - Text: eigene Paraphrase (vom Nutzer freigegeben) nach einer englischen Vorlage. Die Übersetzung der Vorlage, ihre Korrektur und das PDF
   liegen NICHT im Repo (Urheberrecht, Repo öffentlich) und kommen auch nie in einen Branch oder PR. Überschriften und Regieanweisungen werden
   nicht gesprochen. Skript: `tools/guided/meditation-chakra.json` (61 Abschnitte, Pausen auf genau 25,0 Min. gestreckt, Sprache 665 s).

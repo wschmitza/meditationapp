@@ -1,6 +1,6 @@
 """Erzeugt die Linien-Motive der Meditationskarten als SVG (currentColor).
 
-python3 tools/motifs.py --write   schreibt MOTIF und den Körper-Umriss (clipPath c-koerper) in index.html.
+python3 tools/motifs.py --write   (braucht shapely: pip install shapely) schreibt MOTIF und den Körper-Umriss (clipPath c-koerper) in index.html.
 
 Bewegliche Teile tragen Daten für das Modul `Motive` in index.html:
   <g class="frond" data-p="x0,y0,…,x3,y3">  Stängel als kubische Bézierkurve (Fuß → Spitze); .stem = Linie,
@@ -276,31 +276,73 @@ def sun():
 CHAKRA = ["#E5484D", "#F76B15", "#FFC53D", "#46A758", "#3E9BE6", "#5B5BD6", "#A855F7"]  # Wurzel → Krone
 
 
-def chakras():
-    """Sieben Lichter übereinander, aus einer kleinen Lotusblüte bis zum Scheitel – für die Chakra-Reise."""
-    cx, by, step = 168, 89, 10.5
-    out = [f'<path class="m-line" d="M{cx} {by - 2}L{cx} {by - 6 * step - 6}" stroke-width="0.8" stroke-opacity="0.45"/>']
-    # Lotus als Sitz: drei Blätter und zwei flache Seitenblätter
-    for a, ln, w in [(-62, 15, 4.5), (62, 15, 4.5), (-28, 18, 5), (28, 18, 5), (0, 20, 5.5)]:
-        r = math.radians(a)
-        tx, ty = cx + ln * math.sin(r), by + 6 - ln * math.cos(r)
-        nx, ny = math.cos(r), math.sin(r)
-        mx, my = cx + 0.45 * (tx - cx), by + 6 + 0.45 * (ty - by - 6)
-        out.append(f'<path class="m-fill" d="M{cx} {by + 6}Q{f(mx + w * nx)} {f(my + w * ny)} {f(tx)} {f(ty)}'
-                   f'Q{f(mx - w * nx)} {f(my - w * ny)} {cx} {by + 6}Z" fill-opacity="0.08"/>')
-    for i, col in enumerate(CHAKRA):
-        y = by - 4 - i * step
-        out.append(f'<g class="light" data-c="{cx},{f(y)}">'
-                   f'<circle class="glow" cx="{cx}" cy="{f(y)}" r="7" fill="{col}" opacity="0"/>'
-                   f'<circle class="m-fill" cx="{cx}" cy="{f(y)}" r="{f(3.6 + 0.15 * i)}"/></g>')
-    # Halo über dem Scheitel
-    out.append(f'<ellipse class="m-line halo" data-c="{cx},{f(by - 4 - 6 * step)}" cx="{cx}" cy="{f(by - 4 - 6 * step)}" rx="10" ry="10" stroke-width="0.8" stroke-opacity="0.4"/>')
-    for x, y, rr in [(cx - 46, 26, 1.0), (cx + 44, 40, 0.9), (cx + 30, 14, 0.7)]:
-        out.append(f'<circle class="m-dot mote" cx="{x}" cy="{y}" r="{rr}" opacity="0.6"/>')
+# Vitruvianischer Mensch (nach Leonardo): Quadrat = Körpergröße = Armspanne, Kreis um den Nabel, Füße auf dem Kreisgrund
+VX, VB, VH = 168, 93, 72          # Mittelachse, Fußlinie, Körpergröße
+VR = 0.6 * VH                     # Kreisradius = Nabelhöhe
+VN = VB - VR                      # Nabel = Kreismitte
+
+def limb(pts):
+    """Sich verjüngende Gliedmaße: Folge von (x, y, halbe Breite) → Fläche (shapely)."""
+    from shapely.geometry import Point
+    from shapely.ops import unary_union
+    caps = [Point(x, y).buffer(w, 24) for x, y, w in pts]
+    return unary_union([a.union(b).convex_hull for a, b in zip(caps, caps[1:])])
+
+def mirror(g):
+    from shapely import affinity
+    from shapely.ops import unary_union
+    return unary_union([g, affinity.scale(g, -1, 1, origin=(VX, 0))])
+
+def geo_path(g):
+    polys = getattr(g, "geoms", [g])
+    d = []
+    for poly in polys:
+        for ring in [poly.exterior, *poly.interiors]:
+            c = list(ring.simplify(0.05).coords)[:-1]
+            d.append("M" + "L".join(f"{f(x)} {f(y)}" for x, y in c) + "Z")
+    return "".join(d)
+
+def vitruvian():
+    """Silhouette in zwei Haltungen: Arme waagrecht + Beine geschlossen (Quadrat), Arme gehoben + Beine gegrätscht (Kreis)."""
+    from shapely.geometry import Point, Polygon
+    from shapely.ops import unary_union
+    x, T = VX, VB - VH
+    head = Point(0, 0).buffer(1, 48)
+    from shapely import affinity
+    head = affinity.translate(affinity.scale(head, 3.75, 4.5), x, T + 4.5)
+    neck = limb([(x, T + 7.5, 1.6), (x, T + 11.2, 2.0)])
+    torso = mirror(Polygon([(x, T + 10.4), (x + 2.2, T + 10.9), (x + 5.6, T + 11.9), (x + 8.1, T + 12.6), (x + 8.9, T + 14.0),
+                            (x + 8.1, T + 16.6), (x + 7.5, T + 19.6), (x + 6.0, T + 25.5), (x + 5.9, T + 28.6), (x + 6.5, T + 32.4),
+                            (x + 6.1, T + 35.4), (x, T + 37.6)]))
+    shoulder = (x + 7.8, T + 13.5)
+    arm_h = mirror(limb([(*shoulder, 2.25), (x + 21, T + 13.7, 1.6), (x + 33.2, T + 13.8, 1.1), (x + 35.3, T + 13.8, 1.25)]))
+    hand_up = (x + 31.8, T + 0.8)
+    arm_u = mirror(limb([(*shoulder, 2.25), (x + 19.8, T + 7.3, 1.6), (hand_up[0] - 1.9, hand_up[1] + 1.1, 1.1), (*hand_up, 1.25)]))
+    upper = unary_union([head, neck, torso, arm_h]).buffer(0.9, 32).buffer(-0.9, 32)   # Achseln und Schultern runden
+    hip = (x + 3.4, T + 34)
+    leg_c = mirror(limb([(*hip, 3.4), (x + 2.5, T + 52, 2.15), (x + 1.8, T + 69.6, 1.2)]) .union(limb([(x + 1.8, T + 70.2, 1.15), (x + 4.3, T + 71.2, 0.85)])))
+    foot = (x + 19.4, VB - 3.2)
+    leg_s = mirror(limb([(*hip, 3.4), (x + 11, T + 52.6, 2.15), (foot[0] - 0.3, foot[1] - 0.9, 1.2)]).union(limb([(foot[0] - 0.3, foot[1] - 0.4, 1.15), (foot[0] + 2.4, foot[1] + 0.6, 0.85)])))
+    main = unary_union([upper, leg_c]).buffer(-0.25, 32).buffer(0.25, 32)
+    ghost = unary_union([arm_u, leg_s]).difference(main.buffer(0.35))
+    out = [f'<g class="m-line" stroke-width="0.9" stroke-opacity="0.55">'
+           f'<circle cx="{x}" cy="{f(VN)}" r="{f(VR)}"/>'
+           f'<rect x="{f(x - VH / 2)}" y="{f(T)}" width="{VH}" height="{VH}"/></g>',
+           f'<path class="m-fill ghost" d="{geo_path(ghost)}"/>',
+           f'<path class="m-fill" d="{geo_path(main)}"/>']
+    # Chakren auf der Mittelachse: Wurzel (Steißbein) … Krone (knapp über dem Scheitel)
+    ys = [T + 37.0, T + 31.8, T + 24.8, T + 18.4, T + 9.6, T + 3.4, T - 3.4]
+    for i, (y, col) in enumerate(zip(ys, CHAKRA)):
+        out.append(f'<g class="light" data-c="{x},{f(y)}">'
+                   f'<circle class="glow" cx="{x}" cy="{f(y)}" r="3.4" fill="{col}" opacity="0"/>'
+                   f'<circle class="core" cx="{x}" cy="{f(y)}" r="1.75" fill="{col}"/></g>')
+    out.append(f'<circle class="m-line halo" data-c="{x},{f(ys[-1])}" cx="{x}" cy="{f(ys[-1])}" r="4.6" stroke-width="0.7" stroke-opacity="0"/>')
+    for mx, my, rr in [(x - 62, 24, 1.0), (x + 60, 40, 0.9), (x + 52, 12, 0.7)]:
+        out.append(f'<circle class="m-dot mote" cx="{mx}" cy="{my}" r="{rr}" opacity="0.6"/>')
     return "".join(out)
 
 
-ALL = {"atem": dandelion, "koerper": body, "schlaf": lavender, "metta": lotus, "pause": cairn, "dank": sun, "chakra": chakras}
+ALL = {"atem": dandelion, "koerper": body, "schlaf": lavender, "metta": lotus, "pause": cairn, "dank": sun, "chakra": vitruvian}
 
 if __name__ == "__main__":
     motif = json.dumps({k: fn() for k, fn in ALL.items()}, ensure_ascii=False)
