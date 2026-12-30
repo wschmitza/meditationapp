@@ -302,42 +302,63 @@ def geo_path(g):
             d.append("M" + "L".join(f"{f(x)} {f(y)}" for x, y in c) + "Z")
     return "".join(d)
 
+def along(p0, p1, prof):
+    """Gliedmaße von p0 nach p1: prof = [(t, halbe Breite, Wölbung quer zur Richtung)] → Fläche."""
+    dx, dy = p1[0] - p0[0], p1[1] - p0[1]
+    L = math.hypot(dx, dy); nx, ny = -dy / L, dx / L
+    return limb([(p0[0] + t * dx + b * nx, p0[1] + t * dy + b * ny, w) for t, w, b in prof])
+
+def hand(c, ang, rx=2.15, ry=1.3):
+    from shapely.geometry import Point
+    from shapely import affinity
+    e = affinity.scale(Point(0, 0).buffer(1, 32), rx, ry)
+    return affinity.translate(affinity.rotate(e, ang), *c)
+
+ARM = [(0, 2.55, 0), (0.18, 2.1, 0.15), (0.45, 1.5, 0), (0.58, 1.65, 0.05), (0.93, 1.0, 0)]          # Schulter … Handgelenk
+LEG = [(0, 3.9, 0), (0.25, 3.15, -0.2), (0.52, 2.05, 0), (0.66, 2.3, 0), (0.97, 1.15, 0)]       # Hüfte … Knöchel
+
 def vitruvian():
     """Silhouette in zwei Haltungen: Arme waagrecht + Beine geschlossen (Quadrat), Arme gehoben + Beine gegrätscht (Kreis)."""
     from shapely.geometry import Point, Polygon
     from shapely.ops import unary_union
-    x, T = VX, VB - VH
-    head = Point(0, 0).buffer(1, 48)
     from shapely import affinity
-    head = affinity.translate(affinity.scale(head, 3.75, 4.5), x, T + 4.5)
-    neck = limb([(x, T + 7.5, 1.6), (x, T + 11.2, 2.0)])
-    torso = mirror(Polygon([(x, T + 10.4), (x + 2.2, T + 10.9), (x + 5.6, T + 11.9), (x + 8.1, T + 12.6), (x + 8.9, T + 14.0),
-                            (x + 8.1, T + 16.6), (x + 7.5, T + 19.6), (x + 6.0, T + 25.5), (x + 5.9, T + 28.6), (x + 6.5, T + 32.4),
-                            (x + 6.1, T + 35.4), (x, T + 37.6)]))
-    shoulder = (x + 7.8, T + 13.5)
-    arm_h = mirror(limb([(*shoulder, 2.25), (x + 21, T + 13.7, 1.6), (x + 33.2, T + 13.8, 1.1), (x + 35.3, T + 13.8, 1.25)]))
-    hand_up = (x + 31.8, T + 0.8)
-    arm_u = mirror(limb([(*shoulder, 2.25), (x + 19.8, T + 7.3, 1.6), (hand_up[0] - 1.9, hand_up[1] + 1.1, 1.1), (*hand_up, 1.25)]))
-    upper = unary_union([head, neck, torso, arm_h]).buffer(0.9, 32).buffer(-0.9, 32)   # Achseln und Schultern runden
-    hip = (x + 3.4, T + 34)
-    leg_c = mirror(limb([(*hip, 3.4), (x + 2.5, T + 52, 2.15), (x + 1.8, T + 69.6, 1.2)]) .union(limb([(x + 1.8, T + 70.2, 1.15), (x + 4.3, T + 71.2, 0.85)])))
-    foot = (x + 19.4, VB - 3.2)
-    leg_s = mirror(limb([(*hip, 3.4), (x + 11, T + 52.6, 2.15), (foot[0] - 0.3, foot[1] - 0.9, 1.2)]).union(limb([(foot[0] - 0.3, foot[1] - 0.4, 1.15), (foot[0] + 2.4, foot[1] + 0.6, 0.85)])))
-    main = unary_union([upper, leg_c]).buffer(-0.25, 32).buffer(0.25, 32)
+    x, T = VX, VB - VH
+    head = affinity.translate(affinity.scale(Point(0, 0).buffer(1, 48), 3.95, 4.95), x, T + 4.95)
+    jaw = Polygon([(x - 3.2, T + 6.5), (x + 3.2, T + 6.5), (x + 1.9, T + 9.4), (x, T + 10.1), (x - 1.9, T + 9.4)])
+    neck = limb([(x, T + 8.6, 1.75), (x, T + 11.4, 2.05)])
+    torso = mirror(Polygon([(x, T + 11.0), (x + 2.3, T + 11.4), (x + 5.4, T + 12.2), (x + 7.9, T + 12.9), (x + 9.3, T + 14.4),
+                            (x + 9.1, T + 16.6), (x + 8.2, T + 18.4), (x + 7.8, T + 21), (x + 6.6, T + 25), (x + 5.5, T + 27.6),
+                            (x + 5.7, T + 30), (x + 6.9, T + 33), (x + 7.1, T + 35.2), (x + 6.3, T + 37.4), (x + 0.6, T + 38.3)]))
+    sh = (x + 8.3, T + 14.0)
+    hand_h = (x + 33.6, T + 14.0)
+    arm_h = mirror(along(sh, hand_h, ARM).union(hand(hand_h, 0)))
+    up = (x + 32.2, T + 0.9)                       # Fingerspitzen der gehobenen Hand auf Scheitelhöhe, am Kreis
+    ang = math.degrees(math.atan2(up[1] - sh[1], up[0] - sh[0]))
+    hc = (up[0] - 2.1 * math.cos(math.radians(ang)), up[1] - 2.1 * math.sin(math.radians(ang)))
+    arm_u = mirror(along(sh, hc, ARM).union(hand(hc, ang)))
+    upper = unary_union([head, jaw, neck, torso, arm_h]).buffer(1.0, 32).buffer(-1.0, 32)   # Achseln, Nacken, Schultern runden
+    hip = (x + 3.7, T + 34.6)
+    def leg(ankle, toe):
+        g = along(hip, ankle, LEG)
+        return g.union(limb([(ankle[0] - 0.3, ankle[1] + 0.9, 1.05), (toe[0], toe[1], 0.8)]))
+    leg_c = mirror(leg((x + 1.95, T + 69.6), (x + 4.4, T + 71.3)))
+    foot = (x + 19.0, T + 68.4)
+    leg_s = mirror(leg(foot, (foot[0] + 2.9, foot[1] + 1.4)))
+    main = unary_union([upper, leg_c]).buffer(-0.2, 32).buffer(0.2, 32)
     ghost = unary_union([arm_u, leg_s]).difference(main.buffer(0.35))
-    out = [f'<g class="m-line" stroke-width="0.9" stroke-opacity="0.55">'
+    out = [f'<g class="m-line frame" stroke-width="0.9" stroke-opacity="0.55">'
            f'<circle cx="{x}" cy="{f(VN)}" r="{f(VR)}"/>'
            f'<rect x="{f(x - VH / 2)}" y="{f(T)}" width="{VH}" height="{VH}"/></g>',
            f'<path class="m-fill ghost" d="{geo_path(ghost)}"/>',
            f'<path class="m-fill" d="{geo_path(main)}"/>']
-    # Chakren auf der Mittelachse: Wurzel (Steißbein) … Krone (knapp über dem Scheitel)
-    ys = [T + 37.0, T + 31.8, T + 24.8, T + 18.4, T + 9.6, T + 3.4, T - 3.4]
+    # Chakren auf der Mittelachse: Wurzel (Steißbein), Sakral (unter dem Nabel), Solarplexus, Herz, Hals, Stirn, Krone (über dem Scheitel)
+    ys = [T + 37.6, T + 31.8, T + 24.6, T + 18.6, T + 10.4, T + 2.9, T - 3.6]
     for i, (y, col) in enumerate(zip(ys, CHAKRA)):
         out.append(f'<g class="light" data-c="{x},{f(y)}">'
-                   f'<circle class="glow" cx="{x}" cy="{f(y)}" r="3.4" fill="{col}" opacity="0"/>'
-                   f'<circle class="core" cx="{x}" cy="{f(y)}" r="1.75" fill="{col}"/></g>')
-    out.append(f'<circle class="m-line halo" data-c="{x},{f(ys[-1])}" cx="{x}" cy="{f(ys[-1])}" r="4.6" stroke-width="0.7" stroke-opacity="0"/>')
-    for mx, my, rr in [(x - 62, 24, 1.0), (x + 60, 40, 0.9), (x + 52, 12, 0.7)]:
+                   f'<circle class="glow" cx="{x}" cy="{f(y)}" r="3.2" fill="{col}" opacity="0"/>'
+                   f'<circle class="core" cx="{x}" cy="{f(y)}" r="1.45" fill="{col}"/></g>')
+    out.append(f'<circle class="m-line halo" data-c="{x},{f(ys[-1])}" cx="{x}" cy="{f(ys[-1])}" r="4.4" stroke-width="0.7" stroke-opacity="0"/>')
+    for mx, my, rr in [(x - 62, 24, 1.0), (x + 60, 40, 0.9), (x + 54, 12, 0.7)]:
         out.append(f'<circle class="m-dot mote" cx="{mx}" cy="{my}" r="{rr}" opacity="0.6"/>')
     return "".join(out)
 
