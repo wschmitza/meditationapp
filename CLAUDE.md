@@ -20,6 +20,9 @@
   Dauer und Meditation sind in der Pause nicht änderbar. Hörproben stören nicht: in der Pause ist `Sound.session` leer.
 - Abdunkeln ab 10 Min. Meditation (`DIM_FROM`, `session.dim`, `Veil`): 30 s nach dem Gong bzw. nach dem Fortsetzen, Tippen hellt 8 s auf,
   zum Schlussgong wieder hell (Schlaf: bleibt dunkel). Statusleiste dabei schwarz (`statusColor()`).
+  Schalter „Bildschirm abdunkeln“ unter Darstellung (30.12.2026 auf Wunsch, `settings.dim`, Standard an, `#dimToggle`):
+  aus = nie abdunkeln, auch nicht beim Einschlafen. `session.dimable` (lang genug/Schlaf) × `settings.dim` = `session.dim`;
+  in der Pause geändert, übernimmt `applySettings()` den Wert beim Fortsetzen.
 - Ablauf: 20 s „Ankommen“ (`ARRIVE`, 19.12.2026 nach Fremdfeedback von 60 s verkürzt; macOS-App noch 60 s) → Gong → Meditation (Stepper: 1–15 Min. minutenweise, dann 20/25/30/40/45/60/75/90)
   → letzte Minute (bei < 3 Min. ein Drittel der Zeit) schwillt Meeresrauschen an (kubische Kurve) → Gong → Rauschen klingt in ca. 20 s aus.
 - Navigation (Dezember 2026 auf Wunsch der Freundin des Nutzers, für die die App gedacht ist): unten nur zwei plane Knöpfe
