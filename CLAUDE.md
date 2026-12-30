@@ -23,7 +23,7 @@
   als ganze Seite von rechts (`dialog.sheet.page`, „‹ Zurück“, nach rechts wischen schließt, `enablePage()`,
   Hauptseite rückt per `.app.behind` leicht nach links; Wischen per rAF, `.swiping` schaltet Unschärfe ab,
   Restweg mit Fingertempo 170–380 ms). Einstellungen und Verlauf bleiben Sheets von unten.
-- Geführte Meditationen (Blatt-Knopf in der unteren Leiste, Seite `#guided`): 6 Meditationen in der Reihenfolge
+- Geführte Meditationen (Blatt-Knopf in der unteren Leiste, Seite `#guided`): 7 Meditationen (7.: Chakra-Reise, s. u.) in der Reihenfolge
   „Ankommen im Atem“ (Pusteblume), „Kurze Pause“ (`pause`, 5 Min., Steinturm), „Reise durch den Körper“ (sitzende Buddha-Figur zwischen Farnwedeln, 23.12.2026),
   „Güte und Mitgefühl“ (`metta`, 15 Min., Lotus), „Dankbarkeit“ (`dank`, 15 Min., aufgehende Sonne, 30.12.2026), „Sanft in den Schlaf“ (Lavendel + Mondsichel); Linien-Motive aus `tools/motifs.py`,
   als `MOTIF` in index.html) × 4 ElevenLabs-Stimmen (Elias, Thomas, Lana, Kathy).
@@ -208,6 +208,20 @@ Entschieden: native SwiftUI-App (nicht Tauri). Die PWA bleibt unverändert.
   Rohstück `tools/originals/musik/dank.mp3` (192 kbit/s), Schleife 15–160 s → `audio/music/dank.mp3`.
 - Kosten (mit 50 % MCP-Rabatt): Sprache ca. 1.280, Musik 1.350 Credits.
 - Konto seit Dezember 2026: ElevenLabs **Creator** (123.723 Credits/Monat, Stand 30.12.2026 vor der Erzeugung: 0 verbraucht).
+
+## Chakra-Reise in den Schlaf (30.12.2026)
+- 7. Meditation (`chakra`, 25 Min., NUR Lana, Einschlafmodus `sleep`), Karte nach „Sanft in den Schlaf“: sieben Lichter über einer
+  kleinen Lotusblüte mit Halo (`chakras()` in `tools/motifs.py`), Szene: Lichter leuchten von der Wurzel bis zur Krone in den
+  Chakra-Farben auf (`.glow`, `SCENES.chakra`), Sterne wie bei Schlaf.
+- Text: eigene Paraphrase (vom Nutzer freigegeben) nach einer englischen Vorlage. Die Übersetzung der Vorlage, ihre Korrektur und das PDF
+  liegen NICHT im Repo (Urheberrecht, Repo öffentlich) und kommen auch nie in einen Branch oder PR. Überschriften und Regieanweisungen werden
+  nicht gesprochen. Skript: `tools/guided/meditation-chakra.json` (61 Abschnitte, Pausen auf genau 25,0 Min. gestreckt, Sprache 665 s).
+- Erzeugt wie Dankbarkeit über das ElevenLabs-MCP: Flow „Stille – Chakra-Reise in den Schlaf (Lana)“, Tempo 0,86, ca. 4.900 Credits.
+  Originale `tools/originals/chakra/`. `build_from_sections.py` schreibt jetzt `sleep` ins Manifest und wertet beim Schneiden auch die
+  kürzeste Schnittpause (sonst landete ein Schnitt bei kurzen Ein-Wort-Fragmenten wie „Rot.“ mitten im Wort).
+- Musik: vom Nutzer gekauftes Marketplace-Stück „108 OM Chant“ (Jd Don, instrumental, 10 Min.); Original außerhalb des Repos
+  (`~/Cowork/Musik-Originale/`). Schleife 8–585 s (`make_music_stream.py`) → `audio/music/chakra-om.mp3`, `MUSIC.chakra` mit
+  `stream: true`, loop 567, xfade 10: Wiederholung erst nach 9:27 Min. Keine Ersatzmusik für dieses Stück erzeugen.
 
 ## Stand der letzten Sitzung (19.12.2026) – mögliche nächste Schritte
 - 18.12.2026 auf dem iPhone abgenommen: untere Leiste, Seite „Geführt“ von rechts (Wischen geglättet),

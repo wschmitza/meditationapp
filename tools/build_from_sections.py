@@ -59,8 +59,9 @@ def cut(a, parts):
         bounds = [0] + [(gaps[k][0] + gaps[k][1]) // 2 for k in combo] + [len(a)]
         durs = np.diff(bounds).astype(float)
         fit = np.abs(durs / durs.sum() - chars / chars.sum()).sum()
-        length = np.mean([(gaps[k][1] - gaps[k][0]) / SR for k in combo])
-        score = length - 2.0 * fit
+        lens = [(gaps[k][1] - gaps[k][0]) / SR for k in combo]
+        # kürzeste Schnittpause zählt mit: kurze Wörter („Rot.“) verzerren sonst den Zeichenanteil
+        score = np.mean(lens) + min(lens) - 2.0 * fit
         if best is None or score > best[0]:
             best = (score, combo, bounds)
     _, combo, bounds = best
@@ -96,7 +97,7 @@ def encode(samples, path, title):
 
 
 secs = [[p.strip() for p in a["text"].split("|") if p.strip()] for a in s["abschnitte"]]
-med = {"id": mid, "title": s["titel"], "voices": [voice],
+med = {"id": mid, "title": s["titel"], **({"sleep": True} if s.get("schlaf") else {}), "voices": [voice],
        "sections": [{"n": len(sec), "pause": a["pause"], **({"closing": True} if a.get("ausklang") else {})}
                     for sec, a in zip(secs, s["abschnitte"])], "sprites": {}}
 parts, marks, pos = [np.zeros(int(SR * HEAD))], [], int(SR * HEAD)
