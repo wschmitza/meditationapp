@@ -1146,6 +1146,10 @@ input[type="range"]::-moz-range-thumb {
         <span class="row-text"><span class="row-title">Dunkles Design</span></span>
         <span class="switch" aria-hidden="true"></span>
       </button></li>
+      <li><button class="row" id="dimToggle" type="button" role="switch" aria-checked="true">
+        <span class="row-text"><span class="row-title">Bildschirm abdunkeln</span><span class="row-sub">Ab 10 Minuten und beim Einschlafen</span></span>
+        <span class="switch" aria-hidden="true"></span>
+      </button></li>
     </ul>
 
     <h3 class="section-header">Rückblick</h3>
@@ -1165,7 +1169,7 @@ input[type="range"]::-moz-range-thumb {
         <li><span class="t">Ende</span><span>Gong – Rauschen klingt aus</span></li>
       </ol>
     </div>
-    <p class="section-footer">Tippen auf die Schale hält an, nochmal Tippen setzt fort. Der Bildschirm bleibt an, damit iOS die Klänge nicht anhält; ab 10 Minuten wird er dunkel, Tippen hellt ihn auf.</p>
+    <p class="section-footer">Tippen auf die Schale hält an, nochmal Tippen setzt fort. Der Bildschirm bleibt an, damit iOS die Klänge nicht anhält; ab 10 Minuten wird er dunkel (abschaltbar unter Darstellung), Tippen hellt ihn auf.</p>
 
     <p class="section-footer credits">Naturaufnahmen von <a href="https://freesound.org" target="_blank" rel="noopener">freesound.org</a>,
       für die App gekürzt, aus sauberen Abschnitten zu einer Schleife verbunden und in der Lautstärke angepasst:
@@ -2097,7 +2101,7 @@ const store = {
   load() {
     const d = { minutes: 20, bowl: "tibet", gongVol: 55, oceanVol: 60, theme: "system",
                 guided: null, voice: "elias", voiceVol: 85, music: true, musicTrack: "own", musicVol: 50,
-                ambience: "off", ambienceVol: 50 };
+                ambience: "off", ambienceVol: 50, dim: true };
     try { return Object.assign(d, JSON.parse(localStorage.getItem(this.key) || "{}")); } catch (e) { return d; }
   },
   save(s) { try { localStorage.setItem(this.key, JSON.stringify(s)); } catch (e) {} },
@@ -2274,7 +2278,8 @@ async function start() {
     planned = settings.minutes;
   }
   session = { times, cfg, startedAt: Date.now(), planned, title, guided: !!med, medId: med ? med.id : null, sleep: !!(med && med.sleep) };
-  session.dim = session.sleep || times.tEnd - times.tGong1 >= DIM_FROM;
+  session.dimable = session.sleep || times.tEnd - times.tGong1 >= DIM_FROM; // lang genug zum Abdunkeln
+  session.dim = settings.dim && session.dimable;
   armVeil();
   $("addNote").hidden = true; lastEntryId = null;
   app.classList.add("is-running");
@@ -2348,6 +2353,7 @@ async function applySettings(s) {
     bowl: settings.bowl, gongVol: settings.gongVol, oceanVol: settings.oceanVol, voiceVol: settings.voiceVol,
     musicVol: settings.musicVol, ambVol: settings.ambienceVol,
   });
+  s.dim = settings.dim && s.dimable; // Schalter „Bildschirm abdunkeln“
   const m = settings.music ? musicFor(s.medId) : null;
   if (!m) c.musicBuf = null;
   else if (m !== c.music || !c.musicBuf) {
@@ -2909,6 +2915,10 @@ if (settings.theme !== "light" && settings.theme !== "dark") {
   settings.theme = darkMQ.matches ? "dark" : "light"; store.save(settings);
 }
 applyTheme();
+// Abdunkeln während der Meditation (Standard an); in der Pause geändert, gilt es beim Fortsetzen (applySettings)
+function syncDim() { $("dimToggle").setAttribute("aria-checked", String(settings.dim !== false)); }
+$("dimToggle").addEventListener("click", () => { settings.dim = settings.dim === false; store.save(settings); syncDim(); });
+syncDim();
 
 function buildVoiceList() {
   const vl = $("voiceList"); vl.innerHTML = "";
