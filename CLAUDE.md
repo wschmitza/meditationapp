@@ -23,10 +23,13 @@
   als ganze Seite von rechts (`dialog.sheet.page`, „‹ Zurück“, nach rechts wischen schließt, `enablePage()`,
   Hauptseite rückt per `.app.behind` leicht nach links; Wischen per rAF, `.swiping` schaltet Unschärfe ab,
   Restweg mit Fingertempo 170–380 ms). Einstellungen und Verlauf bleiben Sheets von unten.
-- Geführte Meditationen (Blatt-Knopf in der unteren Leiste, Seite `#guided`): 5 Meditationen in der Reihenfolge
+- Geführte Meditationen (Blatt-Knopf in der unteren Leiste, Seite `#guided`): 6 Meditationen in der Reihenfolge
   „Ankommen im Atem“ (Pusteblume), „Kurze Pause“ (`pause`, 5 Min., Steinturm), „Reise durch den Körper“ (sitzende Buddha-Figur zwischen Farnwedeln, 23.12.2026),
-  „Güte und Mitgefühl“ (`metta`, 15 Min., Lotus), „Sanft in den Schlaf“ (Lavendel + Mondsichel); Linien-Motive aus `tools/motifs.py`,
-  als `MOTIF` in index.html) × 4 ElevenLabs-Stimmen (Elias, Thomas, Lana, Kathy). Auswahl in
+  „Güte und Mitgefühl“ (`metta`, 15 Min., Lotus), „Dankbarkeit“ (`dank`, 15 Min., aufgehende Sonne, 30.12.2026), „Sanft in den Schlaf“ (Lavendel + Mondsichel); Linien-Motive aus `tools/motifs.py`,
+  als `MOTIF` in index.html) × 4 ElevenLabs-Stimmen (Elias, Thomas, Lana, Kathy).
+  AUSNAHME Dankbarkeit: auf Wunsch des Nutzers (30.12.2026) NUR mit Lana. Eine Meditation mit nur einem Eintrag in `sprites`
+  hat eine feste Stimme: `voiceFor(med)` löst die gewählte Stimme auf (fehlt sie, gilt die einzige vorhandene), `fixedVoice(med)`;
+  Karte zeigt „· mit Lana“ (`medMeta()`), Leiste/Verlauf nennen Lana. Stimmenwahl in den Einstellungen gilt für die übrigen. Auswahl in
   `settings.guided` (null = Timer) und `settings.voice`; Hauptscreen zeigt dann statt Stepper eine Leiste
   (`#guidedPill`, × = zurück zum Timer). Stimme hat eigenen Lautstärkeregler (`voiceVol`).
   Audio: je Meditation+Stimme eine MP3 (`audio/<med>-<stimme>.mp3`, nur Sprache, Fragmente durch 1 s
@@ -174,6 +177,20 @@ Entschieden: native SwiftUI-App (nicht Tauri). Die PWA bleibt unverändert.
   in .gitignore), Musik-Rohstücke und vom Nutzer gelieferte Dateien unter `tools/originals/` (README dort).
   Cloud-Umgebungen werden gelöscht – was nur dort liegt, ist verloren (so geschehen mit Körper/Schlaf).
 
+## Dankbarkeit (30.12.2026)
+- Erzeugt auf dem Mac über das ElevenLabs-MCP (Plugin `elevenlabs@elevenlabs`, global installiert), nicht über die Cloud-Umgebung.
+  Flow „Stille – Dankbarkeit (Lana)“ in ElevenLabs: je Abschnitt EIN TTS-Knoten (Multilingual v2, Lana `rAmra0SCIYOxYmRNDSm3`,
+  Tempo 0,9, Stabilität 0,6, Ähnlichkeit 0,75), die ` | `-Stellen als `<break time="1.5s" />`. Das MCP liefert nur 128 kbit/s
+  (`output_format` nicht einstellbar). Originale: `tools/originals/dank/s01–s20.mp3`.
+- `tools/build_from_sections.py` schneidet die Abschnitte an den Break-Pausen in Fragmente (Kombination aus langen Stillen und
+  Zeichenzahl-Anteil), gleiche Lautheit, EINE Kodierung mit 96 kbit/s → `audio/dank-lana.mp3`, Zeitmarken in
+  `tools/guided_manifest_dank.json` (Eintrag in GUIDED, ohne `voices`). Neu bauen kostet nichts.
+- Pausen im Skript auf genau 15,0 Min. gestreckt (Nutzerwunsch 15 statt 13 Min.). Sprache 170 s.
+- Musik: ElevenLabs Music v2.5 (`eleven_music_v2_5`, Nachfolger von music_v1), 180 s, instrumental, A-Dur warm/golden,
+  Rohstück `tools/originals/musik/dank.mp3` (192 kbit/s), Schleife 15–160 s → `audio/music/dank.mp3`.
+- Kosten (mit 50 % MCP-Rabatt): Sprache ca. 1.280, Musik 1.350 Credits.
+- Konto seit Dezember 2026: ElevenLabs **Creator** (123.723 Credits/Monat, Stand 30.12.2026 vor der Erzeugung: 0 verbraucht).
+
 ## Stand der letzten Sitzung (19.12.2026) – mögliche nächste Schritte
 - 18.12.2026 auf dem iPhone abgenommen: untere Leiste, Seite „Geführt“ von rechts (Wischen geglättet),
   eindeutige Ablauf-Überschriften, Timer 1–15 Min. minutenweise, Schalter „Dunkles Design“, Ton-Fix.
@@ -190,6 +207,7 @@ Entschieden: native SwiftUI-App (nicht Tauri). Die PWA bleibt unverändert.
   tools/guided_manifest.json in GUIDED einfügen, Musik erzeugen (ElevenLabs Music, `music_v1`, 180 s,
   force_instrumental) + make_music_loop.py, Motiv in tools/motifs.py, MED_INFO/MOTIF/MUSIC/Farben ergänzen,
   Pausen auf ~15 Min. abstimmen.
+  → ERLEDIGT 30.12.2026 (siehe Abschnitt „Dankbarkeit“ oben).
 - 19.12.2026 auf dem iPhone abgenommen: 20 s Ankommen, Musik im stillen Timer, Musik-Hinweis (`#musicChip`),
   Knistern weg; lautere/wärmere Stimmen und 96-kbit/s-Neukodierung ohne Beanstandung.
 - macOS-App vom Nutzer zurückgestellt (18.12.2026).
