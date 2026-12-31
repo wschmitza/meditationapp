@@ -376,7 +376,7 @@ Entschieden: native SwiftUI-App (nicht Tauri). Die PWA bleibt unverändert.
   ohne Jahreszahl) und `gefuehle` (15 Min., Gruppe „Achtsamkeit und Körper“; Füße/Atem als Anker, benennen, erlauben, im Körper
   erkunden, Baum im Wind, halten; Hinweis auf Hilfe bei langer Belastung, keine Heilversprechen).
   Titel seit 31.12.2026 auf Wunsch „Mit schwierigen Gefühlen sein“ (vorher „Schwierige Gefühle halten“; „halten“ klang nach festhalten),
-  Beschreibung „… da sein lassen, ohne sie zu verdrängen“. Gesprochen wird „halten“ weiterhin (Abschnitte 1 und 18), nicht neu aufgenommen.
+  Beschreibung „… da sein lassen, ohne sie zu verdrängen“. Abschnitt 1 am 31.12.2026 auf Wunsch neu gesprochen (Lana + Elias, je eine Aufnahme, 220 Credits): „Wir versuchen nicht, es zu verdrängen. Wir üben, es da sein zu lassen.“ Abschnitt 18 („Nur halten.“) bleibt bewusst. Neu gebaut aus den Originalen, Dateien seitdem `audio/gefuehle-<stimme>-2.mp3` (neue Namen wegen des unveränderlichen Audio-Caches), Faktor 1,014, Elias `ps` 0,8481.
 - Aufnahme über das ElevenLabs-MCP auf dem Mac (Remote Control), je Abschnitt und Stimme EINE Aufnahme, Tempo 0,9, Stabilität 0,6,
   Ähnlichkeit 0,75. Neubeginn: Flow `rOktsCIwUmUrcrawcwY1`, 3.222 Credits (Zähler 40.281 → 43.503). Originale `tools/originals/<id>/` (Lana), `<id>-elias/`.
 - Bau: `build_from_sections.py` je Stimme, dann `tools/fit_length.py` (führt die Manifeste zusammen, streckt/staucht Pausen > 8 s außerhalb
