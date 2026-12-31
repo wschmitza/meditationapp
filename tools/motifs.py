@@ -686,7 +686,64 @@ def storm_tree():
     return "".join(out)
 
 
-ALL = {"atem": dandelion, "koerper": body, "schlaf": lavender, "metta": lotus, "pause": cairn, "dank": sun, "chakra": vitruvian, "berg": mountain, "meer": sea, "achtsam": enso, "morgen": cup, "stress": feather, "selbst": heart_hands, "nidra": candle, "neubeginn": twig, "gefuehle": storm_tree}
+def bez(P, t):
+    u = 1 - t
+    return tuple(u**3 * P[0][i] + 3 * u * u * t * P[1][i] + 3 * u * t * t * P[2][i] + t**3 * P[3][i] for i in (0, 1))
+
+
+def walk():
+    """Ein Feldweg führt in sanfte Hügel, darauf nackte Fußspuren, die zum Horizont kleiner werden; ein Baum am Weg, ein Vogel – für die Gehmeditation."""
+    from shapely.geometry import Polygon
+    from shapely.ops import unary_union
+    C = [(158, 106), (162, 86), (175, 70), (181, 57)]          # Mitte des Weges, vorn → Horizont
+    out = ['<ellipse class="aura" cx="216" cy="30" rx="42" ry="30" fill="url(#g-aura)" opacity="0.3"/>',
+           '<circle class="m-dot sun" cx="216" cy="30" r="6.5"/>',
+           # Hügel: hinten zart, vorn kräftiger
+           '<path class="m-line" d="M40 59C78 49 112 51 140 56C168 60.5 198 49 236 51" stroke-width="0.7" stroke-opacity="0.45"/>',
+           '<path class="m-line" d="M18 66C66 58 120 56 166 58.5C200 60 228 63 256 61" stroke-width="0.9" stroke-opacity="0.7"/>',
+           # Weg: zarte Fläche, kräftige Ränder
+           '<path class="m-fill path" d="M112 106C136 89 169 70 178.5 58.5L182.5 58.5C183.5 72 195 89 214 106Z" fill-opacity="0.18"/>',
+           '<path class="m-line" d="M112 106C136 89 169 70 178.5 58.5" stroke-width="1.1"/>',
+           '<path class="m-line" d="M214 106C195 89 183.5 72 182.5 58.5" stroke-width="1.1"/>']
+    # Baum am Weg links, auf der vorderen Hügellinie: Krone aus Kreisen, Stamm mit zwei Ästen
+    random.seed(5)
+    tx, gy = 94, 62.5
+    cc = [(tx, 38, 10.5), (tx - 8, 42, 8), (tx + 8, 41, 8), (tx, 30, 7)]
+    for k in range(11):
+        a = k / 11 * 2 * math.pi
+        cc.append((tx + 15 * math.cos(a), 38 + 10 * math.sin(a) * (0.8 if math.sin(a) > 0 else 1), random.uniform(4, 5.5)))
+    crown = Polygon(blob(cc).buffer(0.6, 32).buffer(-0.6, 32).exterior)
+    trunk = unary_union([limb([(tx, gy + 0.5, 1.9), (tx + 0.3, gy - 8, 1.4), (tx - 0.2, gy - 16, 1.0), (tx, gy - 22, 0.7)]),
+                         limb([(tx, gy - 12, 0.8), (tx + 6, gy - 19, 0.45)]), limb([(tx, gy - 14, 0.7), (tx - 6, gy - 20, 0.4)])])
+    trunk = trunk.difference(crown.buffer(0.3))
+    out.append(f'<g class="tree" data-c="{tx},{gy}"><path class="m-fill" d="{geo_path(trunk)}"/><path class="m-fill crown" d="{geo_path(crown)}"/>'
+               f'<g class="m-line" stroke-width="0.55" stroke-opacity="0.4"><path d="M{tx - 9} 35c3 -2.4 7 -2.4 10 0"/><path d="M{tx + 2} 44c3 -2 6 -1.8 8.5 0.6"/></g></g>')
+    # Gräser am Wegrand
+    for x, y, h in [(118, 100, 6), (126, 94, 5), (210, 99, 6), (202, 92, 4.5), (56, 71, 4), (238, 69, 4), (140, 76, 3.5)]:
+        out.append(f'<path class="m-line" d="M{f(x)} {f(y)}q-1.6 {f(-h * 0.6)} -1 {f(-h)}M{f(x)} {f(y)}q0.4 {f(-h * 0.7)} 2 {f(-h * 0.95)}M{f(x)} {f(y)}q-0.2 {f(-h * 0.5)} 0.6 {f(-h * 1.15)}" '
+                   'stroke-width="0.6" stroke-opacity="0.6"/>')
+    # Fußspuren (nackter Fuß, Zehen), abwechselnd links/rechts, zum Horizont kleiner und flacher
+    sole = "M0.4 -4.6C2.3 -4.5 2.6 -2.2 2.2 0C1.9 1.8 2.1 3.2 1.6 4.4C1.1 5.4 -1.1 5.4 -1.5 4.3C-1.9 3.1 -1.2 1.6 -1.5 0C-1.8 -2.3 -1.6 -4.7 0.4 -4.6Z"
+    toes = [(-1.1, -6.0, 0.85), (0.6, -6.5, 0.62), (1.7, -6.1, 0.55), (2.5, -5.4, 0.48), (3.0, -4.5, 0.42)]
+    steps = []
+    for i, t in enumerate([0.11, 0.23, 0.35, 0.46, 0.56, 0.65, 0.73, 0.8, 0.87]):
+        x, y = bez(C, t); x2, y2 = bez(C, t + 0.01)
+        ang = math.degrees(math.atan2(y2 - y, x2 - x)) + 90        # Zehen zeigen den Weg entlang
+        sc = 2.1 * (1 - t) ** 1.45 + 0.18
+        side = -1 if i % 2 == 0 else 1                             # -1 = linker Fuß
+        a = math.radians(ang); x += side * 3.4 * sc * math.cos(a); y += side * 3.4 * sc * math.sin(a) * 0.6
+        mx = -1 if side < 0 else 1                                  # linker Fuß: großer Zeh rechts → spiegeln
+        tf = f'translate({f(x)} {f(y)}) rotate({f(ang + side * 7)}) scale({f(sc * mx)} {f(sc * 0.62)})'
+        tt = "".join(f'<circle cx="{f(-tx_)}" cy="{f(ty)}" r="{f(r)}"/>' for tx_, ty, r in toes) if sc > 0.45 else ""
+        steps.append(f'<g class="step m-fill" transform="{tf}"><path d="{sole}"/>{tt}</g>')
+    out.append('<g class="steps">' + "".join(steps) + '</g>')
+    # Vogel
+    out.append('<path class="m-line bird" d="M58 24q3.5 -3.2 7 0q3.5 -3.2 7 0" stroke-width="0.9" stroke-opacity="0.75"/>')
+    for x, y, rr in [(238, 44, 0.9), (140, 34, 0.8), (64, 46, 0.7)]:
+        out.append(f'<circle class="m-dot mote" cx="{x}" cy="{y}" r="{rr}" opacity="0.6"/>')
+    return "".join(out)
+
+ALL = {"atem": dandelion, "koerper": body, "schlaf": lavender, "metta": lotus, "pause": cairn, "dank": sun, "chakra": vitruvian, "berg": mountain, "meer": sea, "achtsam": enso, "morgen": cup, "stress": feather, "selbst": heart_hands, "nidra": candle, "neubeginn": twig, "gefuehle": storm_tree, "gehen": walk}
 
 if __name__ == "__main__":
     motif = json.dumps({k: fn() for k, fn in ALL.items()}, ensure_ascii=False)
