@@ -15,10 +15,10 @@ zeigt die Auswahl dann als kleine Leiste; das × führt zurück zum stillen Time
 - **Reise durch den Körper** (ca. 11–13 Min.): Bodyscan von den Füßen bis zum Scheitel
 - **Sanft in den Schlaf** (ca. 15 Min.): Einschlafmeditation ohne Schlussgong; der Bildschirm
   wird nach 20 Sekunden fast schwarz (Tippen hellt kurz auf), das Meeresrauschen verebbt am Ende
-- **Fest wie ein Berg** (15 Min.): ruhig und standfest, während Wetter, Gedanken und Gefühle vorüberziehen
+- **Sei wie ein Berg** (15 Min.): ruhig und standfest, während Wetter, Gedanken und Gefühle vorüberziehen
 - **Achtsam im Moment** (20 Min.): offenes Gewahrsein für Körper, Geräusche, Gedanken und Gefühle
 - **Loslassen am Meer** (20 Min.): den Tag am Abend Welle für Welle loslassen
-- **Guter Morgen** (10 Min.): wach werden und mit einer Absicht in den Tag gehen
+- **Guten Morgen** (10 Min.): wach werden und mit einer Absicht in den Tag gehen
 - **Stress und Unruhe** (8 Min.): akute Hilfe mit doppeltem Einatmen und langem Ausatmen
 - **Selbstmitgefühl** (15 Min.): freundlich mit dir selbst, gerade nach Fehlern
 - **Yoga Nidra** (25 Min.): tiefe Ruhe im Liegen, wach bleiben, mit Schlussgong

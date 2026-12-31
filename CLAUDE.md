@@ -424,3 +424,8 @@ Entschieden: native SwiftUI-App (nicht Tauri). Die PWA bleibt unverändert.
   Rohstück `tools/originals/musik/sternenweite-lang.mp3` (MP3 192 kbit/s). Gemessen −17,0 LUFS → LEVEL.music 1,059.
 - Eintrag nur in `MUSIC_ALT.sternenweite`, `#trackList`, `TRACK_SHORT`; keiner Meditation fest zugeordnet.
 - ACE Music lokal: Aufruf, Plan-Datei mit festem bpm und Rechenzeiten siehe Projektgedächtnis; Lizenz: keine Rechte an Outputs, keine Nennung für Audiodateien nötig.
+
+## Titel geändert (31.12.2026, Nutzerwunsch)
+- `morgen`: „Guter Morgen“ → „Guten Morgen“; `berg`: „Fest wie ein Berg“ → „Sei wie ein Berg“. IDs, Dateien, Einstellungen unverändert.
+  Der Titel wird in keiner Aufnahme gesprochen (Morgen beginnt ohnehin mit „Guten Morgen.“). Die ID3-Titel der MP3s tragen noch die
+  alten Namen (in der App unsichtbar; Dateien bewusst nicht neu geschrieben). „Mit schwierigen Gefühlen sein“ bleibt (Nutzer entschied so).

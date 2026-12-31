@@ -7,7 +7,7 @@ ORDER = ["atem", "morgen", "pause", "stress", "gehen", "koerper", "metta", "selb
 new = []
 if sys.argv[2] == "--fake":
     b = next(x for x in g["meditations"] if x["id"] == "berg")
-    for i, t in [("morgen", "Guter Morgen"), ("stress", "Stress und Unruhe"), ("selbst", "Selbstmitgefühl"), ("nidra", "Yoga Nidra")]:
+    for i, t in [("morgen", "Guten Morgen"), ("stress", "Stress und Unruhe"), ("selbst", "Selbstmitgefühl"), ("nidra", "Yoga Nidra")]:
         new.append({"id": i, "title": t, "sections": b["sections"], "sprites": {"elias": b["sprites"]["elias"]}})
 else:
     for f in sys.argv[2:]:

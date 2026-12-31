@@ -430,7 +430,7 @@ def vitruvian():
 
 
 def mountain():
-    """Berg mit Schneekante, dahinter zwei Hügelketten; eine Wolke (bringt in der Szene Regen) – für „Fest wie ein Berg“."""
+    """Berg mit Schneekante, dahinter zwei Hügelketten; eine Wolke (bringt in der Szene Regen) – für „Sei wie ein Berg“."""
     gy = 88
     out = [f'<g class="m-line" stroke-width="0.9" stroke-opacity="0.55">'
            f'<path d="M96 {gy}L120 64L128 69"/><path d="M212 63L220 56L230 62L248 {gy}"/></g>',
@@ -504,7 +504,7 @@ def enso():
 
 
 def cup():
-    """Dampfende Tasse am Morgen, dahinter eine kleine aufgehende Sonne – für „Guter Morgen“."""
+    """Dampfende Tasse am Morgen, dahinter eine kleine aufgehende Sonne – für „Guten Morgen“."""
     out = ['<ellipse class="aura" cx="224" cy="30" rx="34" ry="26" fill="url(#g-aura)" opacity="0"/>',
            '<g class="sun"><circle class="m-fill" cx="224" cy="30" r="8.5"/>']
     for ang in range(0, 360, 45):
