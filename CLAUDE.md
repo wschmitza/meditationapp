@@ -380,6 +380,7 @@ Entschieden: native SwiftUI-App (nicht Tauri). Die PWA bleibt unverändert.
 - Bau: `build_from_sections.py` je Stimme, dann `tools/fit_length.py` (führt die Manifeste zusammen, streckt/staucht Pausen > 8 s außerhalb
   des Ausklangs auf die Ziellänge für die erste Stimme, `ps` für die übrigen). Neubeginn: Faktor 0,90, Elias `ps` 0,9053.
   Lautheit nach Stimmkette Lana −31,0 / Elias −29,9 LUFS → `VOICE_NORM` unverändert.
+  Gefühle: Flow `att8HBt1OMBGj1RflbN1`, 3.506 Credits (Zähler 43.687 → 47.193), Faktor 0,817, Elias `ps` 0,853, Lautheit −30,7 / −30,0 LUFS.
 - Motive (`tools/motifs.py`): `twig()` Zweig im Morgenlicht (Szene: altes Blatt fällt, junge Blätter öffnen sich), `storm_tree()` Baum im
   Wind mit Wurzeln (Szene: Windstoß, Krone schwankt und beruhigt sich, Wurzeln leuchten). Farben `--art-neubeginn-*` (Creme → Frühlingsgrün),
   `--art-gefuehle-*` (Seegrün/Petrol), hell + beide dunklen Blöcke.
