@@ -175,6 +175,18 @@
   (Pink-/Brown-Noise, Wellenhüllkurven, zeitvariabler Tiefpass, 30-s-Loop mit Überblendung).
   Parameter stehen im Array `BOWLS` in `index.html`.
 
+## Übersicht (31.12.2026, Konzept vom Nutzer freigegeben)
+- Seite „Geführt“: Gruppen nach Anlass (`MED_GROUPS`: Für den Tag / Achtsamkeit und Körper / Herz öffnen / Abend und Schlaf; nicht
+  eingetragene Meditationen landen unter „Weitere“), Kacheln in zwei Spalten (`.med-tile`, Motiv über `medArtHtml()`), Sprungleiste
+  `#medJump` (scrollt, filtert nicht), „Zuletzt“ (`settings.recent`, beim Start einer geführten Sitzung gesetzt), „Stille“ = Ohne Anleitung.
+  Neue Meditation: ID in `MED_GROUPS` eintragen.
+- Tipp auf eine Kachel öffnet das Detailblatt `#medDetail` (Szene spielt dort, Beschreibung, Stimmen-Knöpfe, fehlende Stimmen deaktiviert,
+  feste Stimme ohne Knöpfe, Zeile „Klang“, empfohlene Klangkulisse `MED_AMB` per Tipp, „Auswählen“ → zurück zur Schale).
+- Klang-Blatt `#klang` (`openKlang()`): Musik (Schalter + Stück-Knöpfe), Klangkulisse (3×3-Raster), Stimme, Klangschale, je mit eigenem Regler.
+  Erreichbar über die Klang-Kapsel `#musicChip` (zeigt `klangSummary()`, z. B. „108 OM Chant · Regen · Elias“; ein Tipp öffnet das Blatt,
+  schaltet NICHT mehr direkt die Musik), aus dem Detailblatt und aus den Einstellungen (Zeile „Klang“). In der Pause ist die Kapsel sichtbar.
+- Einstellungen: nur noch Klang-Zeile, Darstellung, Rückblick, Ablauf, Quellen. Aufklappbare Listen gibt es nicht mehr.
+
 ## Lautheit: Zielwerte für alle Stimmen, Musik und Klänge (30.12.2026, Nutzerwunsch „alles auf einem Niveau“)
 - Gemessen wird die empfundene Lautheit (EBU R128, `ffmpeg -af ebur128`), so wie es in der App ankommt, bei Regler 100 %.
   Die Pausen zählen nicht mit (das Gating von R128 lässt die Stillen zwischen den Sätzen weg).
