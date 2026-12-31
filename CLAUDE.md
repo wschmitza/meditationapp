@@ -440,3 +440,7 @@ Entschieden: native SwiftUI-App (nicht Tauri). Die PWA bleibt unverändert.
 - Atempause: bei 5:00 der Rohfassung (300,0–300,25 s) erfand das Modell ein kurzes Geräusch wie ein Hundebellen (Nutzer hörte es).
   Vor dem Bau mit `tools/ace/remove_artifact.py … 299.9 300.4 250 2500` spektral entfernt (Pegel dort −2 dB, Klaviertöne bleiben).
   Das Rohstück in `tools/originals/musik/` ist die unbereinigte Fassung.
+- KORREKTUR (31.12.2026, Nutzer hörte Zerren in Atempause): Die ACE-Rohdaten `audio.f32` sind unnormiert und gehen bis +2 bis +3 dBFS
+  (Atempause 1.606, Sternenweite 2.705 Samples über 1,0). Beim ersten Bau lief der Weg über 16-Bit-WAV → Spitzen hart abgeschnitten.
+  Neu gebaut aus pcm_f32le-WAV (Spitzen jetzt −2,3 dBFS, Lautheit unverändert −16,3/−17,0 LUFS, LEVEL bleibt), neue Dateinamen
+  `atempause-lang-2.mp3`, `sternenweite-lang-2.mp3` (Audio-Cache unveränderlich). `make_music_stream.py` warnt jetzt bei Begrenzung.
