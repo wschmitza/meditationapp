@@ -893,8 +893,9 @@ input[type="range"]::-moz-range-thumb {
 .chip:active { opacity: 0.7; }
 .chip[aria-checked="true"] { background: var(--accent); color: var(--on-accent); box-shadow: var(--sunken); font-weight: 600; }
 .chip:disabled { opacity: 0.45; box-shadow: none; cursor: default; }
-.jump { display: flex; gap: 8px; overflow-x: auto; margin: 2px -16px 0; padding: 6px 16px 6px; scrollbar-width: none; }
-.jump::-webkit-scrollbar { display: none; }
+.jump { display: flex; gap: 6px; margin: 2px 0 0; padding: 6px 0; } /* passt ohne Scrollen in jede Breite (ab 320 px) */
+.jump .chip { flex: 1 1 auto; min-width: 0; padding: 7px 6px; font-size: var(--text-footnote); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#medTail { height: 0; }
 .med-group { scroll-margin-top: 8px; }
 .med-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
 @media (min-width: 600px) { .med-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -1314,6 +1315,7 @@ dialog.sheet.detail .sheet-body { padding: 0 0 calc(env(safe-area-inset-bottom) 
       </ol>
     </div>
     <p class="section-footer">Stimmen und Musik sind KI-generiert (ElevenLabs). Jede Meditation wird beim ersten Start geladen (etwa 2–4 MB) und steht danach auch offline bereit.</p>
+    <div id="medTail" aria-hidden="true"></div>
   </div>
 </dialog>
 
@@ -3608,7 +3610,7 @@ const tileMeta = (m) => `${guidedMinutes(m, settings.voice)} Min.`;
    unter „Weitere“. Reihenfolge innerhalb der Gruppe = Reihenfolge hier. */
 const MED_GROUPS = [
   { id: "tag", name: "Für den Tag", short: "Tag", ids: ["morgen", "pause", "stress", "atem"] },
-  { id: "achtsam", name: "Achtsamkeit und Körper", short: "Achtsamkeit", ids: ["achtsam", "berg", "koerper"] },
+  { id: "achtsam", name: "Achtsamkeit und Körper", short: "Achtsam", ids: ["achtsam", "berg", "koerper"] },
   { id: "herz", name: "Herz öffnen", short: "Herz", ids: ["metta", "dank", "selbst"] },
   { id: "abend", name: "Abend und Schlaf", short: "Abend", ids: ["meer", "schlaf", "chakra", "nidra"] },
 ];
@@ -3653,8 +3655,12 @@ function buildGuided() {
 }
 $("medJump").addEventListener("click", (e) => {
   const b = e.target.closest("[data-grp]"); if (!b) return;
-  const body = gdlg.querySelector(".sheet-body"), sec = $("grp-" + b.dataset.grp);
-  body.scrollTo({ top: body.scrollTop + sec.getBoundingClientRect().top - body.getBoundingClientRect().top - 4, behavior: calmMQ.matches ? "auto" : "smooth" });
+  const body = gdlg.querySelector(".sheet-body"), sec = $("grp-" + b.dataset.grp), tail = $("medTail");
+  const top = body.scrollTop + sec.getBoundingClientRect().top - body.getBoundingClientRect().top - 4;
+  // Die letzte Gruppe („Stille“) liegt zu nah am Seitenende: unten so viel Platz anfügen, dass sie oben anhalten kann
+  const need = top - (body.scrollHeight - tail.offsetHeight - body.clientHeight);
+  tail.style.height = Math.max(0, Math.ceil(need)) + "px";
+  body.scrollTo({ top, behavior: calmMQ.matches ? "auto" : "smooth" });
 });
 $("medRecent").addEventListener("click", () => { Haptics.tap(); selectMeditation($("medRecent").dataset.id); closeGuided(); });
 
@@ -3743,7 +3749,7 @@ function syncGuidedVoice() {
     c.querySelector(".med-meta").textContent = tileMeta(m);
   });
 }
-function openGuided() { buildGuided(); syncGuidedVoice(); gdlg.querySelector(".sheet-body").scrollTop = 0; gdlg.showModal(); $("app").classList.add("behind"); parallax(); }
+function openGuided() { $("medTail").style.height = "0px"; buildGuided(); syncGuidedVoice(); gdlg.querySelector(".sheet-body").scrollTop = 0; gdlg.showModal(); $("app").classList.add("behind"); parallax(); }
 // Tiefe beim Scrollen: Motiv (nah) und sein Schatten (fern) wandern verschieden schnell
 let parallaxRaf = 0;
 function parallax() {
