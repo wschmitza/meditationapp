@@ -65,6 +65,8 @@
   Schleife 36–206 s → 160 s, `audio/music/resonance.mp3`, `MUSIC_ALT`), Auswahl unter dem Musik-Schalter in den Einstellungen
   (`#trackList`, `settings.musicTrack` "own"|"resonance"|"goldruhe"|"om", Antippen = Probehören); `musicFor(medId)` löst auf.
   „108 OM Chant“ (`MUSIC_ALT.om` = `MUSIC.chakra`, gestreamt) seit 30.12.2026 für alle wählbar.
+  Anzeigenamen seit 31.12.2026 (Nutzerwunsch, Namen wie Morgenlicht/Geborgen): `resonance` = „Wolkenruhe“, `om` = „Urklang“
+  (nur `#trackList` und `TRACK_SHORT`; IDs und gespeicherte Einstellungen unverändert, Originaltitel in Kommentaren/Doku).
   Musik auch im stillen Timer (19.12.2026 auf Wunsch): gleicher Schalter (`settings.music`), Stück = Zweitstück falls gewählt, sonst Atem-Musik (`musicFor(null)`);
   `Sound.timerMusic()`: Einsatz wie bei geführten, tritt ab Anschwellen des Meeresrauschens über ≤ 30 s zurück.
   Hinweis im Timer (19.12.2026 auf Wunsch): Kapsel `#musicChip` unter dem Stepper („♪ Mit Hintergrundmusik“ /
