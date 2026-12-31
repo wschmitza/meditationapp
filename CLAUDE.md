@@ -142,6 +142,12 @@
   Aufnahmen → bleiben 64 kbit/s. Audio-Cache jetzt „stille-audio-v3“ (`OLD_AUDIO` in sw.js: übernimmt alte Caches
   ohne die ersetzten Dateien). Körper/Schlaf und Hörproben weiter 64 kbit/s (Originale weg).
   Ausführlich, mit Vorgaben für eine spätere native iOS-App: `docs/ios-audio.md` (bei iOS-Umbau zuerst lesen).
+  AKKU (31.12.2026, Nutzer meldete nach der Chakra-Reise leeren Akku über Nacht): Nach `finish()` blieb `Sound.session` für den
+  Nachklang stehen und wurde nie freigegeben, deshalb hielt der visibilitychange-Handler den Kontext im Hintergrund NICHT an
+  (unhörbares Grundrauschen + Wiedergabe-Audiositzung die ganze Nacht, betraf alle Sitzungen). Jetzt: `tailUntil` = tDone + 1,
+  danach `settle()` → `Sound.release()` (stoppt Quellen und Musik-Elemente) und `ctx.suspend()`, falls verdeckt/gesperrt;
+  auch bei jedem visibilitychange geprüft. Wake Lock: `wantLock` gibt eine verspätet erteilte Sperre sofort wieder frei.
+  Eine Web-App kann sich selbst nicht schließen und den Bildschirm nicht sperren; das erledigt die Auto-Sperre von iOS.
 - Verlauf (Zeile in den Einstellungen, eigenes Sheet): bewusst schlicht, ohne Serien oder Abzeichen.
   `localStorage` „stille.history.v1“: `{id, start, planned, meditated (s nach dem 1. Gong), completed, note}`.
   Gespeichert wird bei Abschluss oder beim Stoppen, wenn ≥ 30 s nach dem ersten Gong meditiert wurde.

@@ -1913,6 +1913,14 @@ const Sound = {
     setTimeout(() => master.disconnect(), 1200);
     this.session = null;
   },
+  // Nachklang einer beendeten Sitzung ist vorbei (alles schon still): restliche Quellen und Musik-Elemente beenden
+  release() {
+    if (!this.session) return;
+    const { master, nodes } = this.session, t = this.ctx.currentTime;
+    nodes.forEach(n => { try { n.stop(t); } catch (e) {} });
+    try { master.disconnect(); } catch (e) {}
+    this.session = null;
+  },
 };
 
 /* =========================================================
@@ -2451,6 +2459,9 @@ function finish() {
   const t = session.times, title = session.guided ? session.title.split(" · ")[0] : null;
   const meditated = t.tEnd - t.tGong1;
   recordSession(meditated, true);
+  tailUntil = t.tDone + 1; // bis dahin klingen Gong, Rauschen und Musik aus
+  const tail = Sound.session;
+  setTimeout(() => { if (Sound.session === tail) settle(); }, Math.max(0, (tailUntil - Sound.ctx.currentTime) * 1000));
   endSession(true);
   renderIdle();
   elMain.textContent = sleep ? "Gute Nacht" : "Namasté";
@@ -2458,6 +2469,15 @@ function finish() {
   hint.textContent = title ? `„${title}“ – ${fmtMinutes(meditated)}` : `${fmtMinutes(meditated)} in Stille.`;
 }
 
+/* Nach dem Ende einer Sitzung nichts mehr wach halten: Sobald der Nachklang vorbei ist, wird die Sitzung im
+   Audiokontext freigegeben; ist die App dann im Hintergrund oder das iPhone gesperrt, wird der Kontext angehalten
+   (sonst liefe das unhörbare Grundrauschen die ganze Nacht weiter und iOS hielte die App als „spielend“ wach). */
+let tailUntil = 0;
+function settle() {
+  if (session || !Sound.session || !Sound.ctx || Sound.ctx.currentTime < tailUntil - 0.5) return;
+  Sound.release();
+  if (document.hidden && !starting) Sound.ctx.suspend().catch(() => {});
+}
 function endSession(keepAudio) {
   if (!keepAudio) Sound.session = null;
   Veil.reset();
@@ -2847,12 +2867,25 @@ bowlBtn.addEventListener("click", () => {
 }
 
 /* ---------- Bildschirm wach halten ---------- */
-let wakeLock = null;
+// Die Anforderung ist asynchron: wird die Sperre freigegeben, bevor sie erteilt ist, gibt sie sich danach selbst
+// wieder frei (sonst bliebe der Bildschirm nach einem Abbruch oder Ladefehler dauerhaft an).
+let wakeLock = null, wantLock = false;
 async function requestWakeLock() {
-  try { if ("wakeLock" in navigator) { wakeLock = await navigator.wakeLock.request("screen"); } } catch (e) { wakeLock = null; }
+  wantLock = true;
+  if (!("wakeLock" in navigator) || (wakeLock && !wakeLock.released)) return;
+  try {
+    const lock = await navigator.wakeLock.request("screen");
+    if (!wantLock || (wakeLock && !wakeLock.released)) { lock.release().catch(() => {}); return; }
+    wakeLock = lock;
+  } catch (e) {}
 }
-function releaseWakeLock() { try { wakeLock && wakeLock.release(); } catch (e) {} wakeLock = null; }
+function releaseWakeLock() {
+  wantLock = false;
+  try { wakeLock && wakeLock.release().catch(() => {}); } catch (e) {}
+  wakeLock = null;
+}
 document.addEventListener("visibilitychange", () => {
+  settle(); // Nachklang inzwischen vorbei?
   if (document.visibilityState === "hidden" && !live() && !starting) {
     Sound.stale = true; // nächster Fingertipp legt den Ton neu an
     if (Sound.ctx && !Sound.session) Sound.ctx.suspend().catch(() => {}); // im Hintergrund nichts abspielen
