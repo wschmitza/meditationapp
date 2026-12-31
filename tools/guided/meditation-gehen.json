@@ -1,0 +1,106 @@
+{
+  "titel": "Schritt für Schritt",
+  "dauer_ziel_min": 15,
+  "hinweis": "Jeder Abschnitt wird einzeln gesprochen. 'pause' ist die Stille danach in Sekunden. Ein ' | ' im Text erzeugt eine kurze Atempause (1,8 s) innerhalb des Abschnitts. Gehmeditation draußen mit offenen Augen: Abschnitte 1 und 2 sind Sicherheitshinweise, nie kürzen.",
+  "stimmen": [
+    "lana",
+    "elias"
+  ],
+  "abschnitte": [
+    {
+      "text": "Willkommen. | Diese Meditation begleitet dich beim Gehen. | Draußen, mit offenen Augen, Schritt für Schritt.",
+      "pause": 4
+    },
+    {
+      "text": "Wähle einen ruhigen Weg, den du gut kennst. | Stell die Lautstärke so ein, dass du deine Umgebung noch gut hörst. | Und wenn du an eine Straße kommst, gehört deine Aufmerksamkeit ganz dem Verkehr. | Du kannst jederzeit anhalten und später weitergehen.",
+      "pause": 5
+    },
+    {
+      "text": "Wenn du magst, sperre jetzt dein Handy und steck es ein. | Die Meditation läuft weiter.",
+      "pause": 6
+    },
+    {
+      "text": "Bleib zuerst einen Moment stehen. | Die Füße hüftbreit, die Knie ganz leicht gelöst. | Spüre den Boden unter deinen Sohlen.",
+      "pause": 10
+    },
+    {
+      "text": "Atme tief ein. | Und lang wieder aus. | Noch einmal. | Und lass die Schultern sinken.",
+      "pause": 10
+    },
+    {
+      "text": "Verlagere dein Gewicht ein wenig nach vorn. | Und wieder zurück. | Ein wenig nach links. | Und nach rechts. | Bis du spürst, wo deine Mitte ist.",
+      "pause": 12
+    },
+    {
+      "text": "Und nun beginne zu gehen. | Etwas langsamer als sonst. | Ohne Ziel und ohne Eile. | Du musst nirgendwo ankommen.",
+      "pause": 20
+    },
+    {
+      "text": "Richte deine Aufmerksamkeit auf die Füße. | Wie die Ferse den Boden berührt. | Wie der Fuß abrollt. | Wie die Zehen sich abstoßen.",
+      "pause": 30
+    },
+    {
+      "text": "Heben. | Vorwärts. | Aufsetzen. | Jeder Schritt ein kleiner, vollständiger Moment.",
+      "pause": 35
+    },
+    {
+      "text": "Lass den Atem kommen und gehen, wie er will. | Vielleicht findet er von selbst einen Takt mit deinen Schritten. | Du musst nichts zählen und nichts steuern.",
+      "pause": 35
+    },
+    {
+      "text": "Spüre nun den ganzen Körper in Bewegung. | Die Beine, die dich tragen. | Das Becken, das mitschwingt. | Die Arme, die locker pendeln.",
+      "pause": 35
+    },
+    {
+      "text": "Wenn Gedanken kommen, ist das ganz normal. | Bemerke sie freundlich. | Und kehre zurück zu deinen Füßen. | Gehen. Einfach gehen.",
+      "pause": 40
+    },
+    {
+      "text": "Öffne nun deine Ohren für die Welt um dich herum. | Geräusche in der Nähe. | Geräusche in der Ferne. | Vielleicht Vögel, Wind, Stimmen, deine eigenen Schritte.",
+      "pause": 40
+    },
+    {
+      "text": "Du musst nichts davon benennen. | Lass die Klänge einfach kommen und vorüberziehen. | So wie du an ihnen vorübergehst.",
+      "pause": 35
+    },
+    {
+      "text": "Und nun das Sehen. | Lass den Blick weich werden und weit. | Farben, Licht und Schatten. | Bewegung in den Blättern, am Himmel.",
+      "pause": 40
+    },
+    {
+      "text": "Bleib dabei wach für deinen Weg. | Für Menschen, Räder und Autos. | Achtsamkeit heißt auch, gut auf dich aufzupassen.",
+      "pause": 20
+    },
+    {
+      "text": "Spüre die Luft auf deiner Haut. | Ist sie kühl oder warm? | Bewegt sie sich? | Vielleicht nimmst du auch einen Duft wahr.",
+      "pause": 40
+    },
+    {
+      "text": "Mit jedem Schritt kommst du ein wenig mehr hier an. | Nicht am Ende des Weges. | Sondern genau dort, wo dein Fuß gerade den Boden berührt.",
+      "pause": 45
+    },
+    {
+      "text": "Geh nun eine Weile in Stille weiter. | Füße, Atem, die Welt um dich herum. | Und immer wieder zurück zu diesem Schritt.",
+      "pause": 75
+    },
+    {
+      "text": "Denk einen Moment an deinen Körper, der dich trägt. | Jeden Tag, durch so viele Wege. | Vielleicht magst du ihm innerlich danke sagen.",
+      "pause": 30
+    },
+    {
+      "text": "Langsam kommen wir zum Ende dieser Meditation. | Werde allmählich langsamer.",
+      "pause": 10,
+      "ausklang": true
+    },
+    {
+      "text": "Und bleib an einer sicheren Stelle stehen. | Spüre noch einmal den Boden unter deinen Füßen. | Und wie dein Körper ganz still wird.",
+      "pause": 10,
+      "ausklang": true
+    },
+    {
+      "text": "Atme noch einmal tief ein. | Und lang aus. | Nimm diese Ruhe mit, wenn du gleich weitergehst. | In deinem eigenen Tempo.",
+      "pause": 6,
+      "ausklang": true
+    }
+  ]
+}
