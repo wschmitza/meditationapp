@@ -503,7 +503,128 @@ def enso():
     return "".join(out)
 
 
-ALL = {"atem": dandelion, "koerper": body, "schlaf": lavender, "metta": lotus, "pause": cairn, "dank": sun, "chakra": vitruvian, "berg": mountain, "meer": sea, "achtsam": enso}
+def cup():
+    """Dampfende Tasse am Morgen, dahinter eine kleine aufgehende Sonne – für „Guter Morgen“."""
+    out = ['<ellipse class="aura" cx="224" cy="30" rx="34" ry="26" fill="url(#g-aura)" opacity="0"/>',
+           '<g class="sun"><circle class="m-fill" cx="224" cy="30" r="8.5"/>']
+    for ang in range(0, 360, 45):
+        a = math.radians(ang)
+        out.append(f'<path class="m-line ray" d="M{f(224 + 12 * math.cos(a))} {f(30 + 12 * math.sin(a))}L{f(224 + 16.5 * math.cos(a))} '
+                   f'{f(30 + 16.5 * math.sin(a))}" stroke-width="1" stroke-opacity="0.75"/>')
+    out.append('</g>')
+    # Dampf: drei weiche Schlangenlinien, in der Szene steigen und wiegen sie sich
+    for i, (x, h, op) in enumerate([(160, 30, 0.5), (170, 36, 0.65), (180, 28, 0.5)]):
+        y0, k = 54, 1 if i % 2 else -1
+        d = f'M{x} {y0}C{x + 4 * k} {y0 - h * 0.25} {x - 4 * k} {y0 - h * 0.45} {x} {f(y0 - h * 0.6)}S{x + 4 * k} {f(y0 - h * 0.85)} {x} {y0 - h}'
+        out.append(f'<path class="m-line steam" d="{d}" stroke-width="1" stroke-opacity="{op}"/>')
+    out += ['<path class="m-fill" d="M134 90C146 95.5 194 95.5 206 90C194 87.5 146 87.5 134 90Z"/>',
+            '<path class="m-line" d="M190.5 65C203 62 204 81 187 80" stroke-width="1.8" stroke-opacity="0.7"/>',
+            '<path class="m-fill" d="M148 60L192 60C192 76 186 88.5 170 88.5C154 88.5 148 76 148 60Z"/>',
+            '<ellipse class="m-line" cx="170" cy="60" rx="22" ry="3" stroke-width="0.9" stroke-opacity="0.7"/>']
+    for x, y, rr in [(132, 30, 1.0), (204, 48, 0.8), (118, 58, 0.7)]:
+        out.append(f'<circle class="m-dot mote" cx="{x}" cy="{y}" r="{rr}" opacity="0.6"/>')
+    return "".join(out)
+
+
+def feather():
+    """Eine Feder sinkt sacht nieder, darunter die Atemlinie: kurz ein, lang aus – für „Stress und Unruhe“."""
+    P0, P1, P2 = (146, 82), (158, 50), (202, 22)
+    q = lambda t: tuple((1 - t) ** 2 * a + 2 * (1 - t) * t * b + t * t * c for a, b, c in zip(P0, P1, P2))
+    def nrm(t):
+        dx = 2 * (1 - t) * (P1[0] - P0[0]) + 2 * t * (P2[0] - P1[0]); dy = 2 * (1 - t) * (P1[1] - P0[1]) + 2 * t * (P2[1] - P1[1])
+        L = math.hypot(dx, dy); return -dy / L, dx / L
+    left, right, n = [], [], 40
+    for k in range(n + 1):
+        t = 0.12 + 0.88 * k / n
+        w = math.sin(math.pi * (t - 0.12) / 0.88) ** 0.75
+        (x, y), (nx, ny) = q(t), nrm(t)
+        left.append((x + nx * 10 * w, y + ny * 10 * w)); right.append((x - nx * 7 * w, y - ny * 7 * w))
+    d = "M" + "L".join(f"{f(x)} {f(y)}" for x, y in left + right[::-1]) + "Z"
+    barbs = []
+    for k in range(17):
+        t = 0.2 + 0.72 * k / 16
+        w = math.sin(math.pi * (t - 0.12) / 0.88) ** 0.75
+        (x, y), (nx, ny) = q(t), nrm(t)
+        for side, wd in [(1, 10), (-1, 7)]:
+            ln = wd * w * 0.92
+            barbs.append(f'<path d="M{f(x)} {f(y)}Q{f(x + side * nx * ln * 0.5 + 1.2)} {f(y + side * ny * ln * 0.5 - 0.4)} {f(x + side * nx * ln + 3)} {f(y + side * ny * ln - 1.6)}"/>')
+    # Kerben im Fahnenrand (Lücken in Kartenfarbe) und Flaum am Kiel
+    for t, side in [(0.5, 1), (0.66, -1)]:
+        (x, y), (nx, ny) = q(t), nrm(t); wd = 10 if side > 0 else 7
+        w = math.sin(math.pi * (t - 0.12) / 0.88) ** 0.75
+        barbs.append(f'<path class="notch" d="M{f(x + side * nx * wd * w * 0.45)} {f(y + side * ny * wd * w * 0.45)}L{f(x + side * nx * wd * w * 1.05 + 3)} {f(y + side * ny * wd * w * 1.05 - 1.5)}" stroke-width="1.6" stroke-opacity="1"/>')
+    for k in range(5):
+        (x, y), (nx, ny) = q(0.1 + 0.025 * k), nrm(0.1 + 0.025 * k)
+        for side in (1, -1):
+            barbs.append(f'<path d="M{f(x)} {f(y)}q{f(side * nx * 3)} {f(side * ny * 3 - 2)} {f(side * nx * 5 + 1.5)} {f(side * ny * 5 - 0.5)}" stroke-opacity="0.4"/>')
+    sp = "M" + "L".join(f"{f(x)} {f(y)}" for x, y in (q(k / 20) for k in range(21)))
+    out = [f'<g class="feather" data-c="172,52"><path class="m-fill" d="{d}"/>'
+           f'<g class="m-line" stroke-width="0.45" stroke-opacity="0.5">{"".join(barbs)}</g>'
+           f'<path class="m-line" d="M141 90L{P0[0]} {P0[1]}{sp[1:].replace(f"{P0[0]} {P0[1]}", "", 1)}" stroke-width="1.1"/></g>']
+    # Atemlinie: kurzer Anstieg, langer Abfall
+    pts, x = [], 98.0
+    while x < 250:
+        for u in range(9):
+            pts.append((x + 8 * u / 8, 93 - 4 * math.sin(math.pi / 2 * u / 8)))
+        for u in range(1, 23):
+            pts.append((x + 8 + 22 * u / 22, 89 + 4 * (1 - math.cos(math.pi * u / 22)) / 2))
+        x += 30
+    out.append('<path class="m-line breath" d="M' + "L".join(f"{f(a)} {f(b)}" for a, b in pts if a <= 250) + '" stroke-width="0.9" stroke-opacity="0.55"/>')
+    for x, y, rr in [(122, 36, 1.0), (222, 58, 0.8), (230, 20, 0.7)]:
+        out.append(f'<circle class="m-dot mote" cx="{x}" cy="{y}" r="{rr}" opacity="0.6"/>')
+    return "".join(out)
+
+
+def heart_hands():
+    """Zwei offene, gewölbte Hände halten ein leuchtendes Herz – für „Selbstmitgefühl“."""
+    # linke Hand: Fingerkuppen als Bögen am Außenrand (oben → unten), innen der Daumen, der zum Herz zeigt
+    tips = [(127, 52), (124.5, 60), (125.5, 68.5), (130, 76.5)]
+    d = f"M{tips[0][0] + 6} {tips[0][1] + 1}"
+    for (x, y), (x2, y2) in zip(tips, tips[1:] + [(146, 85)]):
+        d += f"C{x - 1} {y - 5} {x - 6} {y + 1} {f((x + x2) / 2 - 3)} {f((y + y2) / 2)}"
+    d += "C152 88.5 160 90.5 171 90.5L171 83C158 82.5 147 78 139.5 68C136.5 62 135 56 133 53Z"
+    # beide Hände als EIN Umriss (keine Naht in der Mitte): Bézier abtasten, spiegeln, vereinigen
+    from shapely.geometry import Polygon
+    pts, cur = [], None
+    for cmd, nums in re.findall(r"([MCLZ])([^MCLZ]*)", d):
+        v = [float(x) for x in re.findall(r"-?\d+(?:\.\d+)?", nums)]
+        if cmd == "M": cur = (v[0], v[1]); pts.append(cur)
+        elif cmd == "L": cur = (v[0], v[1]); pts.append(cur)
+        elif cmd == "C":
+            for k in range(0, len(v), 6):
+                p0, p1, p2, p3 = cur, v[k:k + 2], v[k + 2:k + 4], v[k + 4:k + 6]
+                for i in range(1, 13):
+                    t = i / 12
+                    pts.append(tuple((1 - t) ** 3 * p0[j] + 3 * (1 - t) ** 2 * t * p1[j] + 3 * (1 - t) * t * t * p2[j] + t ** 3 * p3[j] for j in (0, 1)))
+                cur = tuple(p3)
+    left = Polygon([(x + 1.5 if x > 170.5 else x, y) for x, y in pts]).buffer(0)
+    right = Polygon([(340 - x, y) for x, y in left.exterior.coords]).buffer(0)
+    both = left.union(right).buffer(0.15).buffer(-0.15)
+    d = "M" + "L".join(f"{f(x)} {f(y)}" for x, y in both.exterior.coords) + "Z"
+    seams = "".join(f'<path d="M{f((a[0] + b[0]) / 2 - 3)} {f((a[1] + b[1]) / 2)}c3.5 -0.2 6 0.3 8.5 1.6"/>' for a, b in zip(tips, tips[1:]))
+    thumb = '<path class="m-fill" d="M139 70C141 63.5 146.5 58.5 151 59C153.5 59.5 153 62.5 150.5 64.5C147 67.5 145 71 144 74Z"/>'
+    one = f'<g class="m-line" stroke-width="0.7" stroke-opacity="0.5">{seams}</g>{thumb}'
+    out = ['<ellipse class="aura" cx="170" cy="50" rx="44" ry="34" fill="url(#g-aura)" opacity="0"/>',
+           f'<g class="hands"><path class="m-fill" d="{d}"/>{one}<g transform="translate(340 0) scale(-1 1)">{one}</g></g>',
+           '<g class="heart" data-c="170,52"><path class="m-fill" d="M170 70C160 63 151 56 152 47.5C153 40 163 38.5 170 46C177 38.5 187 40 188 47.5C189 56 180 63 170 70Z"/></g>']
+    for x, y, rr in [(150, 24, 1.0), (192, 20, 0.8), (208, 40, 0.7), (134, 40, 0.7)]:
+        out.append(f'<circle class="m-dot mote" cx="{x}" cy="{y}" r="{rr}" opacity="0.6"/>')
+    return "".join(out)
+
+
+def candle():
+    """Eine Kerze in der Nacht, ihre Flamme brennt ruhig – für „Yoga Nidra“ (Sterne setzt die App dazu)."""
+    out = ['<ellipse class="aura" cx="170" cy="44" rx="46" ry="36" fill="url(#g-aura)" opacity="0.32"/>',
+           '<path class="m-line" d="M100 92C140 90.5 200 93.5 240 92" stroke-width="0.9" stroke-opacity="0.6"/>',
+           '<ellipse class="m-fill" cx="170" cy="89" rx="22" ry="3.6"/>',
+           '<path class="m-fill" d="M162 56L178 56L178 87.5C178 89 162 89 162 87.5Z"/>',
+           '<path class="m-line" d="M162 57.5C165 59.5 168 58 170 59.5C172 61 175 58.5 178 57.5M174.5 59L174.5 65" stroke-width="0.8" stroke-opacity="0.6"/>',
+           '<path class="m-line" d="M170 56.5L170 51" stroke-width="1"/>',
+           '<path class="flame" data-c="170,51" d="M170 31C174.5 38.5 177.5 43.5 175 48.5C173.5 51.5 166.5 51.5 165 48.5C162.5 43.5 165.5 38.5 170 31Z" fill="url(#g-glut)"/>']
+    return "".join(out)
+
+
+ALL = {"atem": dandelion, "koerper": body, "schlaf": lavender, "metta": lotus, "pause": cairn, "dank": sun, "chakra": vitruvian, "berg": mountain, "meer": sea, "achtsam": enso, "morgen": cup, "stress": feather, "selbst": heart_hands, "nidra": candle}
 
 if __name__ == "__main__":
     motif = json.dumps({k: fn() for k, fn in ALL.items()}, ensure_ascii=False)

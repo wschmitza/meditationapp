@@ -335,3 +335,25 @@ Entschieden: native SwiftUI-App (nicht Tauri). Die PWA bleibt unverändert.
   Ensō mit Tropfen (Szene: Tropfen fällt, Ringe breiten sich aus, Kreis atmet), Abendmeer mit Düne, Lichtweg und Möwe (Wellen rollen, Möwe gleitet).
   Farben `--art-berg-*` (Schiefer), `--art-achtsam-*` (Papier/Tusche), `--art-meer-*` (Meergrün), hell + beide dunklen Blöcke.
   `.m-cloud` füllt die Wolke mit der Kartenfarbe (verdeckt den Berg).
+
+## Guter Morgen, Stress und Unruhe, Selbstmitgefühl, Yoga Nidra (31.12.2026)
+- Themen vom Nutzer gewählt, Texte und Vertonung auf Wunsch „in Eigenregie“ (keine Textfreigabe), NUR Stimme Elias (Nutzerwunsch):
+  IDs `morgen` (10 Min.), `stress` (8 Min., akute Hilfe: doppeltes Einatmen, dann vorgegebene Atemzüge kurz ein/lang aus –
+  Abschnitte 7–14 sind der Rhythmus, ihre Pausen nie strecken), `selbst` (15 Min., Hand aufs Herz, innere strenge Stimme, wie mit
+  einem Freund sprechen; Metta richtet sich dagegen an andere), `nidra` (25 Min., Herzenswunsch, schnelle Körperwanderung,
+  Rückwärtszählen 27→1, Gegensatzpaare, Bilder; MIT Schlussgong, kein `sleep`; Pausen der Körperwanderung, Abschnitte 12–21, nie strecken).
+  Skripte `tools/guided/meditation-<id>.json` (`"stimmen": ["elias"]`).
+- Nur ein Sprite → `fixedVoice`: Karte „· mit Elias“, bei jeder gewählten Stimme spricht Elias (`voiceFor` fällt auf den einzigen Eintrag zurück).
+- Erzeugt über das ElevenLabs-MCP auf dem Mac (Remote Control): Flows Morgen `95BAEor0znrWaKdIQu9m`, Stress `7VOE6mjqWevP16IQIfHM`,
+  Selbst `0nXB5XpgReetVQHsxWJD`, Nidra `EJZmEsXc97ekCP8o0UGt`; je Abschnitt EINE Aufnahme, Tempo 0,9, Stabilität 0,6, Ähnlichkeit 0,75.
+  Kosten 6.896 Credits (Zähler 33.247 → 40.143, danach 83.580 frei; Schätzung 0,46 Credits/Prompt-Zeichen ergab 7.750).
+  Originale `tools/originals/<id>-elias/`. Bau: `build_from_sections.py`, Pausen danach auf genau 10/8/15/25 Min. gestreckt
+  (nur Pausen > 8 s, ohne Rhythmus- und Schlussabschnitte), Lautheit nach Stimmkette −29,8…−30,0 LUFS → `VOICE_NORM` unverändert.
+  Einfügen in GUIDED: `tools/insert_guided.py` (Reihenfolge nach Tageszeit: atem, morgen, pause, stress, koerper, metta, selbst, dank,
+  berg, achtsam, meer, nidra, schlaf, chakra).
+- Musik: keine neue; `MUSIC.morgen = MUSIC.stress = MUSIC.selbst = MUSIC.dank` (6:37), `MUSIC.nidra = MUSIC.chakra` (9:27).
+- Motive (`tools/motifs.py`): `cup()` dampfende Tasse + kleine Sonne (Szene: Dampf steigt, Sonne hebt sich), `feather()` Feder über
+  Atemlinie kurz/lang (Feder sinkt pendelnd; `.notch` = Kerben in Kartenfarbe), `heart_hands()` Herz in zwei gewölbten Händen
+  (ein Umriss per shapely; Herz schlägt und leuchtet), `candle()` Kerze mit Flamme `url(#g-glut)` + Sterne `STARS` (Flamme flackert und
+  beruhigt sich). Farben `--art-morgen-*` (Morgencreme → Himmelblau), `-stress-*` (Eukalyptus), `-selbst-*` (Rosé-Apricot),
+  `-nidra-*` (Dämmerblau, kein Flieder), hell + beide dunklen Blöcke.

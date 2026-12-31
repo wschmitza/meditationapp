@@ -1,0 +1,96 @@
+{
+  "titel": "Stress und Unruhe",
+  "dauer_ziel_min": 8,
+  "hinweis": "Jeder Abschnitt wird einzeln gesprochen. 'pause' ist die Stille danach in Sekunden. Ein ' | ' im Text erzeugt eine kurze Atempause (1,8 s) innerhalb des Abschnitts. Akute Hilfe: Abschnitte 7 bis 14 geben den Atemrhythmus vor (kurz ein, lang aus). Ihre Pausen NICHT strecken oder kürzen.",
+  "stimmen": [
+    "elias"
+  ],
+  "abschnitte": [
+    {
+      "text": "Schön, dass du da bist. | Wenn gerade alles zu viel ist, ist diese Übung für dich. | Du musst nichts leisten. Nur atmen.",
+      "pause": 4
+    },
+    {
+      "text": "Bleib, wo du bist. Sitzend, stehend oder liegend. | Spüre deine Füße auf dem Boden, oder deinen Rücken auf der Unterlage. | Der Boden trägt dich. | Wenn du magst, schließe die Augen.",
+      "pause": 8
+    },
+    {
+      "text": "Wir beginnen mit einem doppelten Einatmen. | Atme durch die Nase ein, und dann noch ein kleines Stück mehr. | Und nun lang und langsam durch den Mund aus.",
+      "pause": 8
+    },
+    {
+      "text": "Noch einmal. | Ein. Und noch ein wenig mehr. | Und lang aus, als würdest du durch einen Strohhalm pusten.",
+      "pause": 8
+    },
+    {
+      "text": "Und ein drittes Mal. | Ein. Noch ein wenig. | Und ganz langsam aus.",
+      "pause": 7
+    },
+    {
+      "text": "Jetzt machst du das Ausatmen länger als das Einatmen. Das beruhigt dein Nervensystem. | Ich begleite dich ein paar Atemzüge lang.",
+      "pause": 3
+    },
+    {
+      "text": "Atme ein.",
+      "pause": 3
+    },
+    {
+      "text": "Und langsam aus. | Lass dir Zeit.",
+      "pause": 4
+    },
+    {
+      "text": "Ein.",
+      "pause": 3
+    },
+    {
+      "text": "Und lang aus.",
+      "pause": 5
+    },
+    {
+      "text": "Ein.",
+      "pause": 3
+    },
+    {
+      "text": "Und lang aus. Noch etwas länger.",
+      "pause": 5
+    },
+    {
+      "text": "Ein.",
+      "pause": 3
+    },
+    {
+      "text": "Und aus. | Ganz langsam.",
+      "pause": 6
+    },
+    {
+      "text": "Mach in diesem Rhythmus allein weiter. | Kurz ein. Lang aus. | Wenn du magst, lege eine Hand auf deinen Bauch und spüre, wie er sich hebt und senkt.",
+      "pause": 50
+    },
+    {
+      "text": "Gedanken dürfen kommen. | Du musst ihnen jetzt nicht folgen. | Kehre einfach zum langen Ausatmen zurück.",
+      "pause": 42
+    },
+    {
+      "text": "Mit jedem Ausatmen lässt du ein wenig mehr los. | Die Schultern sinken. Der Kiefer wird weich. Die Stirn glättet sich.",
+      "pause": 39
+    },
+    {
+      "text": "Sag dir innerlich: | Ich bin hier. | Ich atme. | Dieser Moment geht vorüber.",
+      "pause": 39
+    },
+    {
+      "text": "Lass den Atem nun wieder von selbst fließen. | Spüre nach, wie es dir jetzt geht. | Vielleicht ist etwas ruhiger geworden.",
+      "pause": 26
+    },
+    {
+      "text": "Du kannst diese Übung immer wieder machen, überall, wo du gerade bist. | Ein paar lange Atemzüge genügen.",
+      "pause": 6,
+      "ausklang": true
+    },
+    {
+      "text": "Öffne nun langsam die Augen, falls sie geschlossen waren. | Und geh in deinem eigenen Tempo weiter.",
+      "pause": 6,
+      "ausklang": true
+    }
+  ]
+}
