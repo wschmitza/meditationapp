@@ -369,3 +369,18 @@ Entschieden: native SwiftUI-App (nicht Tauri). Die PWA bleibt unverändert.
   (ein Umriss per shapely; Herz schlägt und leuchtet), `candle()` Kerze mit Flamme `url(#g-glut)` + Sterne `STARS` (Flamme flackert und
   beruhigt sich). Farben `--art-morgen-*` (Morgencreme → Himmelblau), `-stress-*` (Eukalyptus), `-selbst-*` (Rosé-Apricot),
   `-nidra-*` (Dämmerblau, kein Flieder), hell + beide dunklen Blöcke.
+
+## Loslassen und Neubeginn, Schwierige Gefühle halten (31.12.2026)
+- Nutzerwunsch (Silvester): Jahreswechsel-Meditation und Umgang mit schwierigen Gefühlen, Lana UND Elias, Texte/Vertonung/Motive in Eigenregie.
+  IDs `neubeginn` (15 Min., Gruppe „Herz öffnen“; Rückblick, an einer Tür ablegen, Landschaft im Morgenlicht, ein Wort als Haltung;
+  ohne Jahreszahl) und `gefuehle` (15 Min., Gruppe „Achtsamkeit und Körper“; Füße/Atem als Anker, benennen, erlauben, im Körper
+  erkunden, Baum im Wind, halten; Hinweis auf Hilfe bei langer Belastung, keine Heilversprechen).
+- Aufnahme über das ElevenLabs-MCP auf dem Mac (Remote Control), je Abschnitt und Stimme EINE Aufnahme, Tempo 0,9, Stabilität 0,6,
+  Ähnlichkeit 0,75. Neubeginn: Flow `rOktsCIwUmUrcrawcwY1`, 3.222 Credits (Zähler 40.281 → 43.503). Originale `tools/originals/<id>/` (Lana), `<id>-elias/`.
+- Bau: `build_from_sections.py` je Stimme, dann `tools/fit_length.py` (führt die Manifeste zusammen, streckt/staucht Pausen > 8 s außerhalb
+  des Ausklangs auf die Ziellänge für die erste Stimme, `ps` für die übrigen). Neubeginn: Faktor 0,90, Elias `ps` 0,9053.
+  Lautheit nach Stimmkette Lana −31,0 / Elias −29,9 LUFS → `VOICE_NORM` unverändert.
+- Motive (`tools/motifs.py`): `twig()` Zweig im Morgenlicht (Szene: altes Blatt fällt, junge Blätter öffnen sich), `storm_tree()` Baum im
+  Wind mit Wurzeln (Szene: Windstoß, Krone schwankt und beruhigt sich, Wurzeln leuchten). Farben `--art-neubeginn-*` (Creme → Frühlingsgrün),
+  `--art-gefuehle-*` (Seegrün/Petrol), hell + beide dunklen Blöcke.
+- Musik vorläufig: `MUSIC.neubeginn = MUSIC.dank`, `MUSIC.gefuehle = MUSIC.chakra`; zwei eigene 7-Min.-Stücke folgen (Nutzerwunsch).

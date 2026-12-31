@@ -97,15 +97,18 @@
     },
     {
       "text": "Langsam kommen wir zum Ende dieser Meditation.",
-      "pause": 5
+      "pause": 5,
+      "ausklang": true
     },
     {
       "text": "Zu diesem Halten kannst du jederzeit zurückkehren. | Und wenn dich ein Gefühl lange sehr belastet, darfst du dir Hilfe holen. | Bei Menschen, denen du vertraust, oder bei Fachleuten.",
-      "pause": 8
+      "pause": 8,
+      "ausklang": true
     },
     {
       "text": "Spüre noch einmal deine Füße. | Atme tief ein. | Und lang aus. | Bewege sanft deine Hände. | Und wenn du bereit bist, öffne die Augen.",
-      "pause": 6
+      "pause": 6,
+      "ausklang": true
     }
   ]
 }
