@@ -1,0 +1,174 @@
+{
+  "titel": "Yoga Nidra",
+  "dauer_ziel_min": 25,
+  "hinweis": "Jeder Abschnitt wird einzeln gesprochen. 'pause' ist die Stille danach in Sekunden. Ein ' | ' im Text erzeugt eine kurze Atempause (1,8 s) innerhalb des Abschnitts. Tiefe Ruhe im Liegen, wach bleiben (kein Einschlafmodus, mit Schlussgong). Die Pausen der Körperreise (Abschnitte 12 bis 21) nicht strecken.",
+  "stimmen": [
+    "elias"
+  ],
+  "abschnitte": [
+    {
+      "text": "Willkommen zu Yoga Nidra, dem yogischen Schlaf. | Einer tiefen Ruhe für Körper und Geist, in der du wach bleibst.",
+      "pause": 5
+    },
+    {
+      "text": "Leg dich auf den Rücken, auf eine Matte oder ins Bett. | Die Arme liegen neben dem Körper, die Handflächen zeigen nach oben. | Die Beine sind leicht geöffnet.",
+      "pause": 8
+    },
+    {
+      "text": "Wenn dir kalt werden könnte, deck dich zu. | Rück dich noch einmal zurecht, bis du ganz bequem liegst. | Ab jetzt bleibt der Körper still.",
+      "pause": 9
+    },
+    {
+      "text": "Schließe die Augen. | Atme tief ein. | Und mit einem langen Seufzer aus.",
+      "pause": 8
+    },
+    {
+      "text": "Nimm dir vor, wach zu bleiben und zuzuhören. | Sag es dir innerlich: | Ich bin wach. Ich höre zu.",
+      "pause": 9
+    },
+    {
+      "text": "Lausche nun auf die Geräusche um dich herum. | Zuerst auf die entferntesten. | Lass deine Aufmerksamkeit von einem zum nächsten wandern, ohne zu verweilen.",
+      "pause": 23
+    },
+    {
+      "text": "Dann auf die näheren Geräusche. | Im Raum, in dem du liegst. | Und schließlich auf deinen eigenen Atem.",
+      "pause": 18
+    },
+    {
+      "text": "Spüre den ganzen Körper, wie er daliegt. | Ruhig und still. | Sag dir innerlich: Ich bin ganz entspannt.",
+      "pause": 18
+    },
+    {
+      "text": "Nun ist Zeit für deinen Herzenswunsch. | Einen kurzen, einfachen Satz, in der Gegenwart und positiv formuliert. | Etwa: Ich bin ruhig und gelassen. Oder: Ich vertraue mir.",
+      "pause": 14
+    },
+    {
+      "text": "Wenn du schon einen hast, nimm ihn. | Wenn nicht, lass einen auftauchen. | Wiederhole ihn nun innerlich dreimal, klar und mit Gefühl.",
+      "pause": 28
+    },
+    {
+      "text": "Nun wandert deine Aufmerksamkeit durch den Körper. | Ich nenne die Körperteile, und du verweilst dort jeweils nur einen Augenblick. | Du musst dich nicht bewegen. Nur spüren.",
+      "pause": 4
+    },
+    {
+      "text": "Rechte Hand. | Der Daumen. | Der Zeigefinger. | Der Mittelfinger. | Der Ringfinger. | Der kleine Finger. | Die Handfläche. | Der Handrücken. | Das Handgelenk.",
+      "pause": 1
+    },
+    {
+      "text": "Der Unterarm. | Der Ellbogen. | Der Oberarm. | Die Schulter. | Die Achsel. | Die rechte Seite des Oberkörpers. | Die Hüfte.",
+      "pause": 1
+    },
+    {
+      "text": "Der Oberschenkel. | Das Knie. | Der Unterschenkel. | Das Fußgelenk. | Die Ferse. | Die Fußsohle. | Der Fußrücken. | Die große Zehe. | Die zweite. | Die dritte. | Die vierte. | Die kleine Zehe.",
+      "pause": 3
+    },
+    {
+      "text": "Linke Hand. | Der Daumen. | Der Zeigefinger. | Der Mittelfinger. | Der Ringfinger. | Der kleine Finger. | Die Handfläche. | Der Handrücken. | Das Handgelenk.",
+      "pause": 1
+    },
+    {
+      "text": "Der Unterarm. | Der Ellbogen. | Der Oberarm. | Die Schulter. | Die Achsel. | Die linke Seite des Oberkörpers. | Die Hüfte.",
+      "pause": 1
+    },
+    {
+      "text": "Der Oberschenkel. | Das Knie. | Der Unterschenkel. | Das Fußgelenk. | Die Ferse. | Die Fußsohle. | Der Fußrücken. | Die große Zehe. | Die zweite. | Die dritte. | Die vierte. | Die kleine Zehe.",
+      "pause": 3
+    },
+    {
+      "text": "Nun die Rückseite des Körpers. | Die rechte Ferse. | Die linke Ferse. | Die rechte Wade. | Die linke Wade. | Die rechte Gesäßhälfte. | Die linke Gesäßhälfte. | Der untere Rücken. | Der mittlere Rücken. | Der obere Rücken. | Das rechte Schulterblatt. | Das linke Schulterblatt. | Der Hinterkopf.",
+      "pause": 3
+    },
+    {
+      "text": "Nun die Vorderseite. | Der Scheitel. | Die Stirn. | Die rechte Augenbraue. | Die linke Augenbraue. | Der Punkt zwischen den Augenbrauen. | Das rechte Auge. | Das linke Auge. | Das rechte Ohr. | Das linke Ohr. | Die rechte Wange. | Die linke Wange. | Die Nase. | Die Nasenspitze.",
+      "pause": 1
+    },
+    {
+      "text": "Die Oberlippe. | Die Unterlippe. | Das Kinn. | Der Hals. | Die rechte Brustseite. | Die linke Brustseite. | Die Mitte der Brust. | Der Bauch. | Der Nabel. | Das Becken.",
+      "pause": 3
+    },
+    {
+      "text": "Und nun der ganze rechte Arm. | Der ganze linke Arm. | Beide Arme zusammen. | Das ganze rechte Bein. | Das ganze linke Bein. | Beide Beine zusammen. | Der Rücken. Die Vorderseite. Der Kopf.",
+      "pause": 4
+    },
+    {
+      "text": "Der ganze Körper. | Der ganze Körper zugleich. | Spüre ihn als ein Ganzes, still und weit. | Bleib wach. Ich bin wach.",
+      "pause": 28
+    },
+    {
+      "text": "Nun wende dich dem Atem zu. | Spüre, wie er von selbst kommt und geht. | Ohne ihn zu verändern.",
+      "pause": 18
+    },
+    {
+      "text": "Zähle nun innerlich deine Atemzüge, rückwärts von siebenundzwanzig bis eins. | Einatmen, siebenundzwanzig. Ausatmen, siebenundzwanzig. | Einatmen, sechsundzwanzig. Ausatmen, sechsundzwanzig. | Und so weiter.",
+      "pause": 9
+    },
+    {
+      "text": "Wenn du dich verzählst, beginne einfach wieder bei siebenundzwanzig. | Es geht nicht darum, anzukommen. Nur um das Zählen.",
+      "pause": 110
+    },
+    {
+      "text": "Lass das Zählen nun los. | Und spüre einfach nur.",
+      "pause": 9
+    },
+    {
+      "text": "Erinnere dich an das Gefühl von Schwere. | Der ganze Körper wird schwer. | Arme und Beine, schwer wie Steine. | Der Körper sinkt tief in den Boden.",
+      "pause": 32
+    },
+    {
+      "text": "Und nun das Gegenteil: Leichtigkeit. | Der Körper wird leicht. | So leicht, als würde er über dem Boden schweben. | Leicht wie eine Feder.",
+      "pause": 32
+    },
+    {
+      "text": "Erinnere dich nun an Wärme. | Stell dir vor, du liegst an einem Sommertag in der Sonne. | Die Wärme breitet sich in deinem ganzen Körper aus.",
+      "pause": 32
+    },
+    {
+      "text": "Und nun Kühle. | Ein frischer Wind an einem klaren Wintermorgen. | Kühle Luft auf der Haut.",
+      "pause": 28
+    },
+    {
+      "text": "Lass beides los. | Und ruhe in der Mitte. | Weder schwer noch leicht. Weder warm noch kühl.",
+      "pause": 28
+    },
+    {
+      "text": "Ich nenne dir nun einige Bilder. | Lass sie vor deinem inneren Auge entstehen, so gut es geht, und dann weiterziehen.",
+      "pause": 3
+    },
+    {
+      "text": "Ein Weizenfeld im Wind. | Eine brennende Kerze. | Ein stiller See am Morgen. | Ein Vogel hoch am Himmel. | Eine alte Steinbrücke. | Schnee auf Tannenzweigen. | Ein Boot am Ufer. | Eine offene Tür. | Der Sternenhimmel. | Ein lächelndes Gesicht.",
+      "pause": 18
+    },
+    {
+      "text": "Und nun der Raum hinter deiner Stirn. | Dunkel, weit und ruhig. | Ruhe einfach in diesem Raum.",
+      "pause": 92
+    },
+    {
+      "text": "Kehre nun zu deinem Herzenswunsch zurück. | Demselben Satz wie am Anfang. | Wiederhole ihn innerlich dreimal, klar und mit Gefühl.",
+      "pause": 32
+    },
+    {
+      "text": "Er ist wie ein Samenkorn, das du in gute Erde legst.",
+      "pause": 18
+    },
+    {
+      "text": "Langsam kehren wir nun zurück.",
+      "pause": 4,
+      "ausklang": true
+    },
+    {
+      "text": "Werde dir deines Atems bewusst. | Spüre, wie dein Körper daliegt. | Lausche den Geräuschen im Raum.",
+      "pause": 15,
+      "ausklang": true
+    },
+    {
+      "text": "Bewege nun langsam die Finger und die Zehen. | Strecke dich, wenn du magst. | Rolle dich auf die Seite und bleib dort noch einen Moment liegen.",
+      "pause": 15,
+      "ausklang": true
+    },
+    {
+      "text": "Yoga Nidra ist nun zu Ende. | Wenn du bereit bist, öffne die Augen. | Und komm langsam ins Sitzen.",
+      "pause": 6,
+      "ausklang": true
+    }
+  ]
+}
