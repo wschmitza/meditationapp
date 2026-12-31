@@ -3693,7 +3693,7 @@ const Motive = (() => {
     raf = 0;
     for (const [card, run] of running) {
       const t = (now - run.t0) / 1000;
-      if (t >= run.T || !card.isConnected || !gdlg.open) { reset(run); running.delete(card); continue; }
+      if (t >= run.T || !card.isConnected || !card.closest("dialog")?.open) { reset(run); running.delete(card); continue; } // Blatt zu: sofort Ausgangslage
       if (t > 0) run.layers.forEach(draw => draw(t, run.T));
     }
     if (running.size) raf = requestAnimationFrame(frame);
@@ -3701,7 +3701,10 @@ const Motive = (() => {
   return {
     play(card) {
       const scene = SCENES[card.dataset.id];
-      if (!scene || calmMQ.matches || running.has(card)) return;
+      if (!scene || calmMQ.matches) return;
+      // Das Detailblatt nutzt für jede Meditation dasselbe Element (#mdArt). Läuft dort noch die Szene der vorigen Karte
+      // (ca. 8 s), wurde die neue früher übersprungen und die alte lief unsichtbar auf den ersetzten SVGs weiter.
+      const old = running.get(card); if (old) { reset(old); running.delete(card); }
       const svgs = [...card.querySelectorAll("svg.motif")];
       const rest = svgs.flatMap(s => [...s.querySelectorAll("*")]).concat([...card.querySelectorAll(".meteor")]).map(e => [e, Object.fromEntries(["transform", "opacity", "stroke-opacity", "stroke-width", "d", "style"].map(k => [k, e.getAttribute(k)]))]);
       running.set(card, { t0: performance.now(), T: scene.T, rest, layers: svgs.map(s => scene.make(s, s.classList.contains("motif-shadow"))) });
