@@ -391,3 +391,19 @@ Entschieden: native SwiftUI-App (nicht Tauri). Die PWA bleibt unverändert.
   (`MUSIC_ALT.morgenlicht`/`.geborgen`, `#trackList`, `TRACK_SHORT`). LEVEL.music 1,084 / 1,059 (gemessen −17,2 / −17,0 LUFS).
   Morgenlicht hat bei ca. 3:30–4:00 eine leisere Passage (gewollt: Schimmer zieht sich zurück).
   ElevenLabs-Zähler nach allem: 54.283 von 123.723 verbraucht.
+
+## Schritt für Schritt – Gehmeditation (31.12.2026)
+- Nutzerwunsch: Gehmeditation mit Lana UND Elias, Text/Vertonung/Motiv in Eigenregie. ID `gehen`, 15 Min., Gruppe „Für den Tag“ (5. Kachel).
+  Draußen, Augen offen; Sicherheit im Text (Abschnitte 2–3 und 16: vertrauter Weg, Umgebung hörbar, an Straßen ganz beim Verkehr,
+  jederzeit anhalten, iPhone sperren und einstecken), Ausklang: an sicherer Stelle stehen bleiben. MIT Schlussgong.
+- App: Flag `walk: true` im GUIDED-Eintrag → `session.walk`: nie abdunkeln (`dimable` false) und KEINE Wake-Lock-Sperre (Start,
+  Fortsetzen, visibilitychange), damit sich das iPhone in der Tasche selbst sperrt; der Ton ist auf der Audio-Uhr vorgeplant und läuft
+  gesperrt weiter (lange Musik über <audio>-Elemente). Andere Meditationen unverändert. iPhone-Test mit gesperrtem Bildschirm offen.
+- Raster: bleibt in einer Gruppe eine Kachel allein in der letzten Reihe, nimmt sie die volle Breite ein (CSS `.med-grid > li:last-child:nth-child(odd)`,
+  Bild 136 px hoch, Motiv 354 px breit mittig). Ab 600 px 6er-Raster: eine übrige Kachel ganz breit, zwei übrige je halb.
+- Aufnahme über das ElevenLabs-MCP auf dem Mac (Remote Control), Flow `4Ijwx3yL5meJcq0UOW9D`, je Abschnitt und Stimme EINE Aufnahme,
+  Tempo 0,9, Stabilität 0,6, Ähnlichkeit 0,75; 3.402 Credits. Originale `tools/originals/gehen/` (Lana), `gehen-elias/`.
+  Bau: `build_from_sections.py` je Stimme, `fit_length.py` (Faktor 0,986, Elias `ps` 0,9101), danach `walk` ins Manifest.
+  Lautheit nach Stimmkette Lana −31,0 / Elias −30,0 LUFS → `VOICE_NORM` unverändert.
+- Musik: `MUSIC.gehen = MUSIC.neubeginn` („Morgenlicht“, hell). Motiv `walk()`: Feldweg in Hügel mit nackten Fußspuren, Baum, Sonne, Vogel;
+  Szene: Spuren verblassen und erscheinen Schritt für Schritt neu, Baum wiegt sich, Vogel gleitet. Farben `--art-gehen-*` (Sand/Weizen).
