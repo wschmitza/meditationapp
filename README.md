@@ -18,7 +18,11 @@ zeigt die Auswahl dann als kleine Leiste; das × führt zurück zum stillen Time
 - **Fest wie ein Berg** (15 Min.): ruhig und standfest, während Wetter, Gedanken und Gefühle vorüberziehen
 - **Achtsam im Moment** (20 Min.): offenes Gewahrsein für Körper, Geräusche, Gedanken und Gefühle
 - **Loslassen am Meer** (20 Min.): den Tag am Abend Welle für Welle loslassen
-- Vier Stimmen: Elias, Thomas, Lana, Kathy – mit Hörprobe (Dankbarkeit, Berg, Achtsamkeit, Meer und Chakra-Reise gibt es nur mit Lana und Elias)
+- **Guter Morgen** (10 Min.): wach werden und mit einer Absicht in den Tag gehen
+- **Stress und Unruhe** (8 Min.): akute Hilfe mit doppeltem Einatmen und langem Ausatmen
+- **Selbstmitgefühl** (15 Min.): freundlich mit dir selbst, gerade nach Fehlern
+- **Yoga Nidra** (25 Min.): tiefe Ruhe im Liegen, wach bleiben, mit Schlussgong
+- Vier Stimmen: Elias, Thomas, Lana, Kathy – mit Hörprobe (Dankbarkeit, Berg, Achtsamkeit, Meer und Chakra-Reise gibt es nur mit Lana und Elias, Morgen, Stress, Selbstmitgefühl und Yoga Nidra nur mit Elias)
 - Ablauf: Gong → Anleitung mit langen Stille-Pausen → Meeresrauschen zum Schluss → Gong
 - Optional leise **Hintergrundmusik**, je Meditation ein eigenes Stück (ElevenLabs Music); setzt erst
   nach dem ersten Gong ein und tritt zum Schluss zurück; ein- und ausschaltbar
