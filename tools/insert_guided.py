@@ -1,4 +1,5 @@
-"""Fügt Manifeste der neuen Meditationen in GUIDED ein (Reihenfolge nach Tageszeit). Aufruf: insert.py index.html [manifest…] | --fake"""
+"""Fügt Manifeste neuer Meditationen in GUIDED (index.html) ein, Reihenfolge nach ORDER (Tageszeit).
+Aufruf: python3 tools/insert_guided.py index.html tools/guided_manifest_<id>.json …   (--fake = Platzhalter aus „Berg“ für Kartenvorschau)"""
 import json, re, sys
 p = sys.argv[1]; h = open(p, encoding="utf-8").read()
 m = re.search(r"^const GUIDED = (.*);$", h, re.M); g = json.loads(m.group(1))
