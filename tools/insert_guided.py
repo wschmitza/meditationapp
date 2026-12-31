@@ -3,7 +3,7 @@ Aufruf: python3 tools/insert_guided.py index.html tools/guided_manifest_<id>.jso
 import json, re, sys
 p = sys.argv[1]; h = open(p, encoding="utf-8").read()
 m = re.search(r"^const GUIDED = (.*);$", h, re.M); g = json.loads(m.group(1))
-ORDER = ["atem", "morgen", "pause", "stress", "koerper", "metta", "selbst", "dank", "berg", "achtsam", "meer", "nidra", "schlaf", "chakra"]
+ORDER = ["atem", "morgen", "pause", "stress", "koerper", "metta", "selbst", "gefuehle", "dank", "neubeginn", "berg", "achtsam", "meer", "nidra", "schlaf", "chakra"]
 new = []
 if sys.argv[2] == "--fake":
     b = next(x for x in g["meditations"] if x["id"] == "berg")

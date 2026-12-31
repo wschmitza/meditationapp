@@ -624,7 +624,69 @@ def candle():
     return "".join(out)
 
 
-ALL = {"atem": dandelion, "koerper": body, "schlaf": lavender, "metta": lotus, "pause": cairn, "dank": sun, "chakra": vitruvian, "berg": mountain, "meer": sea, "achtsam": enso, "morgen": cup, "stress": feather, "selbst": heart_hands, "nidra": candle}
+def leaf(x, y, ang, ln, wd, cls="m-fill"):
+    """Blatt vom Stielansatz (x, y) in Richtung ang (Grad), Länge ln, Breite wd, mit Mittelrippe."""
+    a = math.radians(ang); ux, uy = math.cos(a), math.sin(a); nx, ny = -uy, ux
+    tip = (x + ux * ln, y + uy * ln)
+    c1 = (x + ux * ln * 0.35 + nx * wd, y + uy * ln * 0.35 + ny * wd); c2 = (x + ux * ln * 0.35 - nx * wd, y + uy * ln * 0.35 - ny * wd)
+    d1 = (x + ux * ln * 0.8 + nx * wd * 0.55, y + uy * ln * 0.8 + ny * wd * 0.55); d2 = (x + ux * ln * 0.8 - nx * wd * 0.55, y + uy * ln * 0.8 - ny * wd * 0.55)
+    P = lambda q: f"{f(q[0])} {f(q[1])}"
+    return (f'<path class="{cls}" d="M{P((x, y))}C{P(c1)} {P(d1)} {P(tip)}C{P(d2)} {P(c2)} {P((x, y))}Z"/>'
+            f'<path class="m-line" d="M{P((x, y))}L{P((x + ux * ln * 0.85, y + uy * ln * 0.85))}" stroke-width="0.5" stroke-opacity="0.5"/>')
+
+
+def twig():
+    """Ein Zweig im Morgenlicht: an der Spitze öffnet sich eine Knospe, ein altes Blatt hängt noch – für „Loslassen und Neubeginn“."""
+    from shapely.ops import unary_union
+    br = unary_union([limb([(92, 99, 2.8), (112, 82, 2.2), (136, 66, 1.6), (164, 52, 1.1), (188, 43, 0.6)]),
+                      limb([(127, 71, 1.0), (129.5, 75, 0.7), (129, 78, 0.45)]),
+                      limb([(153, 57, 0.85), (160, 45, 0.55), (158, 36, 0.35)])])
+    out = ['<ellipse class="aura" cx="196" cy="38" rx="44" ry="32" fill="url(#g-aura)" opacity="0.25"/>',
+           '<path class="m-line" d="M80 94C130 92 190 95.5 250 93" stroke-width="0.8" stroke-opacity="0.45"/>',
+           f'<path class="m-fill" d="{geo_path(br)}"/>']
+    out.append(leaf(158, 36, -100, 7, 2.6))
+    out.append('<g class="sprout" data-c="188,43">' + leaf(188, 43, -62, 19, 6.2, "m-fill young l") + leaf(188, 43, 6, 17, 5.6, "m-fill young r")
+               + '<path class="m-fill" d="M188 43C184.5 37 186.5 31 190.5 28C193.5 32.5 193.5 38.5 188 43Z"/></g>')
+    out.append('<g class="old" data-c="129,78">' + leaf(129, 78, 96, 14, 5, "m-fill") + '</g>')
+    for x, y, rr in [(216, 20, 1.0), (170, 24, 0.8), (104, 50, 0.7)]:
+        out.append(f'<circle class="m-dot mote" cx="{x}" cy="{y}" r="{rr}" opacity="0.6"/>')
+    return "".join(out)
+
+
+def storm_tree():
+    """Ein Baum im Wind: die Krone schwankt, die Wurzeln halten – für „Schwierige Gefühle halten“."""
+    from shapely.geometry import Polygon
+    from shapely.ops import unary_union
+    gy = 86
+    trunk = unary_union([limb([(170, gy + 1, 4.2), (169, gy - 14, 3.0), (171, gy - 30, 2.2), (170, gy - 44, 1.4)]),
+                         limb([(170, gy - 22, 1.6), (182, gy - 36, 1.0)]), limb([(170, gy - 26, 1.4), (157, gy - 40, 0.9)])])
+    random.seed(11)
+    cc = [(170, 38, 17), (156, 42, 12), (184, 41, 12), (170, 26, 11)]
+    for i in range(14):
+        t = i / 14 * 2 * math.pi
+        cc.append((170 + 29 * math.cos(t), 37 + 17 * math.sin(t) * (0.75 if math.sin(t) > 0 else 1), random.uniform(6, 8.5)))
+    crown = Polygon(blob(cc).buffer(0.8, 32).buffer(-0.8, 32).exterior)
+    trunk = trunk.difference(crown.buffer(0.4))
+    roots = []
+    for x1, y1, cx, w in [(140, 97, 156, 1.0), (152, 99, 162, 0.9), (188, 99, 178, 0.9), (202, 96, 186, 1.0), (170, 99.5, 170, 0.8)]:
+        roots.append(f'<path d="M170 {gy + 1}Q{cx} {gy + 3} {x1} {y1}" stroke-width="{w}"/>')
+    out = ['<ellipse class="aura" cx="170" cy="94" rx="40" ry="10" fill="url(#g-aura)" opacity="0"/>',
+           f'<g class="m-line roots" stroke-opacity="0.55">{"".join(roots)}</g>',
+           f'<path class="m-line" d="M104 {gy}C140 {gy - 0.8} 200 {gy + 0.6} 238 {gy}" stroke-width="0.9" stroke-opacity="0.6"/>',
+           f'<g class="tree" data-c="170,{gy}"><path class="m-fill" d="{geo_path(trunk)}"/><path class="m-fill crown" d="{geo_path(crown)}"/>'
+           '<g class="m-line" stroke-width="0.6" stroke-opacity="0.4"><path d="M158 34c4 -3 9 -3 13 0"/><path d="M174 46c4 -2.5 8 -2 11 1"/><path d="M150 46c3 -2 6 -2 9 0"/></g></g>']
+    tree = out.pop()
+    # Windlinien links der Krone (hinter dem Baum)
+    for i, (x, y, ln) in enumerate([(90, 30, 26), (100, 46, 20), (86, 58, 24)]):
+        out.append(f'<path class="m-line gust" d="M{x} {y}C{x + ln * 0.4} {y - 3} {x + ln * 0.7} {y + 2} {x + ln} {y - 1}c3 -1 3.5 -5 0.5 -5.5" '
+                   f'stroke-width="0.9" stroke-opacity="0.55"/>')
+    out.append(tree)
+    for x, y, rr in [(222, 30, 1.0), (232, 56, 0.8), (124, 76, 0.7)]:
+        out.append(f'<circle class="m-dot mote" cx="{x}" cy="{y}" r="{rr}" opacity="0.6"/>')
+    return "".join(out)
+
+
+ALL = {"atem": dandelion, "koerper": body, "schlaf": lavender, "metta": lotus, "pause": cairn, "dank": sun, "chakra": vitruvian, "berg": mountain, "meer": sea, "achtsam": enso, "morgen": cup, "stress": feather, "selbst": heart_hands, "nidra": candle, "neubeginn": twig, "gefuehle": storm_tree}
 
 if __name__ == "__main__":
     motif = json.dumps({k: fn() for k, fn in ALL.items()}, ensure_ascii=False)
