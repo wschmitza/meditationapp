@@ -1169,6 +1169,8 @@ dialog.sheet.detail .sheet-body { padding: 0 0 calc(env(safe-area-inset-bottom) 
         <button class="chip" type="button" role="radio" data-id="resonance" aria-checked="false">Restful Resonance</button>
         <button class="chip" type="button" role="radio" data-id="goldruhe" aria-checked="false">Goldene Ruhe</button>
         <button class="chip" type="button" role="radio" data-id="om" aria-checked="false">108 OM Chant</button>
+        <button class="chip" type="button" role="radio" data-id="morgenlicht" aria-checked="false">Morgenlicht</button>
+        <button class="chip" type="button" role="radio" data-id="geborgen" aria-checked="false">Geborgen</button>
       </div>
       <div class="slider">
         <div class="slider-head"><label for="volMusic">Lautstärke Musik</label><output id="volMusicOut" for="volMusic">50 %</output></div>
@@ -1413,7 +1415,8 @@ const LEVEL = {
   // Musik: alle auf −16,5 LUFS (Datei × Faktor), dann 0,7 × Regler (musicLevel)
   music: { "audio/music/atem.mp3": 1, "audio/music/koerper.mp3": 1.01, "audio/music/schlaf.mp3": 1.01,
            "audio/music/metta.mp3": 1.02, "audio/music/pause.mp3": 0.98, "audio/music/dank-lang.mp3": 0.955,
-           "audio/music/dank.mp3": 0.955, "audio/music/resonance.mp3": 1.16, "audio/music/chakra-om.mp3": 1.27 },
+           "audio/music/dank.mp3": 0.955, "audio/music/resonance.mp3": 1.16, "audio/music/chakra-om.mp3": 1.27,
+           "audio/music/neubeginn-lang.mp3": 1.084, "audio/music/gefuehle-lang.mp3": 1.059 },
   // Klangkulissen: alle auf −21,5 LUFS (so gemischt, wie scheduleAmbience spielt, inkl. Vogelrufen), dann 0,6 × Regler
   ambience: { bach: 0.93, regen: 1.04, wald: 0.97, pink: 1.10, brown: 2.34, white: 1.15, strand: 1.23, gewitter: 1.035 },
   // Klangschalen: auf die Tibetische (Standard, Niveau unverändert) angeglichen, gemessen am lautesten 3-s-Fenster
@@ -2081,13 +2084,17 @@ const MUSIC = {
 MUSIC.berg = MUSIC.achtsam = MUSIC.dank; MUSIC.meer = MUSIC.chakra;
 // 31.12.2026: Morgen, Stress, Selbstmitgefühl wie Berg (Dankbarkeit lang), Yoga Nidra mit „108 OM Chant“ (9:27)
 MUSIC.morgen = MUSIC.stress = MUSIC.selbst = MUSIC.dank; MUSIC.nidra = MUSIC.chakra;
-// 31.12.2026: Neubeginn mit Dankbarkeit lang (6:37), Schwierige Gefühle mit „108 OM Chant“ (9:27)
-MUSIC.neubeginn = MUSIC.dank; MUSIC.gefuehle = MUSIC.chakra;
+// 31.12.2026: eigene lange Stücke (ElevenLabs Music v2.5, je 7 Min., Nutzerwunsch): „Morgenlicht“ (E-Dur, hell) für Neubeginn,
+// „Geborgen“ (Es-Dur, tief und warm) für Schwierige Gefühle; Wiederholung erst nach 6:23 bzw. 6:39 Min.
+MUSIC.neubeginn = { file: "audio/music/neubeginn-lang.mp3", pad: 0, loop: 383, xfade: 10, stream: true };
+MUSIC.gefuehle = { file: "audio/music/gefuehle-lang.mp3", pad: 0, loop: 399, xfade: 10, stream: true };
 /* Wählbares Zweitstück (ElevenLabs, vom Nutzer geliefert), für alle Meditationen gleich */
 const MUSIC_ALT = {
   resonance: { file: "audio/music/resonance.mp3", pad: 1, loop: 160 },
   goldruhe:  { file: "audio/music/dank.mp3", pad: 1, loop: 135 }, // das frühere, ruhigere Dankbarkeits-Stück
   om:        MUSIC.chakra, // „108 OM Chant“ der Chakra-Reise, 10 Min., gestreamt
+  morgenlicht: MUSIC.neubeginn, // 31.12.2026, für alle wählbar
+  geborgen:    MUSIC.gefuehle,
 };
 // ohne Meditation (stiller Timer): gewähltes Zweitstück, sonst die luftige Atem-Musik
 const musicFor = (medId) => MUSIC_ALT[settings.musicTrack] || MUSIC[medId] || MUSIC.atem;
@@ -3839,7 +3846,7 @@ $("trackList").addEventListener("click", (e) => {
 });
 // alle Stellen, die den Musik-Zustand zeigen, auf einen Stand bringen
 // Kurzfassung des Klangs: „108 OM Chant · Regen · Elias“ (Stimme nur bei geführter Meditation)
-const TRACK_SHORT = { own: "Musik", resonance: "Restful Resonance", goldruhe: "Goldene Ruhe", om: "108 OM Chant" };
+const TRACK_SHORT = { own: "Musik", resonance: "Restful Resonance", goldruhe: "Goldene Ruhe", om: "108 OM Chant", morgenlicht: "Morgenlicht", geborgen: "Geborgen" };
 function klangSummary(med) {
   const amb = AMBIENCE[settings.ambience], parts = [settings.music ? TRACK_SHORT[settings.musicTrack] || "Musik" : "Ohne Musik"];
   if (amb) parts.push(amb.short);
