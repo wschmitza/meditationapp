@@ -1188,13 +1188,14 @@ dialog.sheet.detail .sheet-body { padding: 0 0 calc(env(safe-area-inset-bottom) 
         <span class="switch" aria-hidden="true"></span>
       </button>
       <div class="chips" role="radiogroup" aria-label="Musikstück" id="trackList">
-        <button class="chip" type="button" role="radio" data-id="own" aria-checked="true">Passend zur Meditation</button>
+        <button class="chip" type="button" role="radio" data-id="own" aria-checked="true">Automatisch</button>
         <button class="chip" type="button" role="radio" data-id="resonance" aria-checked="false">Wolkenruhe</button>
         <button class="chip" type="button" role="radio" data-id="goldruhe" aria-checked="false">Goldene Ruhe</button>
         <button class="chip" type="button" role="radio" data-id="om" aria-checked="false">Urklang</button>
         <button class="chip" type="button" role="radio" data-id="morgenlicht" aria-checked="false">Morgenlicht</button>
         <button class="chip" type="button" role="radio" data-id="geborgen" aria-checked="false">Geborgen</button>
         <button class="chip" type="button" role="radio" data-id="sternenweite" aria-checked="false">Sternenweite</button>
+        <button class="chip" type="button" role="radio" data-id="atempause" aria-checked="false">Atempause</button>
       </div>
       <div class="slider">
         <div class="slider-head"><label for="volMusic">Lautstärke Musik</label><output id="volMusicOut" for="volMusic">50 %</output></div>
@@ -1441,7 +1442,8 @@ const LEVEL = {
            "audio/music/metta.mp3": 1.02, "audio/music/pause.mp3": 0.98, "audio/music/dank-lang.mp3": 0.955,
            "audio/music/dank.mp3": 0.955, "audio/music/resonance.mp3": 1.16, "audio/music/chakra-om.mp3": 1.27,
            "audio/music/neubeginn-lang.mp3": 1.084, "audio/music/gefuehle-lang.mp3": 1.059,
-           "audio/music/sternenweite-lang.mp3": 1.059 },
+           "audio/music/sternenweite-lang.mp3": 1.059,
+           "audio/music/atempause-lang.mp3": 0.977 },
   // Klangkulissen: alle auf −21,5 LUFS (so gemischt, wie scheduleAmbience spielt, inkl. Vogelrufen), dann 0,6 × Regler
   ambience: { bach: 0.93, regen: 1.04, wald: 0.97, pink: 1.10, brown: 2.34, white: 1.15, strand: 1.23, gewitter: 1.035 },
   // Klangschalen: auf die Tibetische (Standard, Niveau unverändert) angeglichen, gemessen am lautesten 3-s-Fenster
@@ -2125,6 +2127,8 @@ const MUSIC_ALT = {
   geborgen:    MUSIC.gefuehle,
   // 31.12.2026: „Sternenweite“ (ACE Music lokal, As-Dur, weite Flächen, Streicher, vereinzelt Klavier), Wiederholung erst nach 6:30 Min.
   sternenweite: { file: "audio/music/sternenweite-lang.mp3", pad: 0, loop: 390, xfade: 10, stream: true },
+  // 31.12.2026: „Atempause“ (ACE Music lokal, A-Dur, ruhiges Soloklavier mit Hall, 64 bpm), Wiederholung erst nach 6:48 Min.
+  atempause: { file: "audio/music/atempause-lang.mp3", pad: 0, loop: 408, xfade: 10, stream: true },
 };
 // ohne Meditation (stiller Timer): gewähltes Zweitstück, sonst die luftige Atem-Musik
 const musicFor = (medId) => MUSIC_ALT[settings.musicTrack] || MUSIC[medId] || MUSIC.atem;
@@ -3901,7 +3905,7 @@ $("trackList").addEventListener("click", (e) => {
 // alle Stellen, die den Musik-Zustand zeigen, auf einen Stand bringen
 // Anzeigenamen (31.12.2026 Nutzerwunsch): „Restful Resonance“ heißt „Wolkenruhe“, „108 OM Chant“ (Jd Don) heißt „Urklang“; IDs unverändert
 // Kurzfassung des Klangs: „Urklang · Regen · Elias“ (Stimme nur bei geführter Meditation)
-const TRACK_SHORT = { own: "Musik", resonance: "Wolkenruhe", goldruhe: "Goldene Ruhe", om: "Urklang", morgenlicht: "Morgenlicht", geborgen: "Geborgen", sternenweite: "Sternenweite" };
+const TRACK_SHORT = { own: "Musik", resonance: "Wolkenruhe", goldruhe: "Goldene Ruhe", om: "Urklang", morgenlicht: "Morgenlicht", geborgen: "Geborgen", sternenweite: "Sternenweite", atempause: "Atempause" };
 function klangSummary(med) {
   const amb = AMBIENCE[settings.ambience], parts = [settings.music ? TRACK_SHORT[settings.musicTrack] || "Musik" : "Ohne Musik"];
   if (amb) parts.push(amb.short);

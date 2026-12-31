@@ -429,3 +429,14 @@ Entschieden: native SwiftUI-App (nicht Tauri). Die PWA bleibt unverändert.
 - `morgen`: „Guter Morgen“ → „Guten Morgen“; `berg`: „Fest wie ein Berg“ → „Sei wie ein Berg“. IDs, Dateien, Einstellungen unverändert.
   Der Titel wird in keiner Aufnahme gesprochen (Morgen beginnt ohnehin mit „Guten Morgen.“). Die ID3-Titel der MP3s tragen noch die
   alten Namen (in der App unsichtbar; Dateien bewusst nicht neu geschrieben). „Mit schwierigen Gefühlen sein“ bleibt (Nutzer entschied so).
+
+## Atempause – Klavierstück aus ACE Music (31.12.2026)
+- Nutzerwunsch: 7-Min.-Fassung der 30-s-Klavierprobe als wählbare Musik, Name „Atempause“ (Nutzer). A-Dur, Soloklavier mit Hall.
+- Erzeugt mit `acemusic run … --plan <plan> --seed 7` (Plan aus der Probe, duration 420, bpm 64 fest – wurde eingehalten), 21 Min. Rechenzeit.
+- Wie Sternenweite: aus `audio.f32` der ACE-Bibliothek, `make_music_stream.py … 1 419 10 "ACE Music"` (kein Ein-/Ausklang) → Schleife 408 s (6:48),
+  `audio/music/atempause-lang.mp3`, Rohstück `tools/originals/musik/atempause-lang.mp3` (192 kbit/s). −16,3 LUFS → LEVEL.music 0,977.
+  Nur `MUSIC_ALT.atempause`, `#trackList`, `TRACK_SHORT`.
+- Musikauswahl: Eintrag `own` heißt seit 31.12.2026 „Automatisch“ statt „Passend zur Meditation“ (Nutzerwunsch: klang, als passten die anderen nicht).
+- Atempause: bei 5:00 der Rohfassung (300,0–300,25 s) erfand das Modell ein kurzes Geräusch wie ein Hundebellen (Nutzer hörte es).
+  Vor dem Bau mit `tools/ace/remove_artifact.py … 299.9 300.4 250 2500` spektral entfernt (Pegel dort −2 dB, Klaviertöne bleiben).
+  Das Rohstück in `tools/originals/musik/` ist die unbereinigte Fassung.
