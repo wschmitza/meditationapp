@@ -457,7 +457,7 @@ main {
 /* ---------- Dauer (aufgabenbezogen, daher auf dem Hauptscreen) ---------- */
 .controls { min-height: 104px; display: grid; place-items: center; width: 100%; }
 .controls > .stepper:not([hidden]) ~ .music-chip, .controls > .guided-pill:not([hidden]) + .music-chip { margin-top: 10px; }
-/* dezenter Hinweis im Timer: Musik an/aus, antippen schaltet um */
+/* Klang-Kapsel: zeigt Musik · Klangkulisse · Stimme, antippen öffnet das Klang-Blatt */
 .music-chip {
   display: inline-flex; align-items: center; gap: 6px;
   min-height: 32px; padding: 4px 14px; border: 0; border-radius: 999px;
@@ -466,9 +466,6 @@ main {
   -webkit-tap-highlight-color: transparent; touch-action: manipulation;
 }
 .music-chip .icon { width: 16px; height: 16px; }
-.music-chip { transition: box-shadow 0.25s ease, background-color 0.25s ease; box-shadow: var(--sunken); } /* aus = eingelassen */
-.music-chip[aria-checked="true"] { color: var(--accent-text); background: var(--pebble); box-shadow: var(--raised); } /* an = erhaben */
-.music-chip[aria-checked="false"] .icon { opacity: 0.6; }
 .music-chip:active { opacity: 0.6; }
 .stepper { display: flex; align-items: center; gap: 20px; }
 .step-btn {
@@ -882,8 +879,81 @@ input[type="range"]::-moz-range-thumb {
 .med-title { font-family: var(--font-display); font-size: var(--text-title-3); color: var(--label); }
 .med-meta { font-size: var(--text-footnote); color: var(--label-2); }
 .med-desc { font-size: var(--text-subhead); color: var(--label-2); line-height: 1.4; margin-top: 3px; }
-.med-none { margin-top: 14px; }
-.voice-link { margin-top: 26px; }
+.med-none { margin-top: 0; }
+
+/* ---------- Übersicht (31.12.2026): Geführt nach Anlass, Detailblatt, Klang-Blatt ---------- */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  flex: none; min-height: 38px; padding: 7px 14px; border: 0; border-radius: 999px;
+  background: var(--pebble); box-shadow: var(--raised); color: var(--label);
+  font: inherit; font-size: var(--text-subhead); cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+.chip:active { opacity: 0.7; }
+.chip[aria-checked="true"] { background: var(--accent); color: var(--on-accent); box-shadow: var(--sunken); font-weight: 600; }
+.chip:disabled { opacity: 0.45; box-shadow: none; cursor: default; }
+.jump { display: flex; gap: 8px; overflow-x: auto; margin: 2px -16px 0; padding: 6px 16px 6px; scrollbar-width: none; }
+.jump::-webkit-scrollbar { display: none; }
+.med-group { scroll-margin-top: 8px; }
+.med-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+@media (min-width: 600px) { .med-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.med-tile { height: 100%; }
+.med-tile .med-art { height: 92px; }
+.med-tile .med-text { padding: 9px 12px 12px; gap: 2px; }
+.med-tile .med-title { font-family: var(--font); font-size: var(--text-subhead); font-weight: 600; line-height: 1.25; }
+.med-tile .med-check { top: 8px; left: 8px; width: 24px; height: 24px; }
+.med-tile .med-check svg.icon { width: 15px; height: 15px; }
+.recent {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px 10px 10px; border: 0;
+  border-radius: var(--radius-lg); background: var(--bg-cell); box-shadow: var(--card-depth);
+  text-align: left; font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.recent:active { transform: scale(0.985); }
+.recent-art { width: 60px; height: 60px; border-radius: 12px; overflow: hidden; flex: none; display: block; }
+.recent-art svg { width: 100%; height: 100%; display: block; }
+.recent-text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.recent-title { font-size: var(--text-body); font-weight: 600; color: var(--label); }
+.recent-sub { font-size: var(--text-footnote); color: var(--label-2); }
+.recent-go { width: 40px; height: 40px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); box-shadow: var(--raised); }
+.recent-go svg.icon { width: 20px; height: 20px; stroke-width: 2.4; }
+/* Detailblatt einer Meditation */
+dialog.sheet.detail .sheet-body { padding: 0 0 calc(env(safe-area-inset-bottom) + 22px); }
+.detail .grabber { z-index: 3; background: rgba(255, 255, 255, 0.75); }
+.detail-art .med-art { height: 160px; }
+.detail-x {
+  position: absolute; top: 10px; right: 10px; z-index: 3; width: 44px; height: 44px; padding: 0; border: 0;
+  border-radius: 50%; background: none; color: inherit; display: grid; place-items: center; cursor: pointer;
+}
+.detail-x span { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: rgba(15, 23, 42, 0.5); color: #fff; }
+.detail-x svg.icon { width: 16px; height: 16px; stroke-width: 2.4; }
+.detail-main { padding: 16px 20px 0; }
+.detail-title { font-family: var(--font-display); font-size: var(--text-title-2); font-weight: 600; margin: 0; color: var(--label); }
+.detail-meta { font-size: var(--text-subhead); color: var(--label-2); margin: 4px 0 10px; }
+.detail-desc { font-size: var(--text-body); line-height: 1.45; margin: 0; }
+.detail-lab { font-size: var(--text-footnote); color: var(--label-2); margin: 18px 0 8px; }
+.detail-note { font-size: var(--text-footnote); color: var(--label-2); margin: 8px 0 0; }
+.detail .list { margin-top: 2px; }
+.cta {
+  display: block; width: 100%; margin-top: 22px; min-height: 52px; border: 0; border-radius: 999px;
+  background: var(--accent); color: var(--on-accent); box-shadow: var(--raised);
+  font: inherit; font-size: var(--text-headline); font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.cta:active { opacity: 0.8; }
+/* Klang-Blatt: je Bereich eine Karte mit Auswahl und eigenem Regler */
+.kcard { background: var(--bg-cell); border-radius: var(--radius-lg); box-shadow: var(--card-depth); padding: 4px 16px 8px; margin-top: 14px; }
+.kcard:first-of-type { margin-top: 6px; }
+.kcard-title { margin: 12px 0 10px; font-size: var(--text-body); font-weight: 600; color: var(--label); }
+.kcard > .row { padding: 10px 0; margin-bottom: 4px; }
+.kcard > .row .row-title { font-weight: 600; }
+.kcard .slider { margin-top: 8px; }
+.kcard .slider + .slider { margin-top: 2px; }
+.amb-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.amb-grid .chip { border-radius: 14px; min-height: 52px; padding: 8px 4px; line-height: 1.2; text-align: center; font-size: var(--text-footnote); -webkit-hyphens: auto; hyphens: auto; overflow-wrap: anywhere; }
+.music-chip { max-width: min(92vw, 380px); color: var(--accent-text); background: var(--pebble); box-shadow: var(--raised); }
+.music-chip > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.music-chip .chev { width: 14px; height: 14px; opacity: 0.7; flex: none; }
+.is-paused .controls > .music-chip { margin-top: 14px; }
 
 .guided-pill {
   display: flex; align-items: center; gap: 2px; padding: 6px;
@@ -1044,8 +1114,8 @@ input[type="range"]::-moz-range-thumb {
           <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
         </button>
       </div>
-      <button class="music-chip" id="musicChip" type="button" role="switch" aria-checked="true">
-        <svg class="icon" aria-hidden="true"><use href="#i-music"/></svg><span id="musicChipText">Mit Hintergrundmusik</span>
+      <button class="music-chip" id="musicChip" type="button" aria-haspopup="dialog">
+        <svg class="icon" aria-hidden="true"><use href="#i-music"/></svg><span id="musicChipText">Mit Hintergrundmusik</span><svg class="icon chev" aria-hidden="true"><use href="#i-chevron"/></svg>
       </button>
       <ol class="timeline" id="timeline" hidden aria-label="Ablauf">
         <li id="tl-arrive">Ankommen</li>
@@ -1068,6 +1138,88 @@ input[type="range"]::-moz-range-thumb {
   </nav>
 </div>
 
+<dialog class="sheet" id="klang" aria-labelledby="klangTitle">
+  <div class="sheet-header">
+    <span class="grabber" aria-hidden="true"></span>
+    <h2 class="sheet-title" id="klangTitle">Klang</h2>
+    <button class="done-btn" id="closeKlang" type="button">Fertig</button>
+  </div>
+  <div class="sheet-body" tabindex="-1" autofocus>
+    <p class="section-footer pause-note" id="klangPauseNote" hidden>Die Meditation ist angehalten. Was du hier änderst, gilt, sobald du weitermachst.</p>
+    <section class="kcard" aria-label="Hintergrundmusik">
+      <button class="row" id="musicToggle" type="button" role="switch" aria-checked="true">
+        <span class="row-text"><span class="row-title">Hintergrundmusik</span><span class="row-sub">Im Timer und in geführten Meditationen</span></span>
+        <span class="switch" aria-hidden="true"></span>
+      </button>
+      <div class="chips" role="radiogroup" aria-label="Musikstück" id="trackList">
+        <button class="chip" type="button" role="radio" data-id="own" aria-checked="true">Passend zur Meditation</button>
+        <button class="chip" type="button" role="radio" data-id="resonance" aria-checked="false">Restful Resonance</button>
+        <button class="chip" type="button" role="radio" data-id="goldruhe" aria-checked="false">Goldene Ruhe</button>
+        <button class="chip" type="button" role="radio" data-id="om" aria-checked="false">108 OM Chant</button>
+      </div>
+      <div class="slider">
+        <div class="slider-head"><label for="volMusic">Lautstärke Musik</label><output id="volMusicOut" for="volMusic">50 %</output></div>
+        <div class="slider-row">
+          <svg class="icon" aria-hidden="true"><use href="#i-vol-low"/></svg>
+          <input type="range" id="volMusic" min="0" max="100" step="1" value="50">
+          <svg class="icon" aria-hidden="true"><use href="#i-vol-high"/></svg>
+        </div>
+      </div>
+    </section>
+    <p class="section-footer">„Passend“ spielt zu jeder Meditation ihr eigenes Stück. Die Musik setzt nach dem ersten Gong leise ein und tritt zum Schluss zurück. Antippen wählt aus und spielt eine Hörprobe.</p>
+
+    <section class="kcard" aria-labelledby="ambTitle">
+      <h3 class="kcard-title" id="ambTitle">Klangkulisse</h3>
+      <div class="amb-grid" role="radiogroup" aria-labelledby="ambTitle" id="ambList"></div>
+      <div class="slider">
+        <div class="slider-head"><label for="volAmb">Lautstärke Klangkulisse</label><output id="volAmbOut" for="volAmb">50 %</output></div>
+        <div class="slider-row">
+          <svg class="icon" aria-hidden="true"><use href="#i-vol-low"/></svg>
+          <input type="range" id="volAmb" min="0" max="100" step="1" value="50">
+          <svg class="icon" aria-hidden="true"><use href="#i-leaf"/></svg>
+        </div>
+      </div>
+    </section>
+    <p class="section-footer" id="ambNote">Naturklänge oder Rauschen, auch zusammen mit der Musik; setzen schon beim Ankommen ein. Nordseestrand und Gewitterregen sind lange echte Aufnahmen (je 5–6 MB), sie werden beim ersten Antippen geladen und stehen danach offline bereit.</p>
+
+    <section class="kcard" aria-labelledby="voiceTitle">
+      <h3 class="kcard-title" id="voiceTitle">Stimme</h3>
+      <div class="chips" role="radiogroup" aria-labelledby="voiceTitle" id="voiceList"></div>
+      <div class="slider">
+        <div class="slider-head"><label for="volVoice">Lautstärke Stimme</label><output id="volVoiceOut" for="volVoice">85 %</output></div>
+        <div class="slider-row">
+          <svg class="icon" aria-hidden="true"><use href="#i-vol-low"/></svg>
+          <input type="range" id="volVoice" min="0" max="100" step="1" value="85">
+          <svg class="icon" aria-hidden="true"><use href="#i-vol-high"/></svg>
+        </div>
+      </div>
+    </section>
+    <p class="section-footer" id="voiceNote">Gilt für alle geführten Meditationen. Die neueren Meditationen (ab Dankbarkeit) gibt es nur mit Lana und Elias, bei Thomas oder Kathy spricht dort Lana. Guter Morgen, Stress und Unruhe, Selbstmitgefühl und Yoga Nidra spricht immer Elias. In der Liste spielt jedes Antippen eine Hörprobe.</p>
+
+    <section class="kcard" aria-labelledby="bowlTitle">
+      <h3 class="kcard-title" id="bowlTitle">Klangschale</h3>
+      <div class="chips" role="radiogroup" aria-labelledby="bowlTitle" id="bowlList"></div>
+      <div class="slider">
+        <div class="slider-head"><label for="volGong">Gong</label><output id="volGongOut" for="volGong">55 %</output></div>
+        <div class="slider-row">
+          <svg class="icon" aria-hidden="true"><use href="#i-vol-low"/></svg>
+          <input type="range" id="volGong" min="0" max="100" step="1" value="55">
+          <svg class="icon" aria-hidden="true"><use href="#i-vol-high"/></svg>
+        </div>
+      </div>
+      <div class="slider">
+        <div class="slider-head"><label for="volOcean">Meeresrauschen am Ende (Timer)</label><output id="volOceanOut" for="volOcean">60 %</output></div>
+        <div class="slider-row">
+          <svg class="icon" aria-hidden="true"><use href="#i-vol-low"/></svg>
+          <input type="range" id="volOcean" min="0" max="100" step="1" value="60">
+          <svg class="icon" aria-hidden="true"><use href="#i-wave"/></svg>
+        </div>
+      </div>
+    </section>
+    <p class="section-footer" id="volNote">Beim Loslassen eines Reglers hörst du eine Probe. Die Gesamtlautstärke regelst du mit den Lautstärketasten deines Geräts.</p>
+  </div>
+</dialog>
+
 <dialog class="sheet" id="settings" aria-labelledby="settingsTitle">
   <div class="sheet-header" id="sheetHeader">
     <span class="grabber" aria-hidden="true"></span>
@@ -1076,116 +1228,12 @@ input[type="range"]::-moz-range-thumb {
   </div>
   <div class="sheet-body" tabindex="-1" autofocus>
     <p class="section-footer pause-note" id="pauseNote" hidden>Die Meditation ist angehalten. Was du hier änderst, gilt, sobald du weitermachst.</p>
-    <div class="list disclose" id="volBox">
-      <button class="row disc-row" type="button" id="volDisc" aria-expanded="false" aria-controls="volList">
-        <span class="row-text"><span class="row-title">Lautstärke</span></span>
-        <svg class="icon chev" aria-hidden="true"><use href="#i-chevron"/></svg>
-      </button>
-      <ul class="opts" id="volList" hidden>
-      <li class="row-static">
-        <div class="slider-head"><label for="volVoice">Stimme</label><output id="volVoiceOut" for="volVoice">85 %</output></div>
-        <div class="slider-row">
-          <svg class="icon" aria-hidden="true"><use href="#i-vol-low"/></svg>
-          <input type="range" id="volVoice" min="0" max="100" step="1" value="85">
-          <svg class="icon" aria-hidden="true"><use href="#i-vol-high"/></svg>
-        </div>
-      </li>
-      <li class="row-static">
-        <div class="slider-head"><label for="volMusic">Hintergrundmusik</label><output id="volMusicOut" for="volMusic">50 %</output></div>
-        <div class="slider-row">
-          <svg class="icon" aria-hidden="true"><use href="#i-vol-low"/></svg>
-          <input type="range" id="volMusic" min="0" max="100" step="1" value="50">
-          <svg class="icon" aria-hidden="true"><use href="#i-vol-high"/></svg>
-        </div>
-      </li>
-      <li class="row-static">
-        <div class="slider-head"><label for="volAmb">Klangkulisse</label><output id="volAmbOut" for="volAmb">50 %</output></div>
-        <div class="slider-row">
-          <svg class="icon" aria-hidden="true"><use href="#i-vol-low"/></svg>
-          <input type="range" id="volAmb" min="0" max="100" step="1" value="50">
-          <svg class="icon" aria-hidden="true"><use href="#i-leaf"/></svg>
-        </div>
-      </li>
-      <li class="row-static">
-        <div class="slider-head"><label for="volGong">Gong</label><output id="volGongOut" for="volGong">55 %</output></div>
-        <div class="slider-row">
-          <svg class="icon" aria-hidden="true"><use href="#i-vol-low"/></svg>
-          <input type="range" id="volGong" min="0" max="100" step="1" value="55">
-          <svg class="icon" aria-hidden="true"><use href="#i-vol-high"/></svg>
-        </div>
-      </li>
-      <li class="row-static">
-        <div class="slider-head"><label for="volOcean">Meeresrauschen</label><output id="volOceanOut" for="volOcean">60 %</output></div>
-        <div class="slider-row">
-          <svg class="icon" aria-hidden="true"><use href="#i-vol-low"/></svg>
-          <input type="range" id="volOcean" min="0" max="100" step="1" value="60">
-          <svg class="icon" aria-hidden="true"><use href="#i-wave"/></svg>
-        </div>
-      </li>
-      </ul>
-    </div>
-    <p class="section-footer" id="volNote" hidden>Beim Loslassen hörst du eine Probe. Die Gesamtlautstärke regelst du mit den Lautstärketasten deines Geräts.</p>
-
-    <h3 class="section-header">Hintergrundmusik</h3>
     <ul class="list">
-      <li><button class="row" id="musicToggle" type="button" role="switch" aria-checked="true">
-        <span class="row-text"><span class="row-title">Hintergrundmusik</span><span class="row-sub">Im Timer und in geführten Meditationen</span></span>
-        <span class="switch" aria-hidden="true"></span>
+      <li><button class="row disc-row" id="openKlangRow" type="button" aria-haspopup="dialog">
+        <span class="row-text"><span class="row-title">Klang</span><span class="row-sub">Musik, Klangkulisse, Stimme, Klangschale, Lautstärke</span></span>
+        <svg class="icon chev" aria-hidden="true"><use href="#i-chevron"/></svg>
       </button></li>
     </ul>
-    <ul class="list track-list" role="radiogroup" aria-label="Musikstück" id="trackList">
-      <li><button class="row" type="button" role="radio" data-id="own" aria-checked="true">
-        <svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg>
-        <span class="row-text"><span class="row-title">Passend zur Meditation</span><span class="row-sub">Eigene Klangfläche je Meditation</span></span>
-        <svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg>
-      </button></li>
-      <li><button class="row" type="button" role="radio" data-id="resonance" aria-checked="false">
-        <svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg>
-        <span class="row-text"><span class="row-title">Restful Resonance</span><span class="row-sub">Sanfte Klänge, für alle Meditationen gleich</span></span>
-        <svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg>
-      </button></li>
-      <li><button class="row" type="button" role="radio" data-id="goldruhe" aria-checked="false">
-        <svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg>
-        <span class="row-text"><span class="row-title">Goldene Ruhe</span><span class="row-sub">Das gleichmäßige Stück der Dankbarkeit, für alle Meditationen</span></span>
-        <svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg>
-      </button></li>
-      <li><button class="row" type="button" role="radio" data-id="om" aria-checked="false">
-        <svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg>
-        <span class="row-text"><span class="row-title">108 OM Chant</span><span class="row-sub">Tiefer, ruhiger Om-Klang der Chakra-Reise, für alle Meditationen</span></span>
-        <svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg>
-      </button></li>
-    </ul>
-    <p class="section-footer">Setzt nach dem ersten Gong leise ein und tritt zum Schluss zurück. Tippe auf ein Stück, um es auszuwählen und anzuhören.</p>
-
-    <div class="list disclose" id="ambBox">
-      <button class="row disc-row" type="button" id="ambDisc" aria-expanded="false" aria-controls="ambList">
-        <span class="row-text"><span class="row-title">Klangkulisse</span></span>
-        <span class="row-value" id="ambValue"></span>
-        <svg class="icon chev" aria-hidden="true"><use href="#i-chevron"/></svg>
-      </button>
-      <ul class="opts" role="radiogroup" aria-label="Klangkulisse" id="ambList" hidden></ul>
-    </div>
-    <p class="section-footer" id="ambNote" hidden>Naturklänge oder Rauschen, auch zusammen mit der Musik. Setzen schon beim Ankommen ein und klingen zum Schluss aus. Nordseestrand und Gewitterregen sind lange echte Aufnahmen (je 5–6 MB), sie werden beim ersten Antippen geladen und stehen danach offline bereit. In der Liste spielt jedes Antippen eine Hörprobe.</p>
-
-    <div class="list disclose" id="voiceBox">
-      <button class="row disc-row" type="button" id="voiceDisc" aria-expanded="false" aria-controls="voiceList">
-        <span class="row-text"><span class="row-title">Stimme</span></span>
-        <span class="row-value" id="voiceValue"></span>
-        <svg class="icon chev" aria-hidden="true"><use href="#i-chevron"/></svg>
-      </button>
-      <ul class="opts" role="radiogroup" aria-label="Stimme" id="voiceList" hidden></ul>
-    </div>
-    <p class="section-footer" id="voiceNote" hidden>Gilt für alle geführten Meditationen. Die neueren Meditationen (ab Dankbarkeit) gibt es nur mit Lana und Elias, bei Thomas oder Kathy spricht dort Lana. Guter Morgen, Stress und Unruhe, Selbstmitgefühl und Yoga Nidra spricht immer Elias. In der Liste spielt jedes Antippen eine Hörprobe.</p>
-
-    <div class="list disclose" id="bowlBox">
-      <button class="row disc-row" type="button" id="bowlDisc" aria-expanded="false" aria-controls="bowlList">
-        <span class="row-text"><span class="row-title">Klangschale</span></span>
-        <span class="row-value" id="bowlValue"></span>
-        <svg class="icon chev" aria-hidden="true"><use href="#i-chevron"/></svg>
-      </button>
-      <ul class="opts" role="radiogroup" aria-label="Klangschale" id="bowlList" hidden></ul>
-    </div>
-    <p class="section-footer" id="bowlNote" hidden>Gong am Anfang und am Ende. In der Liste spielt jedes Antippen eine Hörprobe.</p>
 
     <h3 class="section-header">Darstellung</h3>
     <ul class="list">
@@ -1236,25 +1284,24 @@ input[type="range"]::-moz-range-thumb {
     <h2 class="sheet-title" id="guidedTitle">Geführte Meditation</h2>
   </div>
   <div class="sheet-body" tabindex="-1" autofocus>
-    <h3 class="section-header" id="medHeader">Meditation</h3>
-    <div role="radiogroup" aria-labelledby="medHeader" id="medGroup">
-      <ul class="med-list" id="medList"></ul>
-      <ul class="list med-none">
-        <li><button class="row" id="medNone" type="button" role="radio" aria-checked="true">
-          <svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg>
-          <span class="row-text"><span class="row-title">Ohne Anleitung</span><span class="row-sub" id="medNoneSub">Stille mit Timer und Gong</span></span>
-        </button></li>
-      </ul>
+    <nav class="jump" id="medJump" aria-label="Zu einer Gruppe springen"></nav>
+    <div id="medRecentBox" hidden>
+      <h3 class="section-header">Zuletzt</h3>
+      <button class="recent" id="medRecent" type="button"></button>
     </div>
-
-    <ul class="list voice-link">
-      <li><button class="row disc-row" type="button" id="guidedVoice" aria-haspopup="dialog">
-        <span class="row-text"><span class="row-title">Stimme</span></span>
-        <span class="row-value" id="guidedVoiceValue"></span>
-        <svg class="icon chev" aria-hidden="true"><use href="#i-chevron"/></svg>
-      </button></li>
-    </ul>
-    <p class="section-footer">Antippen öffnet die Einstellungen. Dort findest du auch Hintergrundmusik und Lautstärke.</p>
+    <div role="radiogroup" aria-label="Meditation" id="medGroup">
+      <div id="medList"></div>
+      <section class="med-group" id="grp-stille">
+        <h3 class="section-header">Stille</h3>
+        <ul class="list med-none">
+          <li><button class="row" id="medNone" type="button" role="radio" aria-checked="true">
+            <svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg>
+            <span class="row-text"><span class="row-title">Ohne Anleitung</span><span class="row-sub" id="medNoneSub">Stille mit Timer und Gong</span></span>
+          </button></li>
+        </ul>
+      </section>
+    </div>
+    <p class="section-footer">Antippen zeigt Beschreibung, Stimme und Klang. Musik, Klangkulisse und Lautstärke findest du auch auf der Startseite unter dem Klang-Knopf.</p>
 
     <h3 class="section-header">Ablauf der geführten Meditation</h3>
     <div class="list">
@@ -1267,6 +1314,33 @@ input[type="range"]::-moz-range-thumb {
       </ol>
     </div>
     <p class="section-footer">Stimmen und Musik sind KI-generiert (ElevenLabs). Jede Meditation wird beim ersten Start geladen (etwa 2–4 MB) und steht danach auch offline bereit.</p>
+  </div>
+</dialog>
+
+<dialog class="sheet detail" id="medDetail" aria-labelledby="mdTitle">
+  <div class="sheet-body" tabindex="-1" autofocus>
+    <div class="detail-art" id="mdArt"></div>
+    <span class="grabber" aria-hidden="true"></span>
+    <button class="detail-x" id="closeDetail" type="button" aria-label="Schließen"><span><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></span></button>
+    <div class="detail-main">
+      <h2 class="detail-title" id="mdTitle"></h2>
+      <p class="detail-meta" id="mdMeta"></p>
+      <p class="detail-desc" id="mdDesc"></p>
+      <div id="mdVoiceBox">
+        <div class="detail-lab" id="mdVoiceLab">Stimme</div>
+        <div class="chips" role="radiogroup" aria-labelledby="mdVoiceLab" id="mdVoices"></div>
+        <p class="detail-note" id="mdVoiceNote" hidden></p>
+      </div>
+      <div class="detail-lab">Klang</div>
+      <ul class="list">
+        <li><button class="row disc-row" id="mdKlang" type="button" aria-haspopup="dialog">
+          <span class="row-text"><span class="row-title" id="mdKlangText"></span></span>
+          <svg class="icon chev" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </button></li>
+      </ul>
+      <div class="chips" id="mdRecBox" style="margin-top:10px" hidden><button class="chip" type="button" id="mdRec" role="switch" aria-checked="false"></button></div>
+      <button class="cta" id="mdChoose" type="button">Auswählen</button>
+    </div>
   </div>
 </dialog>
 
@@ -2217,7 +2291,7 @@ function renderIdle() {
   $("shorter").disabled = settings.minutes === DURATIONS[0];
   $("longer").disabled = settings.minutes === DURATIONS[DURATIONS.length - 1];
   $("stepper").hidden = !!med; $("guidedPill").hidden = !med; $("timeline").hidden = true;
-  $("musicChip").hidden = false; syncMusicUI(); // auch bei geführten: ein Tipp schaltet die Musik ab
+  $("musicChip").hidden = false; syncMusicUI(); // Klang-Kapsel: zeigt Musik · Klangkulisse · Stimme, öffnet das Klang-Blatt
   bar.setAttribute("stroke-dasharray", "0 1000"); bar.setAttribute("opacity", "0"); bar.classList.remove("ending");
   hint.textContent = "";
 }
@@ -2344,6 +2418,7 @@ async function start() {
     planned = settings.minutes;
   }
   session = { times, cfg, startedAt: Date.now(), planned, title, guided: !!med, medId: med ? med.id : null, sleep: !!(med && med.sleep) };
+  if (med && settings.recent !== med.id) { settings.recent = med.id; store.save(settings); }
   session.dimable = session.sleep || times.tEnd - times.tGong1 >= DIM_FROM; // lang genug zum Abdunkeln
   session.dim = settings.dim && session.dimable;
   armVeil();
@@ -2398,6 +2473,7 @@ function pause() {
   pausedLabel(s, remain);
   hint.textContent = "";
   $("timeline").hidden = true; $("endBtn").hidden = false;
+  $("musicChip").hidden = false; syncMusicUI();
 }
 function pausedLabel(s, remain) {
   elSub.textContent = `noch ${fmt(remain)}`;
@@ -2464,7 +2540,7 @@ async function resume() {
   if (session !== s || !s.paused) return; // inzwischen beendet
   const cfg = { ...s.cfg, skip: s.pos };
   s.times = s.guided ? Sound.scheduleGuided(cfg) : Sound.schedule(cfg);
-  s.paused = false; app.classList.remove("is-paused");
+  s.paused = false; app.classList.remove("is-paused"); $("musicChip").hidden = true;
   showRunning(); armVeil(); run();
   const turn = s.turn = {};
   Sound.check(1500).then((ok) => {
@@ -2934,29 +3010,24 @@ document.addEventListener("visibilitychange", () => {
 
 /* ---------- Einstellungen-Sheet ---------- */
 const dlg = $("settings");
+const BOWL_SHORT = { tibet: "Tibetisch", himalaya: "Himalaya", zen: "Zen", crystal: "Kristall", rin: "Rin" };
 function buildBowlList() {
   const ul = $("bowlList"); ul.innerHTML = "";
   for (const b of BOWLS) {
     const li = document.createElement("li");
-    li.innerHTML = `
-      <button class="row" type="button" role="radio" aria-checked="${b.id === settings.bowl}" data-id="${b.id}">
-        <svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg>
-        <span class="row-text"><span class="row-title">${b.name}</span><span class="row-sub">${b.sub}</span></span>
-        <svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg>
-      </button>`;
-    ul.appendChild(li);
+    li.innerHTML = `<button class="chip" type="button" role="radio" aria-checked="${b.id === settings.bowl}" data-id="${b.id}" title="${b.name}: ${b.sub}">${BOWL_SHORT[b.id] || b.name}</button>`;
+    ul.append(li.firstElementChild);
   }
 }
 $("bowlList").addEventListener("click", (e) => {
-  const row = e.target.closest(".row"); if (!row) return;
-  $("bowlValue").textContent = BOWLS.find(b => b.id === row.dataset.id).name;
+  const row = e.target.closest("[data-id]"); if (!row) return;
   settings.bowl = row.dataset.id; store.save(settings);
-  $("bowlList").querySelectorAll(".row").forEach(r => r.setAttribute("aria-checked", String(r === row)));
+  $("bowlList").querySelectorAll("[data-id]").forEach(r => r.setAttribute("aria-checked", String(r === row)));
   Sound.previewBowl(settings.bowl, settings.gongVol);
 });
 $("bowlList").addEventListener("keydown", (e) => {
   if (!["ArrowDown", "ArrowUp", "ArrowRight", "ArrowLeft"].includes(e.key)) return;
-  const rows = [...$("bowlList").querySelectorAll(".row")];
+  const rows = [...$("bowlList").querySelectorAll("[data-id]")];
   const i = rows.indexOf(document.activeElement); if (i < 0) return;
   e.preventDefault();
   const n = rows[(i + (e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : rows.length - 1)) % rows.length];
@@ -3015,62 +3086,43 @@ function buildVoiceList() {
   const vl = $("voiceList"); vl.innerHTML = "";
   for (const v of GUIDED.voices) {
     const li = document.createElement("li");
-    li.innerHTML = `
-      <button class="row" type="button" role="radio" aria-checked="${v.id === settings.voice}" data-id="${v.id}">
-        <svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg>
-        <span class="row-text"><span class="row-title">${v.name}</span><span class="row-sub">${v.sub}</span></span>
-        <svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg>
-      </button>`;
-    vl.append(li);
+    li.innerHTML = `<button class="chip" type="button" role="radio" aria-checked="${v.id === settings.voice}" data-id="${v.id}" title="${v.name}: ${v.sub}">${v.name}</button>`;
+    vl.append(li.firstElementChild);
   }
-}
-// Aufklappbare Abschnitte (Lautstärke, Klangkulisse, Stimme, Klangschale): zu zeigen sie nur eine Zeile mit der
-// aktuellen Wahl; die Erklärung (…Note) erscheint erst beim Aufklappen
-function setDisclosure(id, open) {
-  $(id + "Disc").setAttribute("aria-expanded", String(open));
-  $(id + "List").hidden = !open; $(id + "Note").hidden = !open;
 }
 function buildAmbList() {
   const ul = $("ambList"); ul.innerHTML = "";
   const items = [["off", "Aus", "Nur Musik oder Stille"], ...Object.entries(AMBIENCE).map(([id, a]) => [id, a.name, a.sub])];
   for (const [id, name, sub] of items) {
     const li = document.createElement("li");
-    li.innerHTML = `
-      <button class="row" type="button" role="radio" aria-checked="${id === settings.ambience}" data-id="${id}">
-        <svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg>
-        <span class="row-text"><span class="row-title">${name}</span><span class="row-sub">${sub}</span></span>
-        ${id === "off" ? "" : '<svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg>'}
-      </button>`;
-    ul.append(li);
+    li.innerHTML = `<button class="chip" type="button" role="radio" aria-checked="${id === settings.ambience || (id === "off" && !AMBIENCE[settings.ambience])}" data-id="${id}" title="${name}: ${sub}">${name}</button>`;
+    ul.append(li.firstElementChild);
   }
-  $("ambValue").textContent = AMBIENCE[settings.ambience] ? AMBIENCE[settings.ambience].name : "Aus";
 }
 $("ambList").addEventListener("click", (e) => {
-  const row = e.target.closest(".row"); if (!row) return;
+  const row = e.target.closest("[data-id]"); if (!row) return;
   settings.ambience = row.dataset.id; store.save(settings);
-  $("ambList").querySelectorAll(".row").forEach(r => r.setAttribute("aria-checked", String(r === row)));
-  $("ambValue").textContent = AMBIENCE[settings.ambience] ? AMBIENCE[settings.ambience].name : "Aus";
-  syncMusicUI();
+  $("ambList").querySelectorAll("[data-id]").forEach(r => r.setAttribute("aria-checked", String(r === row)));
+  syncMusicUI(); syncDetail();
   if (AMBIENCE[settings.ambience]) {
     Sound.previewAmbience(settings.ambience, settings.ambienceVol);
     if (AMBIENCE[settings.ambience].birds) BIRDS.forEach(u => fetch(u).catch(() => {})); // für den Offline-Cache
   } else Sound.ctx && Sound.stopPreview();
   if (!session) renderIdle();
 });
-for (const id of ["vol", "voice", "bowl", "amb"]) {
-  $(id + "Disc").addEventListener("click", () => setDisclosure(id, $(id + "List").hidden));
-}
 function voiceName(id) { return (GUIDED.voices.find(v => v.id === id) || GUIDED.voices[0]).name; }
-function openSettings(focus) {
-  buildBowlList(); buildVoiceList(); syncMusicUI(); syncTracks();
-  $("voiceValue").textContent = voiceName(settings.voice);
-  $("bowlValue").textContent = (BOWLS.find(b => b.id === settings.bowl) || BOWLS[0]).name;
-  buildAmbList();
-  setDisclosure("voice", focus === "voice"); setDisclosure("bowl", false); setDisclosure("amb", false); setDisclosure("vol", false);
+// Klang-Blatt: Musik, Klangkulisse, Stimme, Klangschale mit ihren Reglern (Startseite, Pause, Detailblatt, Einstellungen)
+const kdlg = $("klang");
+function openKlang() {
+  buildBowlList(); buildVoiceList(); syncMusicUI(); syncTracks(); buildAmbList();
+  $("klangPauseNote").hidden = !(session && session.paused);
+  kdlg.querySelector(".sheet-body").scrollTop = 0;
+  kdlg.showModal();
+}
+function openSettings() {
   $("pauseNote").hidden = !(session && session.paused);
-  const body = dlg.querySelector(".sheet-body"); body.scrollTop = 0;
+  dlg.querySelector(".sheet-body").scrollTop = 0;
   dlg.showModal();
-  if (focus === "voice") requestAnimationFrame(() => { body.scrollTop += $("voiceBox").getBoundingClientRect().top - body.getBoundingClientRect().top - 16; });
 }
 /* ---------- Sheets (Einstellungen, Verlauf) ---------- */
 function closeSheet(d, instant) {
@@ -3228,6 +3280,11 @@ $("openSettings").addEventListener("click", () => { Haptics.tap(); openSettings(
 $("closeSettings").addEventListener("click", closeSettings);
 dlg.addEventListener("sheetclosed", () => { if (session && session.paused) refreshPaused(session); }); // Nachzuladendes schon jetzt holen
 enableSheet(dlg, closeSettings);
+function closeKlang() { Sound.ctx && Sound.stopPreview(); closeSheet(kdlg); }
+$("closeKlang").addEventListener("click", closeKlang);
+kdlg.addEventListener("sheetclosed", () => { if (session && session.paused) refreshPaused(session); syncDetail(); });
+enableSheet(kdlg, closeKlang);
+$("openKlangRow").addEventListener("click", () => { closeSheet(dlg, true); openKlang(); });
 
 /* ---------- Motive bewegen sich kurz, wenn man eine Meditation auswählt ----------
    Bild und Schatten sind zwei gleiche SVGs (tools/motifs.py). Jede Szene bekommt je Bild die Sekunden seit dem
@@ -3546,25 +3603,119 @@ const Motive = (() => {
 /* ---------- Sheet: Geführte Meditation ---------- */
 const gdlg = $("guided");
 const medMeta = (m) => `${guidedMinutes(m, settings.voice)} Min. · ${MED_INFO[m.id].tag}${voiceHint(m)}`;
+const tileMeta = (m) => `${guidedMinutes(m, settings.voice)} Min.`;
+/* Gruppen nach Anlass (Konzept 31.12.2026). Neue Meditation: ID in eine Gruppe eintragen; fehlt sie, landet sie
+   unter „Weitere“. Reihenfolge innerhalb der Gruppe = Reihenfolge hier. */
+const MED_GROUPS = [
+  { id: "tag", name: "Für den Tag", short: "Tag", ids: ["morgen", "pause", "stress", "atem"] },
+  { id: "achtsam", name: "Achtsamkeit und Körper", short: "Achtsamkeit", ids: ["achtsam", "berg", "koerper"] },
+  { id: "herz", name: "Herz öffnen", short: "Herz", ids: ["metta", "dank", "selbst"] },
+  { id: "abend", name: "Abend und Schlaf", short: "Abend", ids: ["meer", "schlaf", "chakra", "nidra"] },
+];
+// empfohlene Klangkulisse je Meditation (steht auch im Beschreibungstext)
+const MED_AMB = { berg: "gewitter", meer: "strand" };
+const medStars = (id) => id === "schlaf" || id === "nidra" ? STARS : id === "chakra" ? STARS_CHAKRA : "";
+const medArtHtml = (id) => `<span class="med-art art-${id}">${motifSvg(id).replace('class="motif"', 'class="motif motif-shadow"')}${medStars(id)}${motifSvg(id)}`;
+function medGroups() {
+  const all = GUIDED.meditations.map(m => m.id), used = new Set();
+  const groups = MED_GROUPS.map(g => ({ ...g, ids: g.ids.filter(id => all.includes(id) && !used.has(id) && used.add(id)) }));
+  const rest = all.filter(id => !used.has(id));
+  if (rest.length) groups.push({ id: "weitere", name: "Weitere", short: "Weitere", ids: rest });
+  return groups.filter(g => g.ids.length);
+}
 function buildGuided() {
-  const ul = $("medList"); ul.innerHTML = "";
-  for (const m of GUIDED.meditations) {
-    const info = MED_INFO[m.id], li = document.createElement("li");
-    li.innerHTML = `
-      <button class="med-card" type="button" role="radio" aria-checked="${m.id === settings.guided}" data-id="${m.id}">
-        <span class="med-art art-${m.id}">${motifSvg(m.id).replace('class="motif"', 'class="motif motif-shadow"')}${m.id === "schlaf" || m.id === "nidra" ? STARS : m.id === "chakra" ? STARS_CHAKRA : ""}${motifSvg(m.id)}
-          <span class="med-check" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
-        </span>
-        <span class="med-text">
-          <span class="med-title">${m.title}</span>
-          <span class="med-meta">${medMeta(m)}</span>
-          <span class="med-desc">${info.desc}</span>
-        </span>
-      </button>`;
-    ul.append(li);
+  const box = $("medList"); box.innerHTML = "";
+  const groups = medGroups();
+  for (const g of groups) {
+    const sec = document.createElement("section");
+    sec.className = "med-group"; sec.id = "grp-" + g.id;
+    sec.innerHTML = `<h3 class="section-header">${g.name}</h3><ul class="med-grid">${g.ids.map(id => {
+      const m = medById(id);
+      return `<li><button class="med-card med-tile" type="button" role="radio" aria-checked="${id === settings.guided}" aria-haspopup="dialog" data-id="${id}">
+        ${medArtHtml(id)}<span class="med-check" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span></span>
+        <span class="med-text"><span class="med-title">${m.title}</span><span class="med-meta">${tileMeta(m)}</span></span>
+      </button></li>`;
+    }).join("")}</ul>`;
+    box.append(sec);
+  }
+  $("medJump").innerHTML = [...groups, { id: "stille", short: "Stille" }]
+    .map(g => `<button class="chip" type="button" data-grp="${g.id}">${g.short}</button>`).join("");
+  const r = settings.recent && medById(settings.recent);
+  $("medRecentBox").hidden = !r;
+  if (r) {
+    $("medRecent").dataset.id = r.id;
+    $("medRecent").innerHTML = `<span class="recent-art art-${r.id}" aria-hidden="true">${motifSvg(r.id, true)}</span>
+      <span class="recent-text"><span class="recent-title">${r.title}</span><span class="recent-sub">${guidedMinutes(r, settings.voice)} Min. · ${voiceName(voiceFor(r))}</span></span>
+      <span class="recent-go" aria-hidden="true"><svg class="icon"><use href="#i-chevron"/></svg></span>`;
+    $("medRecent").setAttribute("aria-label", `Zuletzt: ${r.title}. Auswählen und zur Schale`);
   }
   $("medNone").setAttribute("aria-checked", String(!settings.guided));
 }
+$("medJump").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-grp]"); if (!b) return;
+  const body = gdlg.querySelector(".sheet-body"), sec = $("grp-" + b.dataset.grp);
+  body.scrollTo({ top: body.scrollTop + sec.getBoundingClientRect().top - body.getBoundingClientRect().top - 4, behavior: calmMQ.matches ? "auto" : "smooth" });
+});
+$("medRecent").addEventListener("click", () => { Haptics.tap(); selectMeditation($("medRecent").dataset.id); closeGuided(); });
+
+/* ---------- Detailblatt: Bild mit Szene, Beschreibung, Stimme, Klang, „Auswählen“ ---------- */
+const ddlg = $("medDetail");
+let detailId = null;
+function openDetail(id) {
+  const m = medById(id); if (!m) return;
+  detailId = id;
+  $("mdArt").innerHTML = medArtHtml(id) + "</span>";
+  $("mdArt").dataset.id = id;
+  $("mdTitle").textContent = m.title;
+  $("mdDesc").textContent = MED_INFO[id].desc;
+  syncDetail();
+  ddlg.querySelector(".sheet-body").scrollTop = 0;
+  ddlg.showModal();
+  setTimeout(() => Motive.play($("mdArt")), 380); // nach dem Hereingleiten
+}
+function syncDetail() {
+  if (!detailId) return;
+  const m = medById(detailId); if (!m) return;
+  $("mdMeta").textContent = medMeta(m);
+  const fixed = fixedVoice(m), v = voiceFor(m);
+  $("mdVoiceBox").hidden = fixed; // feste Stimme steht schon in der Zeile darüber („· mit Elias“)
+  $("mdVoices").innerHTML = GUIDED.voices.map(x => `<button class="chip" type="button" role="radio" data-id="${x.id}" aria-checked="${x.id === v}" ${m.sprites[x.id] ? "" : "disabled"}>${x.name}</button>`).join("");
+  const have = GUIDED.voices.filter(x => m.sprites[x.id]).map(x => x.name);
+  $("mdVoiceNote").hidden = fixed || have.length === GUIDED.voices.length;
+  $("mdVoiceNote").textContent = `Diese Meditation gibt es mit ${have.join(" und ")}.`;
+  $("mdKlangText").textContent = klangSummary(m);
+  const rec = AMBIENCE[MED_AMB[detailId]];
+  $("mdRecBox").hidden = !rec;
+  if (rec) {
+    const on = settings.ambience === MED_AMB[detailId];
+    $("mdRec").textContent = on ? `${rec.name} ist an` : `Empfohlen: ${rec.name}`;
+    $("mdRec").setAttribute("aria-checked", String(on));
+  }
+  const sel = settings.guided === detailId;
+  $("mdChoose").textContent = sel ? "Ausgewählt · zur Schale" : "Auswählen";
+}
+$("mdVoices").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-id]"); if (!b || b.disabled) return;
+  settings.voice = b.dataset.id; store.save(settings);
+  syncDetail(); syncGuidedVoice(); syncMusicUI();
+  Sound.previewVoice(settings.voice, settings.voiceVol);
+  if (!session) renderIdle();
+});
+$("mdRec").addEventListener("click", () => {
+  const id = MED_AMB[detailId]; if (!id) return;
+  settings.ambience = settings.ambience === id ? "off" : id; store.save(settings);
+  syncDetail(); syncMusicUI();
+  if (AMBIENCE[settings.ambience]) Sound.previewAmbience(settings.ambience, settings.ambienceVol); else Sound.ctx && Sound.stopPreview();
+  if (!session) renderIdle();
+});
+$("mdKlang").addEventListener("click", openKlang);
+$("mdChoose").addEventListener("click", () => {
+  Haptics.tap(); selectMeditation(detailId);
+  closeSheet(ddlg, true); closeGuided();
+});
+function closeDetail() { Sound.ctx && Sound.stopPreview(); closeSheet(ddlg); }
+$("closeDetail").addEventListener("click", closeDetail);
+enableSheet(ddlg, closeDetail);
 function selectMeditation(id) {
   settings.guided = id; store.save(settings);
   $("medList").querySelectorAll(".med-card").forEach(c => c.setAttribute("aria-checked", String(c.dataset.id === id)));
@@ -3573,28 +3724,25 @@ function selectMeditation(id) {
   if (!session) renderIdle();
 }
 $("medList").addEventListener("click", (e) => {
-  const c = e.target.closest(".med-card"); if (c) { selectMeditation(c.dataset.id); Motive.play(c); }
+  const c = e.target.closest(".med-card"); if (c) openDetail(c.dataset.id);
 });
 $("medNone").addEventListener("click", () => selectMeditation(null));
 $("voiceList").addEventListener("click", (e) => {
-  const row = e.target.closest(".row"); if (!row) return;
+  const row = e.target.closest("[data-id]"); if (!row) return;
   settings.voice = row.dataset.id; store.save(settings);
-  $("voiceList").querySelectorAll(".row").forEach(r => r.setAttribute("aria-checked", String(r === row)));
-  $("voiceValue").textContent = voiceName(settings.voice);
-  syncGuidedVoice();
+  $("voiceList").querySelectorAll("[data-id]").forEach(r => r.setAttribute("aria-checked", String(r === row)));
+  syncGuidedVoice(); syncMusicUI();
   Sound.previewVoice(settings.voice, settings.voiceVol);
   Guided.prefetch(settings.guided, settings.voice);
   if (!session) renderIdle();
 });
 // Seite „Geführt“: gewählte Stimme und davon abhängige Dauern
 function syncGuidedVoice() {
-  $("guidedVoiceValue").textContent = voiceName(settings.voice);
   $("medList").querySelectorAll(".med-card").forEach(c => {
     const m = medById(c.dataset.id);
-    c.querySelector(".med-meta").textContent = medMeta(m);
+    c.querySelector(".med-meta").textContent = tileMeta(m);
   });
 }
-$("guidedVoice").addEventListener("click", () => openSettings("voice"));
 function openGuided() { buildGuided(); syncGuidedVoice(); gdlg.querySelector(".sheet-body").scrollTop = 0; gdlg.showModal(); $("app").classList.add("behind"); parallax(); }
 // Tiefe beim Scrollen: Motiv (nah) und sein Schatten (fern) wandern verschieden schnell
 let parallaxRaf = 0;
@@ -3613,30 +3761,40 @@ function parallax() {
 gdlg.querySelector(".sheet-body").addEventListener("scroll", () => { if (!parallaxRaf) parallaxRaf = requestAnimationFrame(parallax); }, { passive: true });
 function syncTracks() {
   const tl = $("trackList"); tl.hidden = !settings.music;
-  tl.querySelectorAll(".row").forEach(r => r.setAttribute("aria-checked", String(r.dataset.id === settings.musicTrack)));
+  tl.querySelectorAll("[data-id]").forEach(r => r.setAttribute("aria-checked", String(r.dataset.id === settings.musicTrack)));
 }
 $("trackList").addEventListener("click", (e) => {
-  const row = e.target.closest(".row"); if (!row) return;
-  settings.musicTrack = row.dataset.id; store.save(settings); syncTracks();
+  const row = e.target.closest("[data-id]"); if (!row) return;
+  settings.musicTrack = row.dataset.id; store.save(settings); syncTracks(); syncMusicUI();
   Sound.previewMusic(settings.guided || GUIDED.meditations[0].id, settings.musicVol);
   Guided.prefetch(settings.guided, settings.voice);
 });
 // alle Stellen, die den Musik-Zustand zeigen, auf einen Stand bringen
+// Kurzfassung des Klangs: „108 OM Chant · Regen · Elias“ (Stimme nur bei geführter Meditation)
+const TRACK_SHORT = { own: "Musik", resonance: "Restful Resonance", goldruhe: "Goldene Ruhe", om: "108 OM Chant" };
+function klangSummary(med) {
+  const amb = AMBIENCE[settings.ambience], parts = [settings.music ? TRACK_SHORT[settings.musicTrack] || "Musik" : "Ohne Musik"];
+  if (amb) parts.push(amb.short);
+  if (med) parts.push(voiceName(voiceFor(med)));
+  return parts.join(" · ");
+}
 function syncMusicUI() {
   const on = !!settings.music;
-  for (const id of ["musicToggle", "musicChip"]) $(id).setAttribute("aria-checked", String(on));
+  $("musicToggle").setAttribute("aria-checked", String(on));
   const amb = AMBIENCE[settings.ambience];
-  $("musicChipText").textContent = amb ? `${on ? "Musik" : "Ohne Musik"} · ${amb.short}` : (on ? "Mit Hintergrundmusik" : "Ohne Musik");
-  $("musicChip").setAttribute("aria-label", on ? "Hintergrundmusik ist an. Tippen zum Ausschalten." : "Hintergrundmusik ist aus. Tippen zum Einschalten.");
+  const med = session ? (session.medId ? medById(session.medId) : null) : (settings.guided ? medById(settings.guided) : null);
+  const sum = klangSummary(med);
+  $("musicChipText").textContent = sum;
+  $("musicChip").setAttribute("aria-label", `Klang: ${sum}. Tippen öffnet die Klang-Einstellungen.`);
   $("medNoneSub").textContent = amb ? `Timer und Gong, mit ${on ? "Musik und " : ""}${amb.dat}`
     : (on ? "Timer und Gong, mit leiser Hintergrundmusik" : "Stille mit Timer und Gong");
 }
 function toggleMusic() {
   settings.music = !settings.music; store.save(settings);
-  syncMusicUI(); syncTracks();
+  syncMusicUI(); syncTracks(); syncDetail();
   if (settings.music) fetch(musicFor(settings.guided).file).catch(() => {}); // für den Offline-Cache
 }
-$("musicChip").addEventListener("click", () => { toggleMusic(); if (!session) renderIdle(); });
+$("musicChip").addEventListener("click", () => { Haptics.tap(); openKlang(); });
 $("musicToggle").addEventListener("click", () => {
   toggleMusic();
   if (settings.music) Guided.prefetch(settings.guided, settings.voice);
