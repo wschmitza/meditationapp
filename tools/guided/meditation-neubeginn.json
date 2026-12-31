@@ -1,0 +1,106 @@
+{
+  "titel": "Loslassen und Neubeginn",
+  "dauer_ziel_min": 15,
+  "hinweis": "Jeder Abschnitt wird einzeln gesprochen. 'pause' ist die Stille danach in Sekunden. Ein ' | ' im Text erzeugt eine kurze Atempause (1,8 s) innerhalb des Abschnitts.",
+  "stimmen": [
+    "lana",
+    "elias"
+  ],
+  "abschnitte": [
+    {
+      "text": "Willkommen. | Diese Meditation lädt dich ein, kurz innezuhalten. | Zurückzuschauen, loszulassen, was du nicht mehr brauchst. | Und offen weiterzugehen, in etwas Neues.",
+      "pause": 5
+    },
+    {
+      "text": "Setz dich bequem hin, oder leg dich hin. | Lass die Schultern sinken. | Und wenn du magst, schließe die Augen.",
+      "pause": 8
+    },
+    {
+      "text": "Atme tief ein. | Und lang wieder aus. | Noch einmal. | Und lass mit dem Ausatmen den Tag ein wenig hinter dir.",
+      "pause": 11
+    },
+    {
+      "text": "Spüre, wie dein Körper getragen wird. | Vom Boden, vom Kissen, vom Stuhl. | Du musst jetzt nichts leisten. | Nur da sein.",
+      "pause": 18
+    },
+    {
+      "text": "Schau nun zurück auf die Zeit, die hinter dir liegt. | Die letzten Wochen, die letzten Monate. | Lass Bilder auftauchen, wie sie kommen. | Ohne sie zu ordnen. Ohne sie zu bewerten.",
+      "pause": 27
+    },
+    {
+      "text": "Was war schön? | Ein Moment, in dem du gelacht hast. | Ein Mensch, der für dich da war. | Etwas, das dir gelungen ist, vielleicht ganz im Kleinen.",
+      "pause": 31
+    },
+    {
+      "text": "Bleib einen Augenblick bei einem dieser Bilder. | Spüre, wie es sich anfühlt. | Und sag innerlich danke dafür.",
+      "pause": 31
+    },
+    {
+      "text": "Und was war schwer? | Berühre es nur kurz, wie mit einer Fingerspitze. | Du musst nicht hineingehen.",
+      "pause": 22
+    },
+    {
+      "text": "Auch das hast du getragen. | Und du bist noch hier. | Vielleicht hat dich etwas gehalten. | Ein Mensch, eine Gewohnheit, deine eigene Kraft.",
+      "pause": 31
+    },
+    {
+      "text": "Frage dich nun: | Was möchte ich nicht mitnehmen? | Vielleicht einen alten Ärger. | Eine Sorge, die sich nie bewahrheitet hat. | Einen zu strengen Blick auf dich selbst.",
+      "pause": 27
+    },
+    {
+      "text": "Stell dir vor, du stehst an einer Tür. | Hinter dir liegt der Raum, den du gut kennst. | Neben der Tür steht eine Bank.",
+      "pause": 18
+    },
+    {
+      "text": "Leg dort ab, was du nicht mehr brauchst. | Ein Teil nach dem anderen. | Mit jedem Ausatmen wird das Gepäck ein wenig leichter.",
+      "pause": 40
+    },
+    {
+      "text": "Du musst nichts davon zerstören. | Es darf einfach hierbleiben. | Es gehört zu deinem Weg, aber nicht mehr in deine Hände.",
+      "pause": 31
+    },
+    {
+      "text": "Öffne nun die Tür. | Vor dir liegt eine weite Landschaft im ersten Morgenlicht. | Die Luft ist klar und frisch. | Ein Weg, auf dem noch niemand gegangen ist.",
+      "pause": 27
+    },
+    {
+      "text": "Tritt über die Schwelle. | Spüre den neuen Boden unter deinen Füßen. | Atme die frische Luft ein.",
+      "pause": 31
+    },
+    {
+      "text": "Was möchtest du mitnehmen auf diesen Weg? | Keine Liste von Vorsätzen. | Nur ein Wort, eine Haltung. | Vielleicht Geduld. Mut. Leichtigkeit. Vertrauen.",
+      "pause": 27
+    },
+    {
+      "text": "Lass dein Wort auftauchen. | Und verbinde es mit deinem Atem. | Mit dem Einatmen das Wort. | Mit dem Ausatmen lässt du es im ganzen Körper ankommen.",
+      "pause": 45
+    },
+    {
+      "text": "Spüre, wie es sich anfühlt, wenn diese Haltung schon da ist. | Wie du stehst. Wie du atmest. | Wie du einem Menschen begegnest.",
+      "pause": 40
+    },
+    {
+      "text": "Und denke an einen kleinen ersten Schritt. | Etwas, das du morgen tun kannst. | Ganz klein und ganz leicht.",
+      "pause": 27
+    },
+    {
+      "text": "Bleib nun einfach hier, am Anfang deines Weges. | Im Morgenlicht. | Mit deinem Wort und deinem Atem.",
+      "pause": 63
+    },
+    {
+      "text": "Langsam kommen wir zum Ende dieser Meditation.",
+      "pause": 5,
+      "ausklang": true
+    },
+    {
+      "text": "Ein Neubeginn ist nicht an einen Tag gebunden. | Er ist möglich mit jedem Morgen. | Mit jedem Atemzug.",
+      "pause": 10,
+      "ausklang": true
+    },
+    {
+      "text": "Atme noch einmal tief ein. | Und lang aus. | Bewege sanft deine Finger und Zehen. | Und wenn du bereit bist, öffne die Augen. | Willkommen im Neuen.",
+      "pause": 6,
+      "ausklang": true
+    }
+  ]
+}
