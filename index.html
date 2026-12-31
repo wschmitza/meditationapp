@@ -3803,7 +3803,15 @@ function syncGuidedVoice() {
     c.querySelector(".med-meta").textContent = tileMeta(m);
   });
 }
-function openGuided() { $("medTail").style.height = "0px"; buildGuided(); syncGuidedVoice(); gdlg.querySelector(".sheet-body").scrollTop = 0; gdlg.showModal(); $("app").classList.add("behind"); parallax(); }
+function openGuided() {
+  $("medTail").style.height = "0px"; buildGuided(); syncGuidedVoice();
+  const body = gdlg.querySelector(".sheet-body");
+  gdlg.showModal(); $("app").classList.add("behind");
+  // immer oben mit Sprungleiste öffnen: erst nach showModal setzen (geschlossen hat das Blatt kein Layout,
+  // iOS stellt sonst die alte Position wieder her), und nach dem ersten Bild noch einmal (Fokus/Animation)
+  body.scrollTop = 0; requestAnimationFrame(() => { body.scrollTop = 0; parallax(); });
+  parallax();
+}
 // Tiefe beim Scrollen: Motiv (nah) und sein Schatten (fern) wandern verschieden schnell
 let parallaxRaf = 0;
 function parallax() {
