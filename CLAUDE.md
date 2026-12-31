@@ -240,6 +240,8 @@
   Sterne (`STARS`, CSS `twinkle`) funkeln dauernd, solange die Seite offen ist. Bild und Schatten sind zwei gleiche SVGs,
   beide werden bewegt; danach exakt Ausgangslage. „Bewegung reduzieren“ = Standbild. Motive NUR in `tools/motifs.py`
   ändern und mit `python3 tools/motifs.py --write` in index.html schreiben (MOTIF + `clipPath#c-koerper`).
+  Szenen spielen seit PR 28 nur im Detailblatt (`#mdArt`, für alle Meditationen dasselbe Element): `Motive.play()` bricht eine noch
+  laufende Szene ab und startet neu (31.12.2026 Fehler: zweite Karte binnen ca. 8 s blieb starr); Ende, sobald das Blatt zu ist.
 
 ## macOS-App (`macos/`)
 Entschieden: native SwiftUI-App (nicht Tauri). Die PWA bleibt unverändert.
