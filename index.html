@@ -1189,9 +1189,9 @@ dialog.sheet.detail .sheet-body { padding: 0 0 calc(env(safe-area-inset-bottom) 
       </button>
       <div class="chips" role="radiogroup" aria-label="Musikstück" id="trackList">
         <button class="chip" type="button" role="radio" data-id="own" aria-checked="true">Passend zur Meditation</button>
-        <button class="chip" type="button" role="radio" data-id="resonance" aria-checked="false">Restful Resonance</button>
+        <button class="chip" type="button" role="radio" data-id="resonance" aria-checked="false">Wolkenruhe</button>
         <button class="chip" type="button" role="radio" data-id="goldruhe" aria-checked="false">Goldene Ruhe</button>
-        <button class="chip" type="button" role="radio" data-id="om" aria-checked="false">108 OM Chant</button>
+        <button class="chip" type="button" role="radio" data-id="om" aria-checked="false">Urklang</button>
         <button class="chip" type="button" role="radio" data-id="morgenlicht" aria-checked="false">Morgenlicht</button>
         <button class="chip" type="button" role="radio" data-id="geborgen" aria-checked="false">Geborgen</button>
         <button class="chip" type="button" role="radio" data-id="sternenweite" aria-checked="false">Sternenweite</button>
@@ -3899,8 +3899,9 @@ $("trackList").addEventListener("click", (e) => {
   Guided.prefetch(settings.guided, settings.voice);
 });
 // alle Stellen, die den Musik-Zustand zeigen, auf einen Stand bringen
-// Kurzfassung des Klangs: „108 OM Chant · Regen · Elias“ (Stimme nur bei geführter Meditation)
-const TRACK_SHORT = { own: "Musik", resonance: "Restful Resonance", goldruhe: "Goldene Ruhe", om: "108 OM Chant", morgenlicht: "Morgenlicht", geborgen: "Geborgen", sternenweite: "Sternenweite" };
+// Anzeigenamen (31.12.2026 Nutzerwunsch): „Restful Resonance“ heißt „Wolkenruhe“, „108 OM Chant“ (Jd Don) heißt „Urklang“; IDs unverändert
+// Kurzfassung des Klangs: „Urklang · Regen · Elias“ (Stimme nur bei geführter Meditation)
+const TRACK_SHORT = { own: "Musik", resonance: "Wolkenruhe", goldruhe: "Goldene Ruhe", om: "Urklang", morgenlicht: "Morgenlicht", geborgen: "Geborgen", sternenweite: "Sternenweite" };
 function klangSummary(med) {
   const amb = AMBIENCE[settings.ambience], parts = [settings.music ? TRACK_SHORT[settings.musicTrack] || "Musik" : "Ohne Musik"];
   if (amb) parts.push(amb.short);
