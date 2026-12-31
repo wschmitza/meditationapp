@@ -384,4 +384,10 @@ Entschieden: native SwiftUI-App (nicht Tauri). Die PWA bleibt unverändert.
 - Motive (`tools/motifs.py`): `twig()` Zweig im Morgenlicht (Szene: altes Blatt fällt, junge Blätter öffnen sich), `storm_tree()` Baum im
   Wind mit Wurzeln (Szene: Windstoß, Krone schwankt und beruhigt sich, Wurzeln leuchten). Farben `--art-neubeginn-*` (Creme → Frühlingsgrün),
   `--art-gefuehle-*` (Seegrün/Petrol), hell + beide dunklen Blöcke.
-- Musik vorläufig: `MUSIC.neubeginn = MUSIC.dank`, `MUSIC.gefuehle = MUSIC.chakra`; zwei eigene 7-Min.-Stücke folgen (Nutzerwunsch).
+- Musik (Nutzerwunsch: ruhige Klangflächen, die zu den neuen passen): zwei eigene Stücke, ElevenLabs Music v2.5, je 420 s, je EINE Erzeugung,
+  zusammen 6.298 Credits. „Morgenlicht“ (E-Dur, hell, luftig) = `MUSIC.neubeginn`, Ausschnitt 3–396 s → Schleife 383 s;
+  „Geborgen“ (Es-Dur, tiefe warme Flächen) = `MUSIC.gefuehle`, Ausschnitt 2–411 s → Schleife 399 s; beide `stream`, xfade 10,
+  `audio/music/<id>-lang.mp3` (96 kbit/s), Rohstücke `tools/originals/musik/<id>-lang.mp3` (192 kbit/s). Für alle wählbar
+  (`MUSIC_ALT.morgenlicht`/`.geborgen`, `#trackList`, `TRACK_SHORT`). LEVEL.music 1,084 / 1,059 (gemessen −17,2 / −17,0 LUFS).
+  Morgenlicht hat bei ca. 3:30–4:00 eine leisere Passage (gewollt: Schimmer zieht sich zurück).
+  ElevenLabs-Zähler nach allem: 54.283 von 123.723 verbraucht.
