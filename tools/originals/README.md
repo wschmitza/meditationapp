@@ -13,7 +13,7 @@ Quellen in voller Qualität, damit App-Dateien jederzeit ohne neue ElevenLabs-Ko
   (128 kbit/s, Tempo 0,86, 30.12.2026), Quelle für `audio/chakra-lana.mp3` über `../build_from_sections.py`.
 - `dank-elias/s01–s20.mp3` und `chakra-elias/s01–s61.mp3` – dieselben Abschnitte mit Elias (128 kbit/s, Tempo 0,9 bzw. 0,86,
   30.12.2026), Quelle für `audio/dank-elias.mp3` und `audio/chakra-elias.mp3` (Aufruf mit `elias` statt `lana`).
-- `berg/`, `achtsam/`, `meer/` (Lana) und `berg-elias/`, `achtsam-elias/`, `meer-elias/` – Fest wie ein Berg, Achtsam im Moment,
+- `berg/`, `achtsam/`, `meer/` (Lana) und `berg-elias/`, `achtsam-elias/`, `meer-elias/` – Sei wie ein Berg, Achtsam im Moment,
   Loslassen am Meer, je Abschnitt eine Aufnahme (128 kbit/s, Tempo 0,9, 30.12.2026), Quelle für `audio/<med>-<stimme>.mp3`.
 - Chakra-Musik: das gekaufte Original („108 OM Chant: 432 Hz & 639 Hz Healing Frequencies“, Jd Don, ElevenLabs
   Marketplace, WAV, 10 Min.) liegt bewusst NICHT im Repo (Lizenz: keine Weitergabe), sondern auf dem Mac unter
