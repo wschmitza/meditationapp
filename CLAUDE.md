@@ -370,11 +370,13 @@ Entschieden: native SwiftUI-App (nicht Tauri). Die PWA bleibt unverändert.
   beruhigt sich). Farben `--art-morgen-*` (Morgencreme → Himmelblau), `-stress-*` (Eukalyptus), `-selbst-*` (Rosé-Apricot),
   `-nidra-*` (Dämmerblau, kein Flieder), hell + beide dunklen Blöcke.
 
-## Loslassen und Neubeginn, Schwierige Gefühle halten (31.12.2026)
+## Loslassen und Neubeginn, Mit schwierigen Gefühlen sein (31.12.2026)
 - Nutzerwunsch (Silvester): Jahreswechsel-Meditation und Umgang mit schwierigen Gefühlen, Lana UND Elias, Texte/Vertonung/Motive in Eigenregie.
   IDs `neubeginn` (15 Min., Gruppe „Herz öffnen“; Rückblick, an einer Tür ablegen, Landschaft im Morgenlicht, ein Wort als Haltung;
   ohne Jahreszahl) und `gefuehle` (15 Min., Gruppe „Achtsamkeit und Körper“; Füße/Atem als Anker, benennen, erlauben, im Körper
   erkunden, Baum im Wind, halten; Hinweis auf Hilfe bei langer Belastung, keine Heilversprechen).
+  Titel seit 31.12.2026 auf Wunsch „Mit schwierigen Gefühlen sein“ (vorher „Schwierige Gefühle halten“; „halten“ klang nach festhalten),
+  Beschreibung „… da sein lassen, ohne sie zu verdrängen“. Gesprochen wird „halten“ weiterhin (Abschnitte 1 und 18), nicht neu aufgenommen.
 - Aufnahme über das ElevenLabs-MCP auf dem Mac (Remote Control), je Abschnitt und Stimme EINE Aufnahme, Tempo 0,9, Stabilität 0,6,
   Ähnlichkeit 0,75. Neubeginn: Flow `rOktsCIwUmUrcrawcwY1`, 3.222 Credits (Zähler 40.281 → 43.503). Originale `tools/originals/<id>/` (Lana), `<id>-elias/`.
 - Bau: `build_from_sections.py` je Stimme, dann `tools/fit_length.py` (führt die Manifeste zusammen, streckt/staucht Pausen > 8 s außerhalb
