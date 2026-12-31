@@ -1,6 +1,7 @@
 """Macht aus einem langen ElevenLabs-Musikstück eine Datei zum Streamen (MUSIC[..].stream in index.html).
 
-Aufruf: make_music_stream.py <eingang.mp3> <ausgang.mp3> <start_s> <ende_s> [überblendung_s]
+Aufruf: make_music_stream.py <eingang.mp3> <ausgang.mp3> <start_s> <ende_s> [überblendung_s] [quelle]
+(quelle für den Kommentar-Tag, Standard „ElevenLabs Music“, z. B. „ACE Music“)
 Schneidet start–ende heraus (ohne Einklingen und Ausklang), gleicht die Lautheit an (RMS −18 dBFS wie
 make_music_loop.py) und kodiert EINMAL mit 96 kbit/s. Anders als bei make_music_loop.py wird die Überblendung
 nicht eingebacken: Die App spielt die Schleife (Länge = ende − start − überblendung) aus zwei <audio>-Elementen
@@ -11,6 +12,7 @@ import numpy as np
 
 src, dst, a0, a1 = sys.argv[1], sys.argv[2], float(sys.argv[3]), float(sys.argv[4])
 X = float(sys.argv[5]) if len(sys.argv) > 5 else 10.0
+QUELLE = sys.argv[6] if len(sys.argv) > 6 else "ElevenLabs Music"
 SR = 48000
 pcm = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", src, "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"],
                      capture_output=True, check=True).stdout
@@ -24,6 +26,6 @@ with wave.open(raw, "wb") as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
     w.writeframes((x * 32767).astype(np.int16).tobytes())
 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-c:a", "libmp3lame", "-b:a", "96k",
-                "-metadata", "comment=Musik KI-generiert (ElevenLabs Music)", dst], check=True)
+                "-metadata", f"comment=Musik KI-generiert ({QUELLE})", dst], check=True)
 subprocess.run(["rm", raw])
 print(json.dumps({"file": dst, "loop": round(len(x) / SR - X, 3), "xfade": X}))
