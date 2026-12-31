@@ -1194,6 +1194,7 @@ dialog.sheet.detail .sheet-body { padding: 0 0 calc(env(safe-area-inset-bottom) 
         <button class="chip" type="button" role="radio" data-id="om" aria-checked="false">108 OM Chant</button>
         <button class="chip" type="button" role="radio" data-id="morgenlicht" aria-checked="false">Morgenlicht</button>
         <button class="chip" type="button" role="radio" data-id="geborgen" aria-checked="false">Geborgen</button>
+        <button class="chip" type="button" role="radio" data-id="sternenweite" aria-checked="false">Sternenweite</button>
       </div>
       <div class="slider">
         <div class="slider-head"><label for="volMusic">Lautstärke Musik</label><output id="volMusicOut" for="volMusic">50 %</output></div>
@@ -1439,7 +1440,8 @@ const LEVEL = {
   music: { "audio/music/atem.mp3": 1, "audio/music/koerper.mp3": 1.01, "audio/music/schlaf.mp3": 1.01,
            "audio/music/metta.mp3": 1.02, "audio/music/pause.mp3": 0.98, "audio/music/dank-lang.mp3": 0.955,
            "audio/music/dank.mp3": 0.955, "audio/music/resonance.mp3": 1.16, "audio/music/chakra-om.mp3": 1.27,
-           "audio/music/neubeginn-lang.mp3": 1.084, "audio/music/gefuehle-lang.mp3": 1.059 },
+           "audio/music/neubeginn-lang.mp3": 1.084, "audio/music/gefuehle-lang.mp3": 1.059,
+           "audio/music/sternenweite-lang.mp3": 1.059 },
   // Klangkulissen: alle auf −21,5 LUFS (so gemischt, wie scheduleAmbience spielt, inkl. Vogelrufen), dann 0,6 × Regler
   ambience: { bach: 0.93, regen: 1.04, wald: 0.97, pink: 1.10, brown: 2.34, white: 1.15, strand: 1.23, gewitter: 1.035 },
   // Klangschalen: auf die Tibetische (Standard, Niveau unverändert) angeglichen, gemessen am lautesten 3-s-Fenster
@@ -2121,6 +2123,8 @@ const MUSIC_ALT = {
   om:        MUSIC.chakra, // „108 OM Chant“ der Chakra-Reise, 10 Min., gestreamt
   morgenlicht: MUSIC.neubeginn, // 31.12.2026, für alle wählbar
   geborgen:    MUSIC.gefuehle,
+  // 31.12.2026: „Sternenweite“ (ACE Music lokal, As-Dur, weite Flächen, Streicher, vereinzelt Klavier), Wiederholung erst nach 6:30 Min.
+  sternenweite: { file: "audio/music/sternenweite-lang.mp3", pad: 0, loop: 390, xfade: 10, stream: true },
 };
 // ohne Meditation (stiller Timer): gewähltes Zweitstück, sonst die luftige Atem-Musik
 const musicFor = (medId) => MUSIC_ALT[settings.musicTrack] || MUSIC[medId] || MUSIC.atem;
@@ -3896,7 +3900,7 @@ $("trackList").addEventListener("click", (e) => {
 });
 // alle Stellen, die den Musik-Zustand zeigen, auf einen Stand bringen
 // Kurzfassung des Klangs: „108 OM Chant · Regen · Elias“ (Stimme nur bei geführter Meditation)
-const TRACK_SHORT = { own: "Musik", resonance: "Restful Resonance", goldruhe: "Goldene Ruhe", om: "108 OM Chant", morgenlicht: "Morgenlicht", geborgen: "Geborgen" };
+const TRACK_SHORT = { own: "Musik", resonance: "Restful Resonance", goldruhe: "Goldene Ruhe", om: "108 OM Chant", morgenlicht: "Morgenlicht", geborgen: "Geborgen", sternenweite: "Sternenweite" };
 function klangSummary(med) {
   const amb = AMBIENCE[settings.ambience], parts = [settings.music ? TRACK_SHORT[settings.musicTrack] || "Musik" : "Ohne Musik"];
   if (amb) parts.push(amb.short);

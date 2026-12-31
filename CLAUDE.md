@@ -411,3 +411,14 @@ Entschieden: native SwiftUI-App (nicht Tauri). Die PWA bleibt unverändert.
   Lautheit nach Stimmkette Lana −31,0 / Elias −30,0 LUFS → `VOICE_NORM` unverändert.
 - Musik: `MUSIC.gehen = MUSIC.neubeginn` („Morgenlicht“, hell). Motiv `walk()`: Feldweg in Hügel mit nackten Fußspuren, Baum, Sonne, Vogel;
   Szene: Spuren verblassen und erscheinen Schritt für Schritt neu, Baum wiegt sich, Vogel gleitet. Farben `--art-gehen-*` (Sand/Weizen).
+
+## Sternenweite – erstes Stück aus ACE Music (31.12.2026)
+- Nutzerwunsch: das 7-Min.-Probestück aus ACE Music V1 Flash (lokal auf dem MacBook Air, keine Credits) als für alle wählbare Musik.
+  Name „Sternenweite“ (Wahl Claude, leicht änderbar): As-Dur, weite warme Flächen, Streicherteppiche, vereinzelt Filzklavier, Glockenschimmer;
+  das Modell wählte 115 statt 60 bpm, klingt aber ruhig (Nutzer: „hört sich sehr gut an“).
+- Quelle: verlustfreie Kopie der ACE-Bibliothek (`~/.local/share/acemusic/outputs/versions/<id>/audio.f32`, 48 kHz Stereo float32) → WAV
+  → `tools/make_music_stream.py … 4 404 10 "ACE Music"` (neues 6. Argument setzt den Kommentar-Tag), also nur EINE verlustbehaftete Kodierung.
+  Einklingen 0–4 s und Ausklang ab 404 s abgeschnitten → Schleife 390 s (6:30), xfade 10, `stream`. `audio/music/sternenweite-lang.mp3`,
+  Rohstück `tools/originals/musik/sternenweite-lang.mp3` (MP3 192 kbit/s). Gemessen −17,0 LUFS → LEVEL.music 1,059.
+- Eintrag nur in `MUSIC_ALT.sternenweite`, `#trackList`, `TRACK_SHORT`; keiner Meditation fest zugeordnet.
+- ACE Music lokal: Aufruf, Plan-Datei mit festem bpm und Rechenzeiten siehe Projektgedächtnis; Lizenz: keine Rechte an Outputs, keine Nennung für Audiodateien nötig.
