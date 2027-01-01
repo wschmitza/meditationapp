@@ -21,6 +21,8 @@ Quellen in voller Qualität, damit App-Dateien jederzeit ohne neue ElevenLabs-Ko
 - `musik/*.mp3` – ElevenLabs-Music-Rohstücke (3–4 Min.): metta, pause, dank (Music v2.5), Restful_Resonance (vom Nutzer);
   `dank-lang.mp3` (7 Min., Music v2.5, 30.12.2026) → `../make_music_stream.py`.
   Schleifen daraus mit `../make_music_loop.py`; neue Stücke mit `../make_music.py`.
+- `musik/stille-tiefe-original.m4a` – „Beneath the Surface“ aus der Gemini-App (vom Nutzer erzeugt, AAC-Tonspur verlustfrei
+  aus dem Video kopiert, 01.01.2027) → `../make_music_cyclic.py … 120.2` → `audio/music/stille-tiefe.mp3` („Stille Tiefe“).
 - `ambience/*.mp3` – ElevenLabs Sound Effects (`eleven_text_to_sound_v3`, 19.12.2026): bach, regen, wald
   (18-s-Schleifen, `loop: true`) und vogel1–3 (4-s-Einzelrufe). App-Dateien daraus kostenlos mit
   `../make_ambience.py --prepare`.

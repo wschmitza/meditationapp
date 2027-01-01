@@ -456,3 +456,15 @@ Entschieden: native SwiftUI-App (nicht Tauri). Die PWA bleibt unverändert.
   (Atempause 1.606, Sternenweite 2.705 Samples über 1,0). Beim ersten Bau lief der Weg über 16-Bit-WAV → Spitzen hart abgeschnitten.
   Neu gebaut aus pcm_f32le-WAV (Spitzen jetzt −2,3 dBFS, Lautheit unverändert −16,3/−17,0 LUFS, LEVEL bleibt), neue Dateinamen
   `atempause-lang-2.mp3`, `sternenweite-lang-2.mp3` (Audio-Cache unveränderlich). `make_music_stream.py` warnt jetzt bei Begrenzung.
+
+## Stille Tiefe – Gemini-Stück als kurze, nahtlose Schleife (01.01.2027)
+- Nutzer erzeugte das Stück in der Gemini-App (Originaltitel „Beneath the Surface“, ca. 2 Min.) und nahm eine Schleifen-Probe ab
+  („Schnittstellen fallen überhaupt nicht auf“). Name „Stille Tiefe“ (Nutzer). Für alle wählbar: `MUSIC_ALT.stilletiefe`, `#trackList`, `TRACK_SHORT`.
+- Wiederholt sich alle 117,9 s (Regel „frühestens nach 5 Min.“ bewusst NICHT erfüllt, vom Nutzer so angenommen); läuft bis zum Ende jeder Sitzung.
+- Bau: `tools/make_music_cyclic.py tools/originals/musik/stille-tiefe-original.m4a audio/music/stille-tiefe.mp3 120.2` (Algorithmus der
+  abgenommenen Probe: 0–120,2 s, letzte 2,3 s in den Anfang überblendet, zyklische Pegelglättung, Spitze −2,5 dBFS) + 1 s Polster vorn/hinten
+  aus der Schleife selbst, EINE Kodierung 96 kbit/s, 1,4 MB. App: NICHT gestreamt, sondern dekodierter Puffer mit `loop`, `loopStart = pad`,
+  `loopEnd = pad + loop` (loop = 5.199.390 / 44.100 s) – probenexakt, keine Überblendung (eine App-Überblendung würde bei Rhythmus den Takt
+  verwischen). MP3-Füllsamples verschieben beide Schleifenpunkte gleich und stören dank Polster nicht. Dekodiert ca. 46 MB.
+- Nachgemessen (Chromium, OfflineAudioContext 48 kHz): Sprung an der Naht 0,025 ≤ normaler Maximalsprung 0,033, Versatz 1 Sample.
+  Lautheit −15,5 LUFS → LEVEL.music 0,891. Nutzungsrechte an Gemini-Musik ungeprüft (Nutzer wurde hingewiesen).
