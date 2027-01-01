@@ -474,7 +474,7 @@ main {
 
 /* ---------- Dauer (aufgabenbezogen, daher auf dem Hauptscreen) ---------- */
 .controls { min-height: 104px; display: grid; place-items: center; width: 100%; }
-.controls > .stepper:not([hidden]) ~ .music-chip, .controls > .guided-pill:not([hidden]) + .music-chip { margin-top: 10px; }
+.controls > .stepper:not([hidden]) ~ .chip-wrap, .controls > .guided-pill:not([hidden]) + .chip-wrap { margin-top: 10px; }
 /* Klang-Kapsel: zeigt Musik · Klangkulisse · Stimme, antippen öffnet das Klang-Blatt */
 .music-chip {
   display: inline-flex; align-items: center; gap: 6px;
@@ -499,6 +499,11 @@ main {
 }
 .step-btn:active, .step-btn.pressed { transform: scale(0.95); box-shadow: var(--sunken); }
 .haptic-wrap { position: relative; display: inline-grid; }
+.haptic-wrap:has(> [hidden]) { display: none; } /* Knopf verborgen → Tippfläche auch */
+/* Tick auch auf den beiden Kapseln unter der Schale (1.1.2027 auf Wunsch) */
+.chip-wrap .haptic-hit, .gp-wrap .haptic-hit { border-radius: 999px; }
+.gp-wrap { flex: 1 1 auto; min-width: 0; } .gp-wrap > .gp-main { width: 100%; }
+.music-chip.pressed, .gp-main.pressed { opacity: 0.6; } .gp-x.pressed { background: var(--fill-2); }
 .haptic-hit {
   position: absolute; inset: 0; z-index: 2;
   border-radius: 50%;
@@ -1022,7 +1027,7 @@ dialog.sheet.detail .sheet-body { padding: 0 0 calc(env(safe-area-inset-bottom) 
 .music-chip { max-width: min(92vw, 380px); color: var(--accent-text); background: var(--flat-bg); border: 1px solid var(--flat-border); box-shadow: none; }
 .music-chip > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .music-chip .chev { width: 14px; height: 14px; opacity: 0.7; flex: none; }
-.is-paused .controls > .music-chip { margin-top: 14px; }
+.is-paused .controls > .chip-wrap { margin-top: 14px; }
 
 .guided-pill {
   display: flex; align-items: center; gap: 2px; padding: 6px;
@@ -3048,11 +3053,12 @@ const Haptics = (() => {
 })();
 
 Haptics.attach(bowlBtn, stage);
-for (const id of ["shorter", "longer", "openGuided", "openSettings"]) {
+for (const [id, extra, defer] of [["shorter", "", false], ["longer", "", false], ["openGuided", "", true], ["openSettings", "", true],
+    ["guidedOpen", "gp-wrap", true], ["guidedOff", "", false], ["musicChip", "chip-wrap", true]]) { // defer: öffnet ein Fenster
   const btn = $(id), wrap = document.createElement("span");
-  wrap.className = "haptic-wrap";
+  wrap.className = ("haptic-wrap " + extra).trim();
   btn.replaceWith(wrap); wrap.append(btn);
-  Haptics.attach(btn, wrap, id.startsWith("open"));
+  Haptics.attach(btn, wrap, defer);
 }
 
 bowlBtn.addEventListener("click", () => {
@@ -4002,7 +4008,7 @@ function closeGuided(instant) {
   closeSheet(gdlg, instant === true);
 }
 $("openGuided").addEventListener("click", () => { Haptics.tap(); openGuided(); });
-$("guidedOpen").addEventListener("click", openGuided);
+$("guidedOpen").addEventListener("click", () => { Haptics.tap(); openGuided(); });
 $("closeGuided").addEventListener("click", closeGuided);
 $("guidedOff").addEventListener("click", () => { Haptics.tap(); selectMeditation(null); });
 enablePage(gdlg, closeGuided);
