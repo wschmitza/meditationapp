@@ -81,7 +81,7 @@
   --bowl-edge: rgba(240, 199, 94, 0.75);
 
   --glass-bg: rgba(255, 251, 243, 0.78);
-  --jump-bg: rgba(255, 251, 243, 0.88);
+  --jump-bg: rgba(255, 251, 243, 0.5);
   --glass-border: rgba(232, 184, 74, 0.8);
 
   /* Tiefe: EIN Licht von oben links. Erhaben = Glanzkante oben + Schatten nach unten rechts, vertieft = umgekehrt */
@@ -162,7 +162,7 @@
     --bowl-edge: rgba(167, 139, 250, 0.22);
 
     --glass-bg: rgba(25, 33, 52, 0.6);
-    --jump-bg: rgba(30, 39, 62, 0.93);
+    --jump-bg: rgba(30, 39, 62, 0.5);
     --glass-border: rgba(255, 255, 255, 0.10);
 
     --cast: rgba(0, 0, 0, 0.55);
@@ -226,7 +226,7 @@
     --bowl-edge: rgba(167, 139, 250, 0.22);
 
     --glass-bg: rgba(25, 33, 52, 0.6);
-    --jump-bg: rgba(30, 39, 62, 0.93);
+    --jump-bg: rgba(30, 39, 62, 0.5);
     --glass-border: rgba(255, 255, 255, 0.10);
 
     --cast: rgba(0, 0, 0, 0.55);
@@ -921,7 +921,7 @@ input[type="range"]::-moz-range-thumb {
   transform: translateX(-50%); width: min(calc(100% - 32px), 440px);
   display: flex; padding: 4px; border-radius: 999px;
   background: var(--jump-bg); border: 0.5px solid var(--glass-border);
-  -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(180%); backdrop-filter: blur(14px) saturate(180%);
   box-shadow: 0 8px 28px rgba(42, 15, 48, 0.16), 0 1px 3px rgba(42, 15, 48, 0.08);
 }
 .jump-btn {
@@ -3830,7 +3830,9 @@ $("medJump").addEventListener("click", (e) => {
   const b = e.target.closest("[data-grp]"); if (!b) return;
   Haptics.tap(); jumpMark(b.dataset.grp); jumpLock = Date.now() + 700;
   const body = gdlg.querySelector(".sheet-body"), sec = $("grp-" + b.dataset.grp), tail = $("medTail");
-  const top = body.scrollTop + sec.getBoundingClientRect().top - body.getBoundingClientRect().top - 4;
+  // erste Gruppe: ganz nach oben, damit „Zuletzt“ wieder zu sehen ist
+  const first = b === $("medJump").querySelector(".jump-btn");
+  const top = first ? 0 : body.scrollTop + sec.getBoundingClientRect().top - body.getBoundingClientRect().top - 4;
   // Die letzte Gruppe („Stille“) liegt zu nah am Seitenende: unten so viel Platz anfügen, dass sie oben anhalten kann
   const need = top - (body.scrollHeight - tail.offsetHeight - body.clientHeight);
   tail.style.height = Math.max(0, Math.ceil(need)) + "px";
