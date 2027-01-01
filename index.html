@@ -81,6 +81,7 @@
   --bowl-edge: rgba(240, 199, 94, 0.75);
 
   --glass-bg: rgba(255, 251, 243, 0.78);
+  --jump-bg: rgba(255, 251, 243, 0.88);
   --glass-border: rgba(232, 184, 74, 0.8);
 
   /* Tiefe: EIN Licht von oben links. Erhaben = Glanzkante oben + Schatten nach unten rechts, vertieft = umgekehrt */
@@ -161,6 +162,7 @@
     --bowl-edge: rgba(167, 139, 250, 0.22);
 
     --glass-bg: rgba(25, 33, 52, 0.6);
+    --jump-bg: rgba(30, 39, 62, 0.93);
     --glass-border: rgba(255, 255, 255, 0.10);
 
     --cast: rgba(0, 0, 0, 0.55);
@@ -224,6 +226,7 @@
     --bowl-edge: rgba(167, 139, 250, 0.22);
 
     --glass-bg: rgba(25, 33, 52, 0.6);
+    --jump-bg: rgba(30, 39, 62, 0.93);
     --glass-border: rgba(255, 255, 255, 0.10);
 
     --cast: rgba(0, 0, 0, 0.55);
@@ -911,8 +914,34 @@ input[type="range"]::-moz-range-thumb {
 .chip:active { opacity: 0.7; }
 .chip[aria-checked="true"] { background: var(--accent); color: var(--on-accent); box-shadow: var(--sunken); font-weight: 600; }
 .chip:disabled { opacity: 0.45; box-shadow: none; cursor: default; }
-.jump { display: flex; gap: 6px; margin: 2px 0 0; padding: 6px 0; } /* passt ohne Scrollen in jede Breite (ab 320 px) */
-.jump .chip { flex: 1 1 auto; min-width: 0; padding: 7px 6px; font-size: var(--text-footnote); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Sprungleiste (1.1.2027 auf Wunsch): schwebt unten über den Kacheln (Daumen), Glas wie die Leiste auf der Startseite,
+   die aktuelle Gruppe markiert eine Kapsel, die beim Scrollen mitwandert. Passt ohne Scrollen ab 320 px. */
+.jump {
+  position: absolute; z-index: 5; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 12px);
+  transform: translateX(-50%); width: min(calc(100% - 32px), 440px);
+  display: flex; padding: 4px; border-radius: 999px;
+  background: var(--jump-bg); border: 0.5px solid var(--glass-border);
+  -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%);
+  box-shadow: 0 8px 28px rgba(42, 15, 48, 0.16), 0 1px 3px rgba(42, 15, 48, 0.08);
+}
+.jump-btn {
+  position: relative; z-index: 1; flex: 1 1 auto; min-width: 0; min-height: 42px; padding: 0 6px;
+  border: 0; border-radius: 999px; background: none; color: var(--label-2);
+  font: inherit; font-size: var(--text-footnote); font-weight: 500; letter-spacing: 0.01em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: color 0.25s ease;
+}
+.jump-btn[aria-current="true"] { color: var(--on-accent); font-weight: 600; }
+.jump-btn:active { opacity: 0.7; }
+.jump-ind {
+  position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 0; width: 0; border-radius: 999px;
+  background: var(--accent); box-shadow: var(--sunken); opacity: 0;
+  transition: transform 0.35s var(--ease), width 0.35s var(--ease), opacity 0.2s ease;
+}
+.jump-ind.on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .jump-ind { transition: opacity 0.2s ease; } }
+.swiping .jump { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--bg-cell); }
+#guided .sheet-body { padding-bottom: calc(env(safe-area-inset-bottom) + 92px); } /* letzte Zeilen nicht unter der Leiste */
 #medTail { height: 0; }
 .med-group { scroll-margin-top: 8px; }
 .med-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
@@ -1324,7 +1353,6 @@ dialog.sheet.detail .sheet-body { padding: 0 0 calc(env(safe-area-inset-bottom) 
     <h2 class="sheet-title" id="guidedTitle">Geführte Meditation</h2>
   </div>
   <div class="sheet-body" tabindex="-1" autofocus>
-    <nav class="jump" id="medJump" aria-label="Zu einer Gruppe springen"></nav>
     <div id="medRecentBox" hidden>
       <h3 class="section-header">Zuletzt</h3>
       <button class="recent" id="medRecent" type="button"></button>
@@ -1356,6 +1384,7 @@ dialog.sheet.detail .sheet-body { padding: 0 0 calc(env(safe-area-inset-bottom) 
     <p class="section-footer">Stimmen und Musik sind KI-generiert (ElevenLabs). Jede Meditation wird beim ersten Start geladen (etwa 2–4 MB) und steht danach auch offline bereit.</p>
     <div id="medTail" aria-hidden="true"></div>
   </div>
+  <nav class="jump" id="medJump" aria-label="Zu einer Gruppe springen"></nav>
 </dialog>
 
 <dialog class="sheet detail" id="medDetail" aria-labelledby="mdTitle">
@@ -3759,8 +3788,9 @@ function buildGuided() {
     }).join("")}</ul>`;
     box.append(sec);
   }
-  $("medJump").innerHTML = [...groups, { id: "stille", short: "Stille" }]
-    .map(g => `<button class="chip" type="button" data-grp="${g.id}">${g.short}</button>`).join("");
+  $("medJump").innerHTML = '<span class="jump-ind" aria-hidden="true"></span>' + [...groups, { id: "stille", short: "Stille" }]
+    .map(g => `<button class="jump-btn" type="button" data-grp="${g.id}">${g.short}</button>`).join("");
+  jumpSpy();
   const r = settings.recent && medById(settings.recent);
   $("medRecentBox").hidden = !r;
   if (r) {
@@ -3772,8 +3802,33 @@ function buildGuided() {
   }
   $("medNone").setAttribute("aria-checked", String(!settings.guided));
 }
+/* Sprungleiste: markiert die Gruppe, in der man gerade liest (Kapsel wandert mit) */
+let jumpLock = 0, jumpRaf = 0;
+function jumpMark(id) {
+  const bar = $("medJump"), ind = bar.querySelector(".jump-ind");
+  let cur = null;
+  for (const b of bar.querySelectorAll(".jump-btn")) {
+    const on = b.dataset.grp === id; b.setAttribute("aria-current", String(on)); if (on) cur = b;
+  }
+  if (!ind) return;
+  ind.classList.toggle("on", !!cur && cur.offsetWidth > 0);
+  if (cur && cur.offsetWidth) { ind.style.width = cur.offsetWidth + "px"; ind.style.transform = `translateX(${cur.offsetLeft}px)`; }
+}
+function jumpSpy() {
+  jumpRaf = 0;
+  if (Date.now() < jumpLock) return; // während des weichen Scrollens nach einem Tipp nicht zurückspringen
+  const body = gdlg.querySelector(".sheet-body"), edge = body.getBoundingClientRect().top + body.clientHeight * 0.4;
+  let id = null;
+  for (const sec of gdlg.querySelectorAll(".med-group")) if (sec.getBoundingClientRect().top <= edge) id = sec.id.slice(4);
+  // ganz oben („Zuletzt“) noch keine Gruppe markieren, am Seitenende die letzte
+  if (body.scrollTop + body.clientHeight >= body.scrollHeight - $("medTail").offsetHeight - 2 && body.scrollTop > 0) id = "stille";
+  jumpMark(id);
+}
+gdlg.querySelector(".sheet-body").addEventListener("scroll", () => { if (!jumpRaf) jumpRaf = requestAnimationFrame(jumpSpy); }, { passive: true });
+addEventListener("resize", () => { if (gdlg.open) jumpSpy(); });
 $("medJump").addEventListener("click", (e) => {
   const b = e.target.closest("[data-grp]"); if (!b) return;
+  Haptics.tap(); jumpMark(b.dataset.grp); jumpLock = Date.now() + 700;
   const body = gdlg.querySelector(".sheet-body"), sec = $("grp-" + b.dataset.grp), tail = $("medTail");
   const top = body.scrollTop + sec.getBoundingClientRect().top - body.getBoundingClientRect().top - 4;
   // Die letzte Gruppe („Stille“) liegt zu nah am Seitenende: unten so viel Platz anfügen, dass sie oben anhalten kann
@@ -3872,10 +3927,10 @@ function openGuided() {
   $("medTail").style.height = "0px"; buildGuided(); syncGuidedVoice();
   const body = gdlg.querySelector(".sheet-body");
   gdlg.showModal(); $("app").classList.add("behind");
-  // immer oben mit Sprungleiste öffnen: erst nach showModal setzen (geschlossen hat das Blatt kein Layout,
+  // immer oben öffnen: erst nach showModal setzen (geschlossen hat das Blatt kein Layout,
   // iOS stellt sonst die alte Position wieder her), und nach dem ersten Bild noch einmal (Fokus/Animation)
-  body.scrollTop = 0; requestAnimationFrame(() => { body.scrollTop = 0; parallax(); });
-  parallax();
+  body.scrollTop = 0; requestAnimationFrame(() => { body.scrollTop = 0; parallax(); jumpSpy(); });
+  parallax(); jumpSpy();
 }
 // Tiefe beim Scrollen: Motiv (nah) und sein Schatten (fern) wandern verschieden schnell
 let parallaxRaf = 0;

@@ -180,7 +180,8 @@
 ## Übersicht (31.12.2026, Konzept vom Nutzer freigegeben)
 - Seite „Geführt“: Gruppen nach Anlass (`MED_GROUPS`: Für den Tag / Achtsamkeit und Körper / Herz öffnen / Abend und Schlaf; nicht
   eingetragene Meditationen landen unter „Weitere“), Kacheln in zwei Spalten (`.med-tile`, Motiv über `medArtHtml()`), Sprungleiste
-  `#medJump` (passt ohne Scrollen ab 320 px, „Achtsam“ als Kurzname; scrollt zur Gruppe, filtert nicht; `#medTail` fügt unten Platz an, damit auch „Stille“ oben anhält), „Zuletzt“ (`settings.recent`, beim Start einer geführten Sitzung gesetzt), „Stille“ = Ohne Anleitung.
+  `#medJump` (seit 1.1.2027 auf Wunsch schwebende Glas-Kapsel UNTEN im Daumenbereich statt altmodischer Chips oben, `.jump-btn`, wandernde
+  Markierung `.jump-ind` der aktuellen Gruppe per `jumpSpy()` beim Scrollen, `--jump-bg` hell + beide dunklen Blöcke; passt ohne Scrollen ab 320 px, „Achtsam“ als Kurzname; scrollt zur Gruppe, filtert nicht; `#medTail` fügt unten Platz an, damit auch „Stille“ oben anhält), „Zuletzt“ (`settings.recent`, beim Start einer geführten Sitzung gesetzt), „Stille“ = Ohne Anleitung.
   Neue Meditation: ID in `MED_GROUPS` eintragen.
 - Tipp auf eine Kachel öffnet das Detailblatt `#medDetail` (Szene spielt dort, Beschreibung, Stimmen-Knöpfe, fehlende Stimmen deaktiviert,
   feste Stimme ohne Knöpfe, Zeile „Klang“, empfohlene Klangkulisse `MED_AMB` per Tipp, „Auswählen“ → zurück zur Schale).
