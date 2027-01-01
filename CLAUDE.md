@@ -189,7 +189,7 @@
   Erreichbar über die Klang-Kapsel `#musicChip` (zeigt `klangSummary()`, z. B. „108 OM Chant · Regen · Elias“; ein Tipp öffnet das Blatt,
   schaltet NICHT mehr direkt die Musik), aus dem Detailblatt und aus den Einstellungen (Zeile „Klang“). In der Pause ist die Kapsel sichtbar.
 - Kapseln unter der Schale (`#guidedPill`, `#musicChip`) seit 1.1.2027 auf Wunsch FLACH und durchscheinend (`--flat-bg`/`--flat-border`, hell + beide
-  dunklen Blöcke, kein Schatten, keine Wölbung, keine Unschärfe): die Hintergrundfarbe kommt durch. Kontraste gemessen ≥ 6:1. Plus/Minus des Timers unverändert.
+  dunklen Blöcke, kein Schatten, keine Wölbung, keine Unschärfe): die Hintergrundfarbe kommt durch. Kontraste gemessen ≥ 6:1. Plus/Minus seit 1.1.2027 ebenso flach.
   Beide Kapseln (auch das × der Leiste) haben seit 1.1.2027 den haptischen Tick (`Haptics.attach`, Hüllen `.gp-wrap`/`.chip-wrap`; Abstände hängen an `.klang-row`).
   Musik-Schnellschalter `#musicQuick` (1.1.2027 auf Wunsch, runder Knopf links neben der Kapsel in `.klang-row`): Tipp = Musik an/aus
   (`toggleMusic()`, an = Akzentfarbe, aus = durchgestrichene Note `#i-music-off`), die Kapsel selbst öffnet weiter das Klang-Blatt. Stille = × der Leiste.
@@ -225,15 +225,21 @@
   Zwischentönen. Fenster: Kopfzeile = Purpurband mit Goldlinie (`--head*`), Grund `--sheet-ground` elfenbein, Karten `#FFFBF5`,
   Text `#2A0F30` / sekundär `#552F4C` / Purpur `#7A2272` (Text `#6B1C64`).
   Text auf dem Purpur oben (`--head`) hell, unterhalb der Schale dunkel. Neue helle Tokens immer auch in BEIDEN dunklen Blöcken setzen.
-- Schalter (Hintergrundmusik, Dunkles Design) eingeschaltet purpur (`--switch-on`), KEIN Grün (23.12.2026 auf Wunsch).
+- Schalter (Hintergrundmusik, Dunkles Design) eingeschaltet purpur (`--switch-on`), KEIN Grün (23.12.2026 auf Wunsch), seit 1.1.2027 einfarbig ohne Verlauf.
 - Fokusrahmen (violette Umrandung) nur bei Tastaturbedienung (`html.keys`), nie nach Fingertipp (Dezember 2026 auf Wunsch).
 - Statusleiste: iOS füllt sie mit `theme-color` (= `--bg`, Wert auch in `statusColor()`); der Hintergrund-Schimmer von `body` muss deshalb am oberen Rand genau
   `--bg` sein (zwei Verläufe), sonst harte Kante. Schleier (`.night-veil`) ausgeblendet mit transparenter Hintergrundfarbe + `visibility: hidden`, NICHT nur `opacity: 0`: iOS 26+ tastet die Hintergrundfarbe fester Elemente oben ab, sonst blieb die Statusleiste nach dem Aufhellen schwarz (30.12.2026). `statusColor()` stößt das Abtasten zusätzlich an. Nicht auf `black-translucent` umstellen (weiße Uhr im hellen Design, Neuinstallation nötig).
 - Display-Schrift SF Pro Rounded (`ui-rounded`, 18.12.2026 auf Wunsch statt New York), Systemschrift (SF Pro) sonst.
   Alle Textkontraste ≥ 4,5:1.
 
-- 3D-Gestaltung (22.12.2026 auf Wunsch, „dezent“): EIN Licht von oben links für die ganze App. Tokens `--raised` (erhaben),
-  `--sunken` (vertieft), `--card-depth`, `--pebble`, `--pearl`; neue Bedienelemente damit bauen, keine eigenen Schatten.
+- 3D-Gestaltung (22.12.2026 auf Wunsch, „dezent“): EIN Licht von oben links für die ganze App (Schale, Ring, Karten: `--card-depth`,
+  `--sunken` nur noch für die Rille im Dunklen, `--pearl` für die Perle). `--raised`/`--pebble` gibt es nicht mehr.
+- SCHALTELEMENTE FLACH (1.1.2027, Nutzer: gewölbte Knöpfe wirken wie aus den Nullerjahren): KEINE Wölbung, kein Prägeschatten, kein Verlauf
+  auf Knöpfen. Auf dem Hintergrund der Startseite `--flat-bg` + 1 px `--flat-border` (Plus/Minus, Kapseln, Musik-Schnellschalter,
+  „Meditation beenden“); in Blättern/Karten `.chip` mit `--ctl-bg` + 1 px `--ctl-border` (Stimmen, Musikstücke, Klangkulisse, Klangschale);
+  gewählt/an = volle Akzentfarbe (`--accent`, Text `--on-accent`), keine Schatten. Schalter: Spur `--track` bzw. `--switch-on` (einfarbig),
+  Knopf `--knob` mit `--knob-shadow` (auch Regler). Große Aktionen (`.cta`, `.recent-go`) einfarbig ohne Schatten. Gedrückt = Deckkraft
+  0,6–0,7 (Plus/Minus zusätzlich scale 0,94). Neue Tokens immer hell + beide dunklen Blöcke. Neue Bedienelemente nur so bauen.
   Hauptknopf = Klangschale mit Wasser, WebGL-Shader im Modul `Schale` (index.html, keine Bibliothek): Gong → Wellen vom Rand,
   Fingertipp → Wellen am Finger; seit 24.12.2026 auf Wunsch physikalisch: Modul `Becken` löst die Wellengleichung (128er-Gitter, 60 Schritte/s,
   nur solange das Wasser bewegt ist), die Innenwand wirft die Wellen zurück, die Wasserlinie glitzert beim Auftreffen; Sitzung → Licht und Schatten (`.shade`) wandern von links nach rechts (`Schale.time`),
