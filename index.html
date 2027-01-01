@@ -46,7 +46,7 @@
   --sage: #3F7D57;               /* Salbei – nur Flächen/Ringe */
   --sage-text: #1B4D33;          /* Salbei als Text, ≥ 4,5:1 */
   --track: rgba(122, 78, 30, 0.24);
-  --switch-on: linear-gradient(100deg, #6B1C64, #A03A8A); /* eingeschalteter Schalter: Purpur, kein Grün */
+  --switch-on: #7A2272;          /* eingeschalteter Schalter: Purpur, kein Grün, flach (1.1.2027) */
   --danger-text: #A3152A;
 
   /* Kopfzeilen liegen auf dem Purpur (--bg), daher heller Text; Goldlinie als Abschluss */
@@ -85,16 +85,17 @@
   --glass-border: rgba(232, 184, 74, 0.8);
   --flat-bg: rgba(255, 251, 243, 0.28);        /* flache, durchscheinende Kapseln unter der Schale (1.1.2027) */
   --flat-border: rgba(255, 246, 228, 0.7);
+  /* Schaltelemente in Blättern und Karten (1.1.2027 auf Wunsch „modern“): flach, zart getönt, feine Kante; gewählt = volle Akzentfarbe */
+  --ctl-bg: rgba(122, 34, 114, 0.06);
+  --ctl-border: rgba(122, 34, 114, 0.22);
+  --knob: #FFFFFF;                             /* Knopf von Schalter und Regler: schlicht weiß, weicher Schatten */
+  --knob-shadow: 0 1px 3px rgba(42, 15, 48, 0.22), 0 0 0 0.5px rgba(42, 15, 48, 0.08);
 
-  /* Tiefe: EIN Licht von oben links. Erhaben = Glanzkante oben + Schatten nach unten rechts, vertieft = umgekehrt */
+  /* Tiefe: EIN Licht von oben links (Schale, Karten, Ring). Schaltelemente sind seit 1.1.2027 flach (--flat-*, --ctl-*), nicht erhaben */
   --cast: rgba(56, 10, 46, 0.24);           /* Schatten der Schale */
   --contact: rgba(46, 8, 42, 0.50);
-  --raised: inset 1px 1.5px 1px rgba(255, 255, 255, 0.95), inset -1px -2px 3px rgba(140, 90, 20, 0.16),
-            0 0 0 1px rgba(200, 146, 44, 0.85),
-            1px 2px 3px rgba(70, 24, 44, 0.20), 4px 8px 16px rgba(70, 24, 44, 0.22);
   --sunken: inset 1px 1.5px 3px rgba(70, 24, 44, 0.42), inset -1px -1px 1px rgba(255, 255, 255, 0.5);
   --card-depth: inset 0 1px 0 #FFFFFF, 0 1px 2px rgba(84, 44, 40, 0.12), 2px 8px 20px rgba(84, 44, 40, 0.13);
-  --pebble: linear-gradient(145deg, #FFFDF8, #F3DDB2);
   --vol-hi: rgba(255, 255, 255, 0.95);
   --pearl: radial-gradient(circle at 34% 28%, #FFFFFF 0 22%, #FFF6E2 55%, #E9CFA0 100%);
 
@@ -151,7 +152,7 @@
     --groove: var(--track); --groove-depth: var(--sunken);
     --bar: var(--accent); --bar-end: var(--sage);
     --ripple: var(--accent); --ripple-end: var(--sage); --ripple-o: 0.55; --halo: var(--fill-2);
-    --switch-on: linear-gradient(100deg, #7C3AED, #9B75F8);
+    --switch-on: #7C3AED;
     --danger-text: #FCA5A5;
 
     --aurora-1: rgba(124, 58, 237, 0.22);
@@ -168,14 +169,15 @@
     --glass-border: rgba(255, 255, 255, 0.10);
     --flat-bg: rgba(148, 163, 184, 0.09);
     --flat-border: rgba(255, 255, 255, 0.13);
+    --ctl-bg: rgba(148, 163, 184, 0.10);
+    --ctl-border: rgba(255, 255, 255, 0.16);
+    --knob: #F1F5F9;
+    --knob-shadow: 0 1px 3px rgba(0, 0, 0, 0.45), 0 0 0 0.5px rgba(0, 0, 0, 0.2);
 
     --cast: rgba(0, 0, 0, 0.55);
     --contact: rgba(0, 0, 0, 0.6);
-    --raised: inset 1px 1.5px 1px rgba(221, 214, 254, 0.20), inset -1px -2px 3px rgba(0, 0, 0, 0.28),
-              1px 2px 3px rgba(0, 0, 0, 0.35), 4px 8px 18px rgba(0, 0, 0, 0.35);
     --sunken: inset 1px 1.5px 3px rgba(0, 0, 0, 0.55), inset -1px -1px 1px rgba(221, 214, 254, 0.10);
     --card-depth: inset 0 1px 0 rgba(221, 214, 254, 0.08), 0 1px 2px rgba(0, 0, 0, 0.25), 2px 10px 24px rgba(0, 0, 0, 0.24);
-    --pebble: linear-gradient(145deg, #37406A, #1E2543);
     --vol-hi: rgba(255, 255, 255, 0.42);
     --motif-cast: #000000;
     --pearl: radial-gradient(circle at 34% 28%, #FFFFFF 0 22%, #F3ECFF 55%, #D9C9F7 100%);
@@ -217,7 +219,7 @@
     --groove: var(--track); --groove-depth: var(--sunken);
     --bar: var(--accent); --bar-end: var(--sage);
     --ripple: var(--accent); --ripple-end: var(--sage); --ripple-o: 0.55; --halo: var(--fill-2);
-    --switch-on: linear-gradient(100deg, #7C3AED, #9B75F8);
+    --switch-on: #7C3AED;
     --danger-text: #FCA5A5;
 
     --aurora-1: rgba(124, 58, 237, 0.22);
@@ -234,14 +236,15 @@
     --glass-border: rgba(255, 255, 255, 0.10);
     --flat-bg: rgba(148, 163, 184, 0.09);
     --flat-border: rgba(255, 255, 255, 0.13);
+    --ctl-bg: rgba(148, 163, 184, 0.10);
+    --ctl-border: rgba(255, 255, 255, 0.16);
+    --knob: #F1F5F9;
+    --knob-shadow: 0 1px 3px rgba(0, 0, 0, 0.45), 0 0 0 0.5px rgba(0, 0, 0, 0.2);
 
     --cast: rgba(0, 0, 0, 0.55);
     --contact: rgba(0, 0, 0, 0.6);
-    --raised: inset 1px 1.5px 1px rgba(221, 214, 254, 0.20), inset -1px -2px 3px rgba(0, 0, 0, 0.28),
-              1px 2px 3px rgba(0, 0, 0, 0.35), 4px 8px 18px rgba(0, 0, 0, 0.35);
     --sunken: inset 1px 1.5px 3px rgba(0, 0, 0, 0.55), inset -1px -1px 1px rgba(221, 214, 254, 0.10);
     --card-depth: inset 0 1px 0 rgba(221, 214, 254, 0.08), 0 1px 2px rgba(0, 0, 0, 0.25), 2px 10px 24px rgba(0, 0, 0, 0.24);
-    --pebble: linear-gradient(145deg, #37406A, #1E2543);
     --vol-hi: rgba(255, 255, 255, 0.42);
     --motif-cast: #000000;
     --pearl: radial-gradient(circle at 34% 28%, #FFFFFF 0 22%, #F3ECFF 55%, #D9C9F7 100%);
@@ -500,15 +503,14 @@ main {
 .step-btn {
   width: 48px; height: 48px;
   border-radius: 50%;
-  border: 0;
-  background: var(--pebble);
-  box-shadow: var(--raised);
+  border: 1px solid var(--flat-border);       /* flach wie die Kapseln darunter (1.1.2027 auf Wunsch) */
+  background: var(--flat-bg);
   color: var(--accent-text);
   display: grid; place-items: center;
   cursor: pointer;
-  transition: transform 0.15s ease-out, opacity 0.15s ease-out, box-shadow 0.15s ease-out;
+  transition: transform 0.15s ease-out, opacity 0.15s ease-out;
 }
-.step-btn:active, .step-btn.pressed { transform: scale(0.95); box-shadow: var(--sunken); }
+.step-btn:active, .step-btn.pressed { transform: scale(0.94); opacity: 0.6; }
 .haptic-wrap { position: relative; display: inline-grid; }
 .haptic-wrap:has(> [hidden]) { display: none; } /* Knopf verborgen → Tippfläche auch */
 /* Tick auch auf den beiden Kapseln unter der Schale (1.1.2027 auf Wunsch) */
@@ -746,7 +748,6 @@ input[type="range"] {
 input[type="range"]::-webkit-slider-runnable-track {
   height: 6px; border-radius: 999px;
   background: linear-gradient(to right, var(--accent) var(--pct), var(--track) var(--pct));
-  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.28);
 }
 input[type="range"]::-moz-range-track { height: 6px; border-radius: 999px; background: var(--track); }
 input[type="range"]::-moz-range-progress { height: 6px; border-radius: 999px; background: var(--accent); }
@@ -754,12 +755,12 @@ input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   width: 28px; height: 28px; margin-top: -11px;
   border-radius: 50%;
-  background: var(--pearl);
-  box-shadow: 0 0.5px 4px rgba(0, 0, 0, 0.12), 0 6px 13px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.06);
+  background: var(--knob);
+  box-shadow: var(--knob-shadow);
 }
 input[type="range"]::-moz-range-thumb {
-  width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--pearl);
-  box-shadow: 0 0.5px 4px rgba(0, 0, 0, 0.12), 0 6px 13px rgba(0, 0, 0, 0.12);
+  width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--knob);
+  box-shadow: var(--knob-shadow);
 }
 
 .flow { margin: 0; padding: 4px 16px; list-style: none; }
@@ -777,7 +778,8 @@ input[type="range"]::-moz-range-thumb {
   cursor: pointer;
   transition: transform 0.15s ease-out;
 }
-.note-btn:active, .note-btn.pressed { transform: scale(0.96); }
+.note-btn:active, .note-btn.pressed { transform: scale(0.96); opacity: 0.7; }
+#endBtn { background: var(--flat-bg); border: 1px solid var(--flat-border); } /* auf der Startseite flach wie die Kapseln */
 .end-wrap:has([hidden]) { display: none; }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
 .stat {
@@ -927,15 +929,15 @@ input[type="range"]::-moz-range-thumb {
 /* ---------- Übersicht (31.12.2026): Geführt nach Anlass, Detailblatt, Klang-Blatt ---------- */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip {
-  flex: none; min-height: 38px; padding: 7px 14px; border: 0; border-radius: 999px;
-  background: var(--pebble); box-shadow: var(--raised); color: var(--label);
+  flex: none; min-height: 38px; padding: 7px 14px; border: 1px solid var(--ctl-border); border-radius: 999px;
+  background: var(--ctl-bg); color: var(--label);
   font: inherit; font-size: var(--text-subhead); cursor: pointer;
   -webkit-tap-highlight-color: transparent; touch-action: manipulation;
-  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
-.chip:active { opacity: 0.7; }
-.chip[aria-checked="true"] { background: var(--accent); color: var(--on-accent); box-shadow: var(--sunken); font-weight: 600; }
-.chip:disabled { opacity: 0.45; box-shadow: none; cursor: default; }
+.chip:active { opacity: 0.6; }
+.chip[aria-checked="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+.chip:disabled { opacity: 0.45; border-style: dashed; cursor: default; }
 /* Sprungleiste (1.1.2027 auf Wunsch): schwebt unten über den Kacheln (Daumen), Glas wie die Leiste auf der Startseite,
    die aktuelle Gruppe markiert eine Kapsel, die beim Scrollen mitwandert. Passt ohne Scrollen ab 320 px. */
 .jump {
@@ -957,7 +959,7 @@ input[type="range"]::-moz-range-thumb {
 .jump-btn:active { opacity: 0.7; }
 .jump-ind {
   position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 0; width: 0; border-radius: 999px;
-  background: var(--accent); box-shadow: var(--sunken); opacity: 0;
+  background: var(--accent); opacity: 0;
   transition: transform 0.35s var(--ease), width 0.35s var(--ease), opacity 0.2s ease;
 }
 .jump-ind.on { opacity: 1; }
@@ -999,7 +1001,7 @@ input[type="range"]::-moz-range-thumb {
 .recent-text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .recent-title { font-size: var(--text-body); font-weight: 600; color: var(--label); }
 .recent-sub { font-size: var(--text-footnote); color: var(--label-2); }
-.recent-go { width: 40px; height: 40px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); box-shadow: var(--raised); }
+.recent-go { width: 40px; height: 40px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); }
 .recent-go svg.icon { width: 20px; height: 20px; stroke-width: 2.4; }
 /* Detailblatt einer Meditation */
 dialog.sheet.detail .sheet-body { padding: 0 0 calc(env(safe-area-inset-bottom) + 22px); }
@@ -1020,10 +1022,10 @@ dialog.sheet.detail .sheet-body { padding: 0 0 calc(env(safe-area-inset-bottom) 
 .detail .list { margin-top: 2px; }
 .cta {
   display: block; width: 100%; margin-top: 22px; min-height: 52px; border: 0; border-radius: 999px;
-  background: var(--accent); color: var(--on-accent); box-shadow: var(--raised);
+  background: var(--accent); color: var(--on-accent);
   font: inherit; font-size: var(--text-headline); font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
-.cta:active { opacity: 0.8; }
+.cta:active { opacity: 0.7; }
 /* Klang-Blatt: je Bereich eine Karte mit Auswahl und eigenem Regler */
 .kcard { background: var(--bg-cell); border-radius: var(--radius-lg); box-shadow: var(--card-depth); padding: 4px 16px 8px; margin-top: 14px; }
 .kcard:first-of-type { margin-top: 6px; }
@@ -1061,11 +1063,11 @@ dialog.sheet.detail .sheet-body { padding: 0 0 calc(env(safe-area-inset-bottom) 
 .gp-x:active { background: var(--fill-2); }
 .switch {
   position: relative; flex-shrink: 0; width: 51px; height: 31px; border-radius: 999px;
-  background: var(--separator); box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.25); transition: background 0.2s ease;
+  background: var(--track); transition: background 0.2s ease;
 }
 .switch::after {
   content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%;
-  background: var(--pearl); box-shadow: 1px 2px 5px rgba(0, 0, 0, 0.28); transition: transform 0.25s var(--ease);
+  background: var(--knob); box-shadow: var(--knob-shadow); transition: transform 0.25s var(--ease);
 }
 .row[aria-checked="true"] .switch { background: var(--switch-on); }
 .row[aria-checked="true"] .switch::after { transform: translateX(20px); }
