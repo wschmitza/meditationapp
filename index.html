@@ -83,6 +83,8 @@
   --glass-bg: rgba(255, 251, 243, 0.78);
   --jump-bg: rgba(255, 251, 243, 0.5);
   --glass-border: rgba(232, 184, 74, 0.8);
+  --flat-bg: rgba(255, 251, 243, 0.28);        /* flache, durchscheinende Kapseln unter der Schale (1.1.2027) */
+  --flat-border: rgba(255, 246, 228, 0.7);
 
   /* Tiefe: EIN Licht von oben links. Erhaben = Glanzkante oben + Schatten nach unten rechts, vertieft = umgekehrt */
   --cast: rgba(56, 10, 46, 0.24);           /* Schatten der Schale */
@@ -164,6 +166,8 @@
     --glass-bg: rgba(25, 33, 52, 0.6);
     --jump-bg: rgba(30, 39, 62, 0.5);
     --glass-border: rgba(255, 255, 255, 0.10);
+    --flat-bg: rgba(148, 163, 184, 0.09);
+    --flat-border: rgba(255, 255, 255, 0.13);
 
     --cast: rgba(0, 0, 0, 0.55);
     --contact: rgba(0, 0, 0, 0.6);
@@ -228,6 +232,8 @@
     --glass-bg: rgba(25, 33, 52, 0.6);
     --jump-bg: rgba(30, 39, 62, 0.5);
     --glass-border: rgba(255, 255, 255, 0.10);
+    --flat-bg: rgba(148, 163, 184, 0.09);
+    --flat-border: rgba(255, 255, 255, 0.13);
 
     --cast: rgba(0, 0, 0, 0.55);
     --contact: rgba(0, 0, 0, 0.6);
@@ -1012,7 +1018,8 @@ dialog.sheet.detail .sheet-body { padding: 0 0 calc(env(safe-area-inset-bottom) 
 .kcard .slider + .slider { margin-top: 2px; }
 .amb-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .amb-grid .chip { border-radius: 14px; min-height: 52px; padding: 8px 4px; line-height: 1.2; text-align: center; font-size: var(--text-footnote); -webkit-hyphens: auto; hyphens: auto; overflow-wrap: anywhere; }
-.music-chip { max-width: min(92vw, 380px); color: var(--accent-text); background: var(--pebble); box-shadow: var(--raised); }
+/* flach und durchscheinend (1.1.2027 auf Wunsch): die Hintergrundfarbe kommt durch, keine Wölbung, kein Schatten */
+.music-chip { max-width: min(92vw, 380px); color: var(--accent-text); background: var(--flat-bg); border: 1px solid var(--flat-border); box-shadow: none; }
 .music-chip > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .music-chip .chev { width: 14px; height: 14px; opacity: 0.7; flex: none; }
 .is-paused .controls > .music-chip { margin-top: 14px; }
@@ -1020,9 +1027,7 @@ dialog.sheet.detail .sheet-body { padding: 0 0 calc(env(safe-area-inset-bottom) 
 .guided-pill {
   display: flex; align-items: center; gap: 2px; padding: 6px;
   max-width: min(92vw, 380px); border-radius: 999px;
-  background: var(--glass-bg); border: 0.5px solid var(--glass-border);
-  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
-  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+  background: var(--flat-bg); border: 1px solid var(--flat-border); box-shadow: none;
 }
 .gp-main {
   display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 48px;

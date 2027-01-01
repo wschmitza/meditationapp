@@ -188,6 +188,8 @@
 - Klang-Blatt `#klang` (`openKlang()`): Musik (Schalter + Stück-Knöpfe), Klangkulisse (3×3-Raster), Stimme, Klangschale, je mit eigenem Regler.
   Erreichbar über die Klang-Kapsel `#musicChip` (zeigt `klangSummary()`, z. B. „108 OM Chant · Regen · Elias“; ein Tipp öffnet das Blatt,
   schaltet NICHT mehr direkt die Musik), aus dem Detailblatt und aus den Einstellungen (Zeile „Klang“). In der Pause ist die Kapsel sichtbar.
+- Kapseln unter der Schale (`#guidedPill`, `#musicChip`) seit 1.1.2027 auf Wunsch FLACH und durchscheinend (`--flat-bg`/`--flat-border`, hell + beide
+  dunklen Blöcke, kein Schatten, keine Wölbung, keine Unschärfe): die Hintergrundfarbe kommt durch. Kontraste gemessen ≥ 6:1. Plus/Minus des Timers unverändert.
 - Einstellungen: nur noch Klang-Zeile, Darstellung, Rückblick, Ablauf, Quellen. Aufklappbare Listen gibt es nicht mehr.
 
 ## Lautheit: Zielwerte für alle Stimmen, Musik und Klänge (30.12.2026, Nutzerwunsch „alles auf einem Niveau“)
