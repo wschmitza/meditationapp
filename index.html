@@ -474,7 +474,18 @@ main {
 
 /* ---------- Dauer (aufgabenbezogen, daher auf dem Hauptscreen) ---------- */
 .controls { min-height: 104px; display: grid; place-items: center; width: 100%; }
-.controls > .stepper:not([hidden]) ~ .chip-wrap, .controls > .guided-pill:not([hidden]) + .chip-wrap { margin-top: 10px; }
+.controls > .stepper:not([hidden]) ~ .klang-row, .controls > .guided-pill:not([hidden]) + .klang-row { margin-top: 10px; }
+/* Musik-Schnellschalter links neben der Klang-Kapsel (1.1.2027 auf Wunsch): Tipp = Musik an/aus, Kapsel = Klang-Blatt */
+.klang-row { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.klang-row:has(#musicChip[hidden]) { display: none; }
+.music-quick {
+  width: 34px; height: 34px; padding: 0; display: grid; place-items: center; border-radius: 50%; cursor: pointer;
+  background: var(--flat-bg); border: 1px solid var(--flat-border); color: var(--label-2);
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: background-color 0.2s ease, color 0.2s ease;
+}
+.music-quick .icon { width: 17px; height: 17px; }
+.music-quick[aria-pressed="true"] { background: var(--accent); border-color: transparent; color: var(--on-accent); }
+.music-quick.pressed, .music-quick:active { opacity: 0.6; }
 /* Klang-Kapsel: zeigt Musik · Klangkulisse · Stimme, antippen öffnet das Klang-Blatt */
 .music-chip {
   display: inline-flex; align-items: center; gap: 6px;
@@ -1027,7 +1038,7 @@ dialog.sheet.detail .sheet-body { padding: 0 0 calc(env(safe-area-inset-bottom) 
 .music-chip { max-width: min(92vw, 380px); color: var(--accent-text); background: var(--flat-bg); border: 1px solid var(--flat-border); box-shadow: none; }
 .music-chip > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .music-chip .chev { width: 14px; height: 14px; opacity: 0.7; flex: none; }
-.is-paused .controls > .chip-wrap { margin-top: 14px; }
+.is-paused .controls > .klang-row { margin-top: 14px; }
 
 .guided-pill {
   display: flex; align-items: center; gap: 2px; padding: 6px;
@@ -1139,6 +1150,7 @@ dialog.sheet.detail .sheet-body { padding: 0 0 calc(env(safe-area-inset-bottom) 
   <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/><path d="M12 7.5V12l3 2"/></symbol>
   <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></symbol>
   <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5.5l11-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></symbol>
+  <symbol id="i-music-off" viewBox="0 0 24 24"><path d="M9 18V5.5l11-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/><path d="M3.5 3.5l17 17"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol>
   <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0 2 1 2 1"/><path d="M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0 2 1 2 1"/><path d="M2 7c2-2 4-2 6 0s4 2 6 0 4-2 6 0 2 1 2 1"/></symbol>
 </svg>
@@ -1189,9 +1201,14 @@ dialog.sheet.detail .sheet-body { padding: 0 0 calc(env(safe-area-inset-bottom) 
           <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
         </button>
       </div>
-      <button class="music-chip" id="musicChip" type="button" aria-haspopup="dialog">
-        <svg class="icon" aria-hidden="true"><use href="#i-music"/></svg><span id="musicChipText">Mit Hintergrundmusik</span><svg class="icon chev" aria-hidden="true"><use href="#i-chevron"/></svg>
-      </button>
+      <div class="klang-row">
+        <button class="music-quick" id="musicQuick" type="button" aria-pressed="true" aria-label="Hintergrundmusik">
+          <svg class="icon" aria-hidden="true"><use href="#i-music"/></svg>
+        </button>
+        <button class="music-chip" id="musicChip" type="button" aria-haspopup="dialog">
+          <span id="musicChipText">Mit Hintergrundmusik</span><svg class="icon chev" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </button>
+      </div>
       <ol class="timeline" id="timeline" hidden aria-label="Ablauf">
         <li id="tl-arrive">Ankommen</li>
         <li id="tl-meditate">Meditation</li>
@@ -3054,7 +3071,7 @@ const Haptics = (() => {
 
 Haptics.attach(bowlBtn, stage);
 for (const [id, extra, defer] of [["shorter", "", false], ["longer", "", false], ["openGuided", "", true], ["openSettings", "", true],
-    ["guidedOpen", "gp-wrap", true], ["guidedOff", "", false], ["musicChip", "chip-wrap", true]]) { // defer: öffnet ein Fenster
+    ["guidedOpen", "gp-wrap", true], ["guidedOff", "", false], ["musicQuick", "", false], ["musicChip", "chip-wrap", true]]) { // defer: öffnet ein Fenster
   const btn = $(id), wrap = document.createElement("span");
   wrap.className = ("haptic-wrap " + extra).trim();
   btn.replaceWith(wrap); wrap.append(btn);
@@ -3988,6 +4005,10 @@ function syncMusicUI() {
   const sum = klangSummary(med);
   $("musicChipText").textContent = sum;
   $("musicChip").setAttribute("aria-label", `Klang: ${sum}. Tippen öffnet die Klang-Einstellungen.`);
+  const q = $("musicQuick");
+  q.setAttribute("aria-pressed", String(on));
+  q.setAttribute("aria-label", on ? "Hintergrundmusik an, tippen schaltet sie aus" : "Hintergrundmusik aus, tippen schaltet sie ein");
+  q.querySelector("use").setAttribute("href", on ? "#i-music" : "#i-music-off");
   $("medNoneSub").textContent = amb ? `Timer und Gong, mit ${on ? "Musik und " : ""}${amb.dat}`
     : (on ? "Timer und Gong, mit leiser Hintergrundmusik" : "Stille mit Timer und Gong");
 }
@@ -3997,6 +4018,11 @@ function toggleMusic() {
   if (settings.music) fetch(musicFor(settings.guided).file).catch(() => {}); // für den Offline-Cache
 }
 $("musicChip").addEventListener("click", () => { Haptics.tap(); openKlang(); });
+$("musicQuick").addEventListener("click", () => { // Schnellschalter: Musik an/aus ohne das Klang-Blatt
+  Haptics.tap(); toggleMusic();
+  if (settings.music) Guided.prefetch(settings.guided, settings.voice);
+  if (!session) renderIdle();
+});
 $("musicToggle").addEventListener("click", () => {
   toggleMusic();
   if (settings.music) Guided.prefetch(settings.guided, settings.voice);
