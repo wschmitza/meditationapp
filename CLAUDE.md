@@ -190,6 +190,7 @@
   schaltet NICHT mehr direkt die Musik), aus dem Detailblatt und aus den Einstellungen (Zeile „Klang“). In der Pause ist die Kapsel sichtbar.
 - Kapseln unter der Schale (`#guidedPill`, `#musicChip`) seit 1.1.2027 auf Wunsch FLACH und durchscheinend (`--flat-bg`/`--flat-border`, hell + beide
   dunklen Blöcke, kein Schatten, keine Wölbung, keine Unschärfe): die Hintergrundfarbe kommt durch. Kontraste gemessen ≥ 6:1. Plus/Minus des Timers unverändert.
+  Beide Kapseln (auch das × der Leiste) haben seit 1.1.2027 den haptischen Tick (`Haptics.attach`, Hüllen `.gp-wrap`/`.chip-wrap`; Abstände hängen an `.chip-wrap`).
 - Einstellungen: nur noch Klang-Zeile, Darstellung, Rückblick, Ablauf, Quellen. Aufklappbare Listen gibt es nicht mehr.
 
 ## Lautheit: Zielwerte für alle Stimmen, Musik und Klänge (30.12.2026, Nutzerwunsch „alles auf einem Niveau“)
